@@ -1,0 +1,12 @@
+# Add this file on a PC with an NVIDIA GPU so the model runs on the GPU:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+# Requires the NVIDIA Container Toolkit (see docs/GPU_PC_SETUP.md).
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

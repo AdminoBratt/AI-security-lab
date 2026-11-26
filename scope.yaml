@@ -1,0 +1,37 @@
+# scope.yaml — the list of what the AI is allowed to touch.
+# Every tool checks this file BEFORE it runs. Anything not listed is refused.
+# Only add systems you own or have written permission to test.
+
+project: practice-lab
+
+# Hosts the agent may send traffic to. Use the Docker service names of your
+# STAGING copies, never your live production site.
+targets:
+  - host: juice-shop       # OWASP Juice Shop, a deliberately vulnerable app
+    ports: [3000]
+  - host: dvwa             # Damn Vulnerable Web Application
+    ports: [80]
+  # Example of an IP range (only if you own it):
+  # - cidr: 10.20.0.0/24
+  #   ports: [80, 443]
+
+# Folders of source code the agent may read and scan.
+code_paths:
+  - /workspace/code
+
+# Kinds of tests allowed in this project.
+allowed_tests:
+  - http        # send single HTTP requests
+  - recon       # port and service scans
+  - web_scan    # template-based vulnerability scans (nuclei)
+  - code_scan   # static analysis of source code (semgrep)
+  - sqli        # SQL injection testing (sqlmap)
+  - report      # record a finding
+
+# Test kinds that pause and ask you before running.
+needs_approval:
+  - sqli
+
+# Safety limits.
+max_requests_per_second: 5
+max_agent_steps: 40

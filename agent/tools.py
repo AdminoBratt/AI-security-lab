@@ -1,0 +1,253 @@
+"""The agent's "hands": security tools wrapped so each one checks the scope first.
+
+Each tool has:
+  - a name and description (shown to the model),
+  - a JSON schema for its arguments,
+  - a test kind (matched against allowed_tests / needs_approval in scope.yaml),
+  - a function that does the work and returns text for the model to read.
+
+The ToolRunner is the only way the agent can run a tool. It enforces scope,
+asks for approval when needed, rate-limits, and writes everything to the audit log.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import time
+from dataclasses import dataclass
+from typing import Any, Callable
+
+import requests
+
+from .audit import AuditLog
+from .scope import Scope, ScopeError
+
+MAX_OUTPUT_CHARS = 6000
+SUBPROCESS_TIMEOUT = 600
+
+
+def _truncate(text: str, limit: int = MAX_OUTPUT_CHARS) -> str:
+    if len(text) <= limit:
+        return text
+    return text[:limit] + f"\n... [truncated {len(text) - limit} characters]"
+
+
+def _run(cmd: list[str], timeout: int = SUBPROCESS_TIMEOUT) -> str:
+    if shutil.which(cmd[0]) is None:
+        return f"ERROR: '{cmd[0]}' is not installed in this container."
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return f"ERROR: {cmd[0]} timed out after {timeout}s"
+    out = proc.stdout + (("\nSTDERR:\n" + proc.stderr) if proc.stderr.strip() else "")
+    return _truncate(out.strip() or f"(no output, exit code {proc.returncode})")
+
+
+@dataclass
+class Tool:
+    name: str
+    kind: str
+    description: str
+    parameters: dict
+    func: Callable[["ToolRunner", dict], str]
+
+    def schema(self) -> dict:
+        """OpenAI-compatible tool definition (Ollama, llama.cpp and vLLM accept this)."""
+        return {
+            "type": "function",
+            "function": {"name": self.name, "description": self.description, "parameters": self.parameters},
+        }
+
+
+# ---------------------------------------------------------------------------
+# Tool implementations. Each one validates its targets with runner.scope.
+# ---------------------------------------------------------------------------
+
+def http_request(runner: "ToolRunner", args: dict) -> str:
+    url = args["url"]
+    runner.scope.check_url(url)
+    method = args.get("method", "GET").upper()
+    if method not in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}:
+        raise ScopeError(f"HTTP method {method} not allowed")
+    headers = args.get("headers") or {}
+    body = args.get("body")
+    resp = requests.request(
+        method,
+        url,
+        headers=headers,
+        data=body if isinstance(body, str) else None,
+        json=body if isinstance(body, (dict, list)) else None,
+        timeout=20,
+        allow_redirects=False,  # a redirect could point outside scope; the model must request it explicitly
+    )
+    head = "\n".join(f"{k}: {v}" for k, v in resp.headers.items())
+    return _truncate(f"HTTP {resp.status_code}\n{head}\n\n{resp.text}")
+
+
+def port_scan(runner: "ToolRunner", args: dict) -> str:
+    host = args["host"]
+    ports = [int(p) for p in args.get("ports") or []]
+    if not ports:
+        ports = sorted({p for t in runner.scope.targets if t.host == host for p in t.ports})
+    if not ports:
+        raise ScopeError("give explicit ports; scanning every port is not allowed")
+    for p in ports:
+        runner.scope.check_host(host, p)
+    return _run(["nmap", "-Pn", "-sV", "--max-rate", str(int(runner.scope.max_requests_per_second * 10)),
+                 "-p", ",".join(map(str, ports)), host])
+
+
+def nuclei_scan(runner: "ToolRunner", args: dict) -> str:
+    url = args["url"]
+    runner.scope.check_url(url)
+    severity = args.get("severity", "low,medium,high,critical")
+    return _run(["nuclei", "-u", url, "-silent", "-jsonl", "-no-color", "-severity", severity,
+                 "-rate-limit", str(int(runner.scope.max_requests_per_second)),
+                 "-disable-update-check"])
+
+
+def sqli_test(runner: "ToolRunner", args: dict) -> str:
+    url = args["url"]
+    runner.scope.check_url(url)
+    cmd = ["sqlmap", "-u", url, "--batch", "--level", "1", "--risk", "1",  # risk 1 = no destructive payloads
+           "--delay", str(1 / max(runner.scope.max_requests_per_second, 0.1)),
+           "--output-dir", str(runner.audit.dir / "sqlmap")]
+    if args.get("param"):
+        cmd += ["-p", args["param"]]
+    if args.get("data"):
+        cmd += ["--data", args["data"]]
+    return _run(cmd)
+
+
+def code_scan(runner: "ToolRunner", args: dict) -> str:
+    path = runner.scope.check_path(args["path"])
+    config = args.get("config", "/opt/semgrep-rules")
+    out = _run(["semgrep", "scan", "--config", config, "--json", "--quiet", "--metrics", "off", str(path)],
+               timeout=1200)
+    try:  # shrink the JSON to what the model needs
+        data = json.loads(out)
+        hits = [
+            {
+                "rule": r["check_id"],
+                "file": r["path"],
+                "line": r["start"]["line"],
+                "severity": r["extra"].get("severity"),
+                "message": r["extra"].get("message", "")[:300],
+                "code": r["extra"].get("lines", "")[:300],
+            }
+            for r in data.get("results", [])
+        ]
+        return _truncate(json.dumps(hits, indent=1))
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return out
+
+
+def read_file(runner: "ToolRunner", args: dict) -> str:
+    path = runner.scope.check_path(args["path"])
+    if path.is_dir():
+        return "\n".join(sorted(p.name + ("/" if p.is_dir() else "") for p in path.iterdir()))
+    return _truncate(path.read_text(encoding="utf-8", errors="replace"))
+
+
+def report_finding(runner: "ToolRunner", args: dict) -> str:
+    finding = {
+        "title": args["title"],
+        "severity": args.get("severity", "medium"),
+        "target": args.get("target", ""),
+        "evidence": args.get("evidence", ""),
+        "fix": args.get("fix", ""),
+        "verified": bool(args.get("verified", False)),
+    }
+    runner.findings.append(finding)
+    return f"Recorded finding #{len(runner.findings)}: {finding['title']}"
+
+
+TOOLS: list[Tool] = [
+    Tool("http_request", "http", "Send one HTTP request to an in-scope URL and return status, headers and body.",
+         {"type": "object", "properties": {
+             "url": {"type": "string"},
+             "method": {"type": "string", "description": "GET, POST, PUT, ..."},
+             "headers": {"type": "object"},
+             "body": {"description": "string or JSON object"}},
+          "required": ["url"]}, http_request),
+    Tool("port_scan", "recon", "Scan given ports on an in-scope host with nmap service detection.",
+         {"type": "object", "properties": {
+             "host": {"type": "string"},
+             "ports": {"type": "array", "items": {"type": "integer"}}},
+          "required": ["host"]}, port_scan),
+    Tool("nuclei_scan", "web_scan", "Run nuclei vulnerability templates against an in-scope URL.",
+         {"type": "object", "properties": {
+             "url": {"type": "string"},
+             "severity": {"type": "string", "description": "comma list, e.g. medium,high,critical"}},
+          "required": ["url"]}, nuclei_scan),
+    Tool("sqli_test", "sqli", "Test an in-scope URL parameter for SQL injection with sqlmap (non-destructive settings).",
+         {"type": "object", "properties": {
+             "url": {"type": "string"},
+             "param": {"type": "string"},
+             "data": {"type": "string", "description": "POST body, e.g. email=a&password=b"}},
+          "required": ["url"]}, sqli_test),
+    Tool("code_scan", "code_scan", "Run semgrep static analysis on an in-scope source folder.",
+         {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}, code_scan),
+    Tool("read_file", "code_scan", "Read a file or list a folder inside the allowed code paths.",
+         {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}, read_file),
+    Tool("report_finding", "report", "Record a security finding. Only report what you have evidence for.",
+         {"type": "object", "properties": {
+             "title": {"type": "string"},
+             "severity": {"type": "string", "enum": ["info", "low", "medium", "high", "critical"]},
+             "target": {"type": "string"},
+             "evidence": {"type": "string", "description": "exact request/response or code that proves it"},
+             "fix": {"type": "string"},
+             "verified": {"type": "boolean"}},
+          "required": ["title", "severity", "evidence"]}, report_finding),
+]
+
+
+class ToolRunner:
+    """The single gate between the model and the real world."""
+
+    def __init__(self, scope: Scope, audit: AuditLog, approve: Callable[[str, dict], bool] | None = None,
+                 tools: list[Tool] | None = None):
+        self.scope = scope
+        self.audit = audit
+        self.approve = approve or (lambda name, args: False)  # default: deny anything needing approval
+        self.tools = {t.name: t for t in (tools or TOOLS)}
+        self.findings: list[dict] = []
+        self._last_call = 0.0
+
+    def schemas(self) -> list[dict]:
+        return [t.schema() for t in self.tools.values() if t.kind in self.scope.allowed_tests]
+
+    def _rate_limit(self) -> None:
+        gap = 1.0 / max(self.scope.max_requests_per_second, 0.1)
+        wait = self._last_call + gap - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        self._last_call = time.monotonic()
+
+    def run(self, name: str, args: dict[str, Any]) -> str:
+        tool = self.tools.get(name)
+        if tool is None:
+            self.audit.event("tool_unknown", tool=name, args=args)
+            return f"ERROR: unknown tool '{name}'"
+        try:
+            self.scope.check_test(tool.kind)
+            if self.scope.requires_approval(tool.kind):
+                if not self.approve(name, args):
+                    self.audit.event("tool_denied_by_user", tool=name, args=args)
+                    return "DENIED: the operator did not approve this action. Try a different approach."
+            self._rate_limit()
+            self.audit.event("tool_start", tool=name, args=args)
+            result = tool.func(self, args)
+            self.audit.event("tool_done", tool=name, result=result[:2000])
+            return result
+        except ScopeError as exc:
+            self.audit.event("tool_refused_scope", tool=name, args=args, reason=str(exc))
+            return f"REFUSED (out of scope): {exc}. Only use targets listed in scope."
+        except (KeyError, ValueError, TypeError) as exc:
+            self.audit.event("tool_bad_args", tool=name, args=args, error=repr(exc))
+            return f"ERROR: bad arguments for {name}: {exc!r}"
+        except requests.RequestException as exc:
+            self.audit.event("tool_error", tool=name, args=args, error=repr(exc))
+            return f"ERROR: request failed: {exc}"
