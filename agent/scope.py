@@ -54,8 +54,22 @@ class Scope:
     # ---- loading -------------------------------------------------------
     @classmethod
     def load(cls, path: str | os.PathLike = "scope.yaml") -> "Scope":
+        """Load scope.yaml and merge any per-project files in scope.d/.
+
+        Each project you add with scripts/add_target.py drops a file in scope.d/,
+        so you can attack any project without editing the main scope.yaml, and
+        remove a project by deleting its one file.
+        """
         with open(path, encoding="utf-8") as fh:
             raw = yaml.safe_load(fh) or {}
+        extra_dir = Path(path).parent / "scope.d"
+        for extra in sorted(extra_dir.glob("*.yaml")) if extra_dir.is_dir() else []:
+            with open(extra, encoding="utf-8") as fh:
+                add = yaml.safe_load(fh) or {}
+            raw.setdefault("targets", []).extend(add.get("targets") or [])
+            raw.setdefault("code_paths", []).extend(add.get("code_paths") or [])
+            raw.setdefault("allowed_tests", []).extend(add.get("allowed_tests") or [])
+            raw.setdefault("needs_approval", []).extend(add.get("needs_approval") or [])
         return cls.from_dict(raw)
 
     @classmethod

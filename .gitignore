@@ -15,3 +15,7 @@ training/outputs/
 .env
 code/*
 !code/README.md
+
+# Per-project targets added by scripts/add_target.py may reference private code; keep them local.
+scope.d/*.yaml
+targets/*.compose.yml

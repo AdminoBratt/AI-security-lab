@@ -10,7 +10,8 @@ real attacker finds them.
 
 New to this? Read [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) first. Ready to set it up on
 your GPU PC? Follow [docs/GPU_PC_SETUP.md](docs/GPU_PC_SETUP.md) step by step. Choosing training
-data? See [docs/DATASETS.md](docs/DATASETS.md).
+data? See [docs/DATASETS.md](docs/DATASETS.md). Want to attack a project that isn't one of your
+current ones? See [docs/ADD_A_PROJECT.md](docs/ADD_A_PROJECT.md).
 
 ## What's in here
 
