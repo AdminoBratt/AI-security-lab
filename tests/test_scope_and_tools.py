@@ -132,3 +132,33 @@ def test_agent_loop_cannot_escape_scope(scope, tmp_path):
     agent = Agent(scope, FakeLLM(), ToolRunner(scope, audit), audit)
     assert agent.run("test") == "Done."
     assert (audit.dir / "transcript.json").exists()
+
+
+# ---- scope.d merge and add_target --------------------------------------------
+
+def test_scope_d_merge(tmp_path):
+    (tmp_path / "scope.yaml").write_text(
+        "project: p\ntargets:\n  - host: base\n    ports: [80]\nallowed_tests: [http]\n")
+    d = tmp_path / "scope.d"
+    d.mkdir()
+    (d / "extra.yaml").write_text("targets:\n  - host: added\n    ports: [8080]\n")
+    s = Scope.load(tmp_path / "scope.yaml")
+    hosts = {t.host for t in s.targets}
+    assert hosts == {"base", "added"}
+    s.check_url("http://added:8080/")
+
+
+def test_add_target_url_writes_scope(tmp_path):
+    import scripts.add_target as at
+    (tmp_path / "scope.d").mkdir()
+    rc = at.main(["myapp", "--url", "http://10.0.0.5:8080", "--i-own-this", "--root", str(tmp_path)])
+    assert rc == 0
+    text = (tmp_path / "scope.d" / "myapp.yaml").read_text()
+    assert "10.0.0.5" in text and "8080" in text
+
+
+def test_add_target_rejects_public_ip(tmp_path):
+    import scripts.add_target as at
+    (tmp_path / "scope.d").mkdir()
+    with pytest.raises(SystemExit):
+        at.main(["bad", "--url", "http://8.8.8.8/", "--i-own-this", "--root", str(tmp_path)])
