@@ -9,7 +9,8 @@ real attacker finds them.
 > with a scope file and an isolated network, but you are responsible for what you put in scope.
 
 New to this? Read [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) first. Ready to set it up on
-your GPU PC? Follow [docs/GPU_PC_SETUP.md](docs/GPU_PC_SETUP.md) step by step.
+your GPU PC? Follow [docs/GPU_PC_SETUP.md](docs/GPU_PC_SETUP.md) step by step. Choosing training
+data? See [docs/DATASETS.md](docs/DATASETS.md).
 
 ## What's in here
 
