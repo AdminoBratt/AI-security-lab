@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Run output (may contain sensitive data from your apps)
+runs/*
+!runs/.gitkeep
+reports/*
+!reports/.gitkeep
+# Training artifacts (large)
+training/data/
+training/outputs/
+*.gguf
+*.safetensors
+.env
+code/*
+!code/README.md

@@ -1,0 +1,6 @@
+# Install on the GPU PC only (Linux or WSL2 with an NVIDIA GPU).
+# Unsloth pulls matching torch/transformers/trl versions; follow its install guide if this fails:
+# https://docs.unsloth.ai
+unsloth
+datasets
+trl
