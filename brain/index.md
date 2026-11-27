@@ -1,0 +1,44 @@
+---
+title: Brain index
+type: map
+tags: [note, knowledge-management]
+created: 2026-11-27
+updated: 2026-11-27
+status: growing
+---
+
+# Brain index
+
+Start here. This is the map of everything in the second brain. The rules for writing pages
+are in [[CONVENTIONS]]; read them before adding anything.
+
+## The system I'm building
+
+- [[ai-security-lab]]: what the AI security lab is, how its parts fit, and where to read more
+
+## Maps by domain
+
+- [[security]]: attack, defense and hardening ideas
+- [[psychology]]: how minds work and fail, including attackers' and defenders'
+
+## Domain tags in use
+
+Add a tag here in the same change that first uses it (see [[CONVENTIONS]], section 2).
+
+- `psychology`
+- `economics`
+- `leadership`
+- `security`
+- `ai`
+- `software-engineering`
+- `knowledge-management`
+
+## Recent logs
+
+- [[2026-11-27-set-up-second-brain]]: why the brain exists and how it was set up
+
+## Pages to write
+
+Links here may point to pages that don't exist yet. Remove a line once its page is written.
+
+- [[threat-modeling]]: STRIDE and friends, for planning attacks on a target
