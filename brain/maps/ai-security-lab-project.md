@@ -21,22 +21,17 @@ helps me harden them, plus an interface to point it at any of my projects.
 
 ## Status
 
-| Milestone | Status |
-| --- | --- |
-| M0 Foundation: sandbox, scope file, practice apps, local model | Built, start it on the GPU PC |
-| M1 Scanners in CI | Built, copy to other projects |
-| M2 Agent on base model | Built, run on the GPU PC |
-| M3 Benchmark: record a baseline score | Built, baseline not yet recorded |
-| M4 Dataset | Built, add data on the GPU PC |
-| M5 Fine-tune (QLoRA) | Built, needs the GPU |
-| M6 Attack and fix loop | Next |
-| M7 Dashboard | Later |
-| Second brain (this vault) | Set up 2026-11-27 |
+**Current focus:** M3, recording the baseline score on the GPU PC.
+
+The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
+This page doesn't repeat them.
 
 ## Key decisions
 
 Newest first. Each links to the log where it was made.
 
+- 2026-11-27: The roadmap moved into the brain as [[roadmap]], so the plan updates with the work
+  ([[2026-11-27-set-up-second-brain]])
 - 2026-11-27: Second brain lives in `brain/` inside the lab repo, browsed in Obsidian, rules
   in [[CONVENTIONS]] ([[2026-11-27-set-up-second-brain]])
 - 2026-11-26: Open-weight model trained on my own GPU PC, not a paid API: free, and I have time
