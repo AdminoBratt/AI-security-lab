@@ -36,3 +36,17 @@ def test_unlisted_domain_tag_is_reported(tmp_path):
     page = brain / "wiki" / "inversion.md"
     page.write_text(page.read_text().replace("psychology, security", "made-up-domain"))
     assert any("made-up-domain" in p for p in check(brain))
+
+
+def test_dataset_card_rules(tmp_path):
+    brain = copy_brain(tmp_path)
+    (brain / "sources" / "datasets" / "bad-set.md").write_text(
+        "---\ntitle: Bad set\ntype: dataset\ntags: [note, security]\ncreated: 2026-11-27\n"
+        "updated: 2026-11-27\nstatus: seed\nverdict: maybe\n---\n\n# Bad set\n\nSee [[datasets]].\n",
+        encoding="utf-8",
+    )
+    problems = "\n".join(check(brain))
+    assert "dataset card missing 'license'" in problems
+    assert "verdict 'maybe'" in problems
+    assert "dataset card missing sections" in problems
+    assert "not listed in maps/datasets.md" in problems

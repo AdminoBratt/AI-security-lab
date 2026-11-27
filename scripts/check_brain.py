@@ -13,10 +13,14 @@ from pathlib import Path
 import yaml
 
 CONTENT_TYPES = {"mental-model", "framework", "note", "guide"}
-PAGE_TYPES = {"wiki", "book", "article", "log", "map", "guide"}
+PAGE_TYPES = {"wiki", "book", "article", "log", "map", "guide", "dataset"}
 STATUSES = {"seed", "growing", "evergreen"}
 REQUIRED = ["title", "type", "tags", "created", "updated", "status"]
 WIKI_SECTIONS = ["Core idea", "Key principles", "Examples", "Connections", "Source"]
+DATASET_FIELDS = ["url", "publisher", "license", "verdict", "use", "local_path"]
+DATASET_VERDICTS = {"train", "eval", "reference", "reject", "undecided"}
+DATASET_SECTIONS = ["What it is", "Schema", "Size, format and licence", "Provenance and quality",
+                    "Fit for this project", "Verdict", "How it enters the pipeline", "Connections"]
 SKIP_DIRS = {"inbox", "templates", "raw"}
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
@@ -39,6 +43,16 @@ def split_frontmatter(text: str):
 def section(body: str, name: str) -> str:
     m = re.search(rf"^## {re.escape(name)}\s*$(.*?)(?=^## |\Z)", body, flags=re.M | re.S)
     return m.group(1) if m else ""
+
+
+def check_sections(rel, clean: str, names: list[str], what: str) -> list[str]:
+    positions = [clean.find(f"\n## {s}") for s in names]
+    if -1 in positions:
+        missing = [s for s, p in zip(names, positions) if p == -1]
+        return [f"{rel}: {what} missing sections {missing}"]
+    if positions != sorted(positions):
+        return [f"{rel}: {what} sections out of order, expected {names}"]
+    return []
 
 
 def is_date(value) -> bool:
@@ -64,6 +78,7 @@ def check(brain: Path) -> list[str]:
     index = brain / "index.md"
     index_body = pages.get(index, "")
     allowed_missing = set(LINK.findall(section(index_body, "Pages to write")))
+    datasets_body = pages.get(brain / "maps" / "datasets.md", "")
     known_domains = set(re.findall(r"`([a-z0-9-]+)`", section(index_body, "Domain tags in use")))
 
     for path, text in pages.items():
@@ -104,15 +119,19 @@ def check(brain: Path) -> list[str]:
 
         clean = strip_code(body)
         if fm.get("type") == "wiki":
-            positions = [clean.find(f"\n## {s}") for s in WIKI_SECTIONS]
-            if -1 in positions:
-                missing = [s for s, p in zip(WIKI_SECTIONS, positions) if p == -1]
-                problems.append(f"{rel}: wiki page missing sections {missing}")
-            elif positions != sorted(positions):
-                problems.append(f"{rel}: wiki sections out of order, expected {WIKI_SECTIONS}")
+            problems += check_sections(rel, clean, WIKI_SECTIONS, "wiki page")
             n = len(set(LINK.findall(section(clean, "Connections"))))
             if not 2 <= n <= 7:
                 problems.append(f"{rel}: Connections should link 2-7 pages, has {n}")
+        if fm.get("type") == "dataset":
+            for key in DATASET_FIELDS:
+                if not fm.get(key):
+                    problems.append(f"{rel}: dataset card missing '{key}'")
+            if fm.get("verdict") not in DATASET_VERDICTS:
+                problems.append(f"{rel}: verdict '{fm.get('verdict')}' not one of {sorted(DATASET_VERDICTS)}")
+            problems += check_sections(rel, clean, DATASET_SECTIONS, "dataset card")
+            if datasets_body and f"[[{path.stem}]]" not in datasets_body:
+                problems.append(f"{rel}: dataset card not listed in maps/datasets.md")
 
         for target in LINK.findall(clean):
             target = target.strip()
