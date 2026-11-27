@@ -71,16 +71,8 @@ the whole pipeline quicker.
 
 ## The plan, milestone by milestone
 
-| Milestone | What you do | Status |
-| --- | --- | --- |
-| M0 Foundation | Sandbox, scope file, practice apps, local model | Built here, start it on your PC |
-| M1 Scanners in CI | `security-scans.yml` on every push | Built here, copy to your projects |
-| M2 Agent on base model | `python -m agent` | Built here, run on your PC |
-| M3 Benchmark | `eval/score.py` before any training | Built here, record your baseline |
-| M4 Dataset | `training/prepare_dataset.py` | Built here, add data on your PC |
-| M5 Fine-tune | `training/train_qlora.py` | Built here, needs the GPU |
-| M6 Attack and fix loop | Fix PRs and re-tests | Next |
-| M7 Dashboard | Web interface | Later |
+The roadmap, with the live status of every milestone, is in
+[brain/maps/roadmap.md](brain/maps/roadmap.md). It's updated as the work moves.
 
 ## Running the tests
 
