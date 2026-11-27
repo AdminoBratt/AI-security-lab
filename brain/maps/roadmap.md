@@ -64,6 +64,8 @@ Notes on the picks (from general knowledge, check current versions and licenses 
 
 ## Datasets: what to train on
 
+Every specific dataset I've evaluated has a card, listed with its verdict on [[datasets]]. This section is the general plan.
+
 **The most valuable data is task-shaped, not textbook-shaped.** Facts about CVEs are mostly already in the base model; what it lacks is practice doing *your* jobs: "here is code, find the bug", "here is scanner output, which hits are real", "here is a finding, write the patch", "here is a tool result, what's the next tool call".
 
 | Dataset | Teaches | Source type | Use it for |

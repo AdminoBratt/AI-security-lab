@@ -26,6 +26,8 @@ have to re-explain the system.
   folder for full texts, and `/brain-ingest`, `/brain-ask`, `/brain-lint`, `/brain-log` commands,
   modelled on Evgeni Rusev's article on building a second brain with Obsidian and Claude Code
 
+- Started dataset cards: a template, the [[datasets]] catalog, and the first card,
+  [[cybersecurity-attack-dataset-kaggle]] (verdict `reference`)
 - Added [[working-preferences]], imported by `CLAUDE.md` so every session loads it
 - Moved the roadmap doc into the brain as [[roadmap]], with a live Status table
 

@@ -30,6 +30,9 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-11-27: Every dataset gets a card and a verdict in [[datasets]]; raw data stays in
+  `training/data/raw/`. First card: the Kaggle attack dataset, verdict `reference`
+  ([[2026-11-27-set-up-second-brain]])
 - 2026-11-27: The roadmap moved into the brain as [[roadmap]], so the plan updates with the work
   ([[2026-11-27-set-up-second-brain]])
 - 2026-11-27: Second brain lives in `brain/` inside the lab repo, browsed in Obsidian, rules
