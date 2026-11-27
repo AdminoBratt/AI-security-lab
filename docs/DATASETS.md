@@ -1,5 +1,8 @@
 # Datasets for training the model
 
+Every specific dataset evaluated so far has a card and a verdict in the brain's catalog,
+[brain/maps/datasets.md](../brain/maps/datasets.md). This page is the general guide.
+
 ## Read this first: your goal changes what data matters
 
 Your goal is to **breach a running system** the way a real attacker would (bypass login,

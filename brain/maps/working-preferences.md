@@ -49,6 +49,9 @@ with the date they were added.
   nothing goes stale. (2026-11-27)
 - **Everything in the repo.** Code, notes and plans live together in `ai-security-lab`, so one
   clone gives a session the full picture. (2026-11-27)
+- **Datasets get judged, then filed in one place.** When I share a dataset, evaluate whether
+  it's worth training or testing on, and record it as a card in the datasets catalog so the
+  data pipeline can use it later. (2026-11-27)
 
 ## Related
 

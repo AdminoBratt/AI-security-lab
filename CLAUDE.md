@@ -76,7 +76,11 @@ should grow as a byproduct of the work, so the owner never has to maintain it by
 7. Run `python scripts/check_brain.py` and fix what it reports. Commit the brain changes with
    the rest of the work.
 
-Also: when the owner shares a book, article or idea, file it with `/brain-ingest`. If you learn
+Also: when the owner shares a book, article or idea, file it with `/brain-ingest`. When they
+share a **dataset**, evaluate it and write a dataset card in `brain/sources/datasets/` from
+`brain/templates/dataset.md`, add it to the catalog in `brain/maps/datasets.md` with its
+verdict, and tell them the verdict and why. Judge it by the questions at the top of that
+catalog. Raw data goes in `training/data/raw/<slug>/`, never in the brain or on GitHub. If you learn
 a lasting fact about the project, put it in the brain, not only in chat.
 
 ## Commands

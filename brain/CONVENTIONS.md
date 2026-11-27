@@ -27,6 +27,7 @@ brain/
 ├── sources/
 │   ├── books/          ← one page per book you read
 │   ├── articles/       ← one page per article, paper, talk or video
+│   ├── datasets/       ← one dataset card per dataset evaluated for training or testing
 │   └── raw/            ← full texts of sources (kept off GitHub, ignored by checker and graph)
 ├── wiki/               ← one page per idea (mental models, frameworks, concepts). The heart of the brain
 ├── maps/               ← "maps of content": hub pages that group wiki pages by domain
@@ -45,6 +46,7 @@ Where a thing goes, in one question each:
 | One reusable idea, explained in your own words | `wiki/` | the idea's name, e.g. `circle-of-competence.md` |
 | A hub that lists all pages in one domain | `maps/` | `domain-name.md`, e.g. `security.md` |
 | A record of a work session or decision | `logs/` | `YYYY-MM-DD-short-topic.md` |
+| A dataset to judge for training or testing | `sources/datasets/` | `short-name.md`, plus a row in `maps/datasets.md` |
 | The full text of a book or article | `sources/raw/` | same name as its source page |
 
 **Sources vs wiki.** A source page is about *one thing someone else made* (a book, an
@@ -108,6 +110,12 @@ Copy from `templates/`. Each page type has a fixed set of sections, in this orde
 Summary in three sentences → Key ideas (each one linking to a wiki page if it has one) →
 Quotes worth keeping → What I'll do differently → Connections.
 
+### Dataset card (`templates/dataset.md`)
+
+What it is → Schema → Size, format and licence → Provenance and quality → Fit for this
+project → Verdict → How it enters the pipeline → Open questions → Connections. The raw data
+never goes in the brain: it lives in `training/data/raw/<slug>/`, which is gitignored.
+
 ### Log (`templates/log.md`)
 
 Goal → What was done → Decisions (and why) → Open questions / next steps → Connections.
@@ -126,7 +134,7 @@ is fixed so pages look the same:
 ```yaml
 ---
 title: Circle of competence        # human title; matches the # heading
-type: wiki                         # wiki | book | article | log | map | guide
+type: wiki                         # wiki | book | article | log | map | guide | dataset
 tags: [mental-model, psychology]   # 1 content-type tag + 1-3 domain tags
 aliases: []                        # other names people search for (optional)
 created: 2026-11-27                # YYYY-MM-DD, never changes
@@ -141,6 +149,8 @@ Extra fields by type:
 - `book`: `author`, `year`, `rating` (1–5, optional)
 - `article`: `author`, `url`, `year`
 - `log`: `date` (same as in the file name)
+- `dataset`: `url`, `publisher`, `license`, `size`, `format`, `verdict` (train | eval |
+  reference | reject | undecided), `use`, `local_path`
 
 **Status** says how finished a page is: `seed` = stub or first draft, `growing` = useful but
 incomplete, `evergreen` = solid; you'd be happy to rely on it. Most pages start as `seed`.
