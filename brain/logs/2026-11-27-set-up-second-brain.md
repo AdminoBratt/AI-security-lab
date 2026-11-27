@@ -1,0 +1,40 @@
+---
+title: 2026-11-27 set up second brain
+type: log
+tags: [note, knowledge-management]
+date: 2026-11-27
+created: 2026-11-27
+updated: 2026-11-27
+status: evergreen
+---
+
+# 2026-11-27 set up second brain
+
+## Goal
+
+Give every new Claude Code session the full picture of this project and my notes, so I never
+have to re-explain the system.
+
+## What was done
+
+- Created `brain/` with folders for books, articles, wiki pages, maps and logs
+- Wrote the rules in [[CONVENTIONS]] and templates in `brain/templates/`
+- Added a `CLAUDE.md` at the repo root that tells every session to read the brain first
+- Added `scripts/check_brain.py`, which checks the rules and runs in CI
+- Added starter pages, e.g. [[ai-security-lab]] and [[defense-in-depth]]
+
+## Decisions (and why)
+
+- **The brain lives in the lab repo, not a separate one.** One clone gives a session both the
+  code and the knowledge, and `CLAUDE.md` is read automatically from the repo root.
+- **Plain Markdown with wikilinks.** Works in Obsidian (open `brain/` as a vault), on GitHub and
+  for Claude, with no special tool needed.
+
+## Open questions / next steps
+
+- Which domains to grow first beyond security and psychology
+- Write [[threat-modeling]]
+
+## Connections
+
+- [[index]]: where this log is listed

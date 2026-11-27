@@ -1,0 +1,42 @@
+---
+title: Defense in depth
+type: wiki
+tags: [framework, security]
+aliases: [layered security]
+created: 2026-11-27
+updated: 2026-11-27
+source: own thinking
+status: seed
+---
+
+# Defense in depth
+
+**Protect a system with several independent layers, so that when one fails the others still stop the attack.**
+
+## Core idea
+
+No single control is perfect. A firewall gets misconfigured, a password leaks, a library has
+a bug. If each layer is independent, an attacker has to beat all of them at once, which is far
+harder than beating one. It's the castle with a moat, a wall and a locked keep.
+
+## Key principles
+
+- Assume every single layer will fail at some point
+- Make layers independent: one mistake shouldn't break two layers
+- Mix kinds of control: prevent (block it), detect (notice it), respond (contain it)
+- Put the strongest layers closest to what matters most
+
+## Examples
+
+- The [[ai-security-lab]] itself: the agent's scope guard refuses out-of-scope targets, *and*
+  the sandbox network has no internet, *and* every action is written to an audit log. A bug
+  in the scope guard alone can't reach the internet.
+
+## Connections
+
+- [[inversion]]: the way to find which layer is missing is to ask how you'd get through
+- [[threat-modeling]]: decides which layers a given system actually needs
+
+## Source
+
+- Own thinking; a standard idea in security engineering
