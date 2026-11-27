@@ -1,0 +1,56 @@
+---
+title: How I like to work
+type: map
+tags: [note, knowledge-management]
+aliases: [working preferences, working style, how admino works]
+created: 2026-11-27
+updated: 2026-11-27
+status: growing
+---
+
+# How I like to work
+
+My standing preferences for how Claude works with me on this project. `CLAUDE.md` imports this
+page, so every session starts with it loaded. When a new lasting preference shows up during
+work, Claude adds it here (rule in `CLAUDE.md`). Newest additions go at the end of each section,
+with the date they were added.
+
+## Planning
+
+- **Work backward from the outcome.** Start from the finished result, then pick the most
+  efficient path to it. Skip steps that don't move toward it. (2026-11-25)
+
+## Cost and tools
+
+- **The free option by default.** Open-weight models, trained and served on my own GPU PC, and
+  free open-source tools. No paid APIs or subscriptions unless I ask. I have time; I'd rather
+  wait than pay. (2026-11-25)
+- **Heavy work runs on the GPU PC.** My daily PC can be weak, and cloud sessions don't run the
+  model or training. (2026-11-26)
+
+## What counts as success
+
+- **Breach focus.** A run counts only when the agent *proves a breach* (reads data it shouldn't,
+  logs in as another user, chains flaws into a compromise), not when it flags a weak header or
+  a minor code smell. Benchmarks and training reward proven breaches. (2026-11-26)
+- **Only my own systems**, always inside the scope file and the sandbox. (2026-11-25)
+
+## How to explain things
+
+- **I'm new to software engineering.** Explain jargon in plain words, with an everyday analogy
+  the first time a term comes up (sandbox, CI, VRAM, staging). Don't assume prior knowledge.
+  (2026-11-25)
+
+## How the project should run
+
+- **Automatic by default.** If something needs keeping up to date (logs, roadmap, architecture,
+  this page), make it update itself as part of the work, not a chore for me. (2026-11-27)
+- **One source of truth.** Each thing lives in one place and everything else links to it, so
+  nothing goes stale. (2026-11-27)
+- **Everything in the repo.** Code, notes and plans live together in `ai-security-lab`, so one
+  clone gives a session the full picture. (2026-11-27)
+
+## Related
+
+- [[ai-security-lab-project]]: the project these preferences apply to
+- [[roadmap]]: the plan built from them
