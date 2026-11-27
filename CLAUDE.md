@@ -35,11 +35,17 @@ It is the single source of truth for the rules. In short:
 
 After editing `brain/`, run `python scripts/check_brain.py` and fix what it reports.
 
+Slash commands for the brain live in `.claude/commands/`: `/brain-ingest`, `/brain-ask`,
+`/brain-lint`, `/brain-log`. Full source texts go in `brain/sources/raw/` (never pushed).
+The owner browses the brain in Obsidian with `brain/` as the vault; setup is in
+[docs/SECOND_BRAIN.md](docs/SECOND_BRAIN.md). Don't edit `brain/.obsidian/` unless asked.
+
 ## Habits for every session
 
 - When the owner shares a book, article or idea, file it in `brain/` using the templates.
 - At the end of a meaningful work session, add or update a log in `brain/logs/` (what was done,
-  decisions and why, next steps) and link it from `brain/index.md` under Recent logs.
+  decisions and why, next steps) and link it from `brain/index.md` under Recent logs
+  (`/brain-log` does this).
 - If you learn a lasting fact about the project, put it in the brain, not only in chat.
 
 ## Commands

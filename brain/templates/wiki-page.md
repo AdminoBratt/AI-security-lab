@@ -1,15 +1,15 @@
 ---
-title: Name of the idea
+title: "{{title}}"
 type: wiki
 tags: [mental-model, domain-tag]
 aliases: []
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created: {{date}}
+updated: {{date}}
 source: "[[source-page-name]]"
 status: seed
 ---
 
-# Name of the idea
+# {{title}}
 
 **One sentence a stranger would understand.**
 

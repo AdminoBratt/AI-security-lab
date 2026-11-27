@@ -1,17 +1,17 @@
 ---
-title: Book title
+title: "{{title}}"
 type: book
 tags: [note, domain-tag]
 aliases: []
 author: Author Name
 year: YYYY
 rating:
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created: {{date}}
+updated: {{date}}
 status: seed
 ---
 
-# Book title
+# {{title}}
 
 *Author Name, YYYY*
 

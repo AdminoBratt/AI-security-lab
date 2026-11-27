@@ -1,13 +1,13 @@
 ---
-title: Domain name
+title: "{{title}}"
 type: map
 tags: [note, domain-tag]
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created: {{date}}
+updated: {{date}}
 status: growing
 ---
 
-# Domain name
+# {{title}}
 
 One paragraph on what this domain covers and why it's in the brain.
 

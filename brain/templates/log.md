@@ -3,8 +3,8 @@ title: YYYY-MM-DD short topic
 type: log
 tags: [note, domain-tag]
 date: YYYY-MM-DD
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created: {{date}}
+updated: {{date}}
 status: seed
 ---
 

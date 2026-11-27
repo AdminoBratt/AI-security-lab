@@ -28,7 +28,7 @@ current ones? See [docs/ADD_A_PROJECT.md](docs/ADD_A_PROJECT.md).
 | `.github/workflows/` | Free scanners on every push (copy `security-scans.yml` into your other projects) |
 | `scripts/check_isolation.sh` | Proves the sandbox cannot reach the internet |
 | `tests/` | Tests for the safety layer (run anywhere) |
-| `brain/` | The second brain: notes, ideas and work logs. Open it in Obsidian. Rules in `brain/CONVENTIONS.md` |
+| `brain/` | The second brain: notes, ideas and work logs. Open it in Obsidian for the graph: see [docs/SECOND_BRAIN.md](docs/SECOND_BRAIN.md) |
 | `CLAUDE.md` | What every Claude Code session reads first, so it already knows the project |
 
 ## Quick start (on the GPU PC)
