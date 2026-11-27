@@ -1,0 +1,48 @@
+---
+title: AI security lab
+type: wiki
+tags: [guide, security, ai]
+aliases: [the lab, security lab]
+created: 2026-11-27
+updated: 2026-11-27
+source: "[the repo README](../../README.md)"
+status: growing
+---
+
+# AI security lab
+
+**A free, local AI that attacks my own projects inside a locked-down sandbox, so I can find and fix weaknesses before a real attacker does.**
+
+## Core idea
+
+An open-weight model runs on my own GPU PC and drives real security tools (nmap, nuclei, sqlmap,
+semgrep) inside Docker containers on a network with no internet. A scope file lists what it may
+touch; everything else is refused. Runs are scored against known bugs, so I can tell whether
+fine-tuning the model actually made it better.
+
+## Key principles
+
+- Only test systems I own or have written permission to test
+- Safety is layered: scope guard, isolated network, audit log ([[defense-in-depth]])
+- Measure before training: record a baseline score first
+- Heavy work (model, training) runs on the GPU PC; my daily PC can be weak
+
+## Examples
+
+- Where things live in the repo:
+  - `agent/`: the AI's think-act loop, scope guard, tools and audit log
+  - `scope.yaml` and `scope.d/`: what the AI may touch
+  - `eval/`: the benchmark that scores a run
+  - `training/`: dataset builder and QLoRA fine-tuning
+  - `docs/`: [how it works](../../docs/HOW_IT_WORKS.md), [GPU PC setup](../../docs/GPU_PC_SETUP.md),
+    [datasets](../../docs/DATASETS.md), [adding a project](../../docs/ADD_A_PROJECT.md)
+
+## Connections
+
+- [[inversion]]: the lab is inversion turned into a tool
+- [[defense-in-depth]]: how the lab keeps itself safe
+- [[ai-security-lab-project]]: current status and decisions
+
+## Source
+
+- [the repo README](../../README.md)

@@ -19,3 +19,13 @@ code/*
 # Per-project targets added by scripts/add_target.py may reference private code; keep them local.
 scope.d/*.yaml
 targets/*.compose.yml
+
+# Obsidian: share vault settings, keep per-device state and plugin code local
+brain/.obsidian/workspace*.json
+brain/.obsidian/plugins/
+brain/.obsidian/community-plugins.json
+brain/.obsidian/cache
+brain/.trash/
+# Full texts of books/articles stay local (large, usually copyrighted)
+brain/sources/raw/*
+!brain/sources/raw/README.md
