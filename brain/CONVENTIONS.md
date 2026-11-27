@@ -26,11 +26,13 @@ brain/
 ├── inbox/              ← quick captures not yet processed (anything goes, frontmatter optional)
 ├── sources/
 │   ├── books/          ← one page per book you read
-│   └── articles/       ← one page per article, paper, talk or video
+│   ├── articles/       ← one page per article, paper, talk or video
+│   └── raw/            ← full texts of sources (kept off GitHub, ignored by checker and graph)
 ├── wiki/               ← one page per idea (mental models, frameworks, concepts). The heart of the brain
 ├── maps/               ← "maps of content": hub pages that group wiki pages by domain
 ├── logs/               ← dated logs: what was done, decided or learned in a work session
-└── templates/          ← copy these to start a new page
+├── templates/          ← copy these to start a new page
+└── .obsidian/          ← shared Obsidian settings (graph colours, templates folder)
 ```
 
 Where a thing goes, in one question each:
@@ -43,6 +45,7 @@ Where a thing goes, in one question each:
 | One reusable idea, explained in your own words | `wiki/` | the idea's name, e.g. `circle-of-competence.md` |
 | A hub that lists all pages in one domain | `maps/` | `domain-name.md`, e.g. `security.md` |
 | A record of a work session or decision | `logs/` | `YYYY-MM-DD-short-topic.md` |
+| The full text of a book or article | `sources/raw/` | same name as its source page |
 
 **Sources vs wiki.** A source page is about *one thing someone else made* (a book, an
 article). A wiki page is about *one idea*, which may come from many sources. Read a book,
@@ -171,7 +174,63 @@ How many and how selective:
 
 ---
 
-## 6. How Claude works with the brain
+## 6. Highlights
+
+When marking up full text in `sources/raw/` (with the Obsidian Highlightr plugin, or by hand),
+colours mean the same thing everywhere:
+
+| Colour | Meaning | Markup |
+| --- | --- | --- |
+| Yellow | Key idea: becomes or supports a wiki page | `<mark style="background: #FFF3A3A6;">text</mark>` |
+| Green | Example worth reusing | `<mark style="background: #BBFABBA6;">text</mark>` |
+| Blue | Definition or fact to remember | `<mark style="background: #ADCCFFA6;">text</mark>` |
+| Red | Disagree, or contradicts another page | `<mark style="background: #FF5582A6;">text</mark>` |
+| Pink | Quote worth keeping | `<mark style="background: #FFB8EBA6;">text</mark>` |
+
+---
+
+## 7. The graph
+
+Open `brain/` as an Obsidian vault and the graph view (Ctrl/Cmd+G) is pre-set in
+`.obsidian/graph.json`. Nodes are coloured by the **first** rule that matches:
+
+| Colour | Nodes |
+| --- | --- |
+| Yellow | Sources (books, articles) |
+| White | Maps |
+| Grey | Logs |
+| Red | `security` |
+| Blue | `ai` |
+| Teal | `software-engineering` |
+| Purple | `psychology` |
+| Green | `economics` |
+| Orange | `leadership` |
+| Light grey | `knowledge-management` |
+
+Templates, inbox and raw texts are filtered out. When you add a domain tag that will have
+many pages, add a colour group for it in Obsidian's graph settings (they save to
+`graph.json`). The linking rules in section 5 are what keep the graph readable: selective
+links give clusters, link-everything gives a hairball.
+
+---
+
+## 8. Workflows (Claude Code commands)
+
+Start Claude Code from the repo root and use these commands (defined in `.claude/commands/`):
+
+| Command | What it does |
+| --- | --- |
+| `/brain-ingest <file, URL or text>` | Files a source, writes its source page, pulls out wiki pages, links and maps them |
+| `/brain-ask <question>` | Answers from the brain, citing pages, and offers to save a new page |
+| `/brain-lint` | Runs the checker, then looks for duplicates, contradictions, weak links and inbox leftovers |
+| `/brain-log [topic]` | Writes today's work log and lists it in `index.md` |
+
+Capturing from the web: the Obsidian Web Clipper browser extension saves a page into `inbox/`;
+then run `/brain-ingest brain/inbox/<file>.md`.
+
+---
+
+## 9. How Claude works with the brain
 
 - Read this file before creating or editing any page in `brain/`.
 - When the person shares a book, article or idea, file it in the right folder using the

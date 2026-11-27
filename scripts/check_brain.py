@@ -17,7 +17,7 @@ PAGE_TYPES = {"wiki", "book", "article", "log", "map", "guide"}
 STATUSES = {"seed", "growing", "evergreen"}
 REQUIRED = ["title", "type", "tags", "created", "updated", "status"]
 WIKI_SECTIONS = ["Core idea", "Key principles", "Examples", "Connections", "Source"]
-SKIP_DIRS = {"inbox", "templates"}
+SKIP_DIRS = {"inbox", "templates", "raw"}
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]")
 

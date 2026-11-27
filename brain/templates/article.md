@@ -1,17 +1,17 @@
 ---
-title: Article title
+title: "{{title}}"
 type: article
 tags: [note, domain-tag]
 aliases: []
 author: Author Name
 url: https://example.com
 year: YYYY
-created: YYYY-MM-DD
-updated: YYYY-MM-DD
+created: {{date}}
+updated: {{date}}
 status: seed
 ---
 
-# Article title
+# {{title}}
 
 *Author Name, YYYY*, [link](https://example.com)
 
