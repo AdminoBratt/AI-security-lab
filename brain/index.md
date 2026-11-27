@@ -16,6 +16,7 @@ are in [[CONVENTIONS]]; read them before adding anything.
 
 - [[ai-security-lab-project]]: **project hub**: status, decisions, open questions. Start here
 - [[working-preferences]]: how I like to work; every Claude session loads it
+- [[data-sources]]: where to find good data, and the loop that makes training data in the lab
 - [[datasets]]: every dataset evaluated for training or testing, with its verdict
 - [[roadmap]]: the plan, milestone by milestone, with live status
 - [[ai-security-lab-architecture]]: the main parts and how they fit together, with a diagram
@@ -40,7 +41,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
-- [[2026-11-27-set-up-second-brain]]: why the brain exists and how it was set up
+- [[2026-11-27-set-up-second-brain]]: the brain built, the roadmap moved in, the data plan made
 
 ## Pages to write
 

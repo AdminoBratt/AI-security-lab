@@ -15,7 +15,8 @@ The catalog of every dataset I've looked at for training or testing the model, e
 its card from `templates/dataset.md`, and adds a row here (rule in `CLAUDE.md`). This is the
 shopping list for the data pipeline in [[roadmap]] (M3 benchmark, M4 dataset, M8 breach gym).
 
-The guide to *what kind* of data matters is [docs/DATASETS.md](../../docs/DATASETS.md). This page
+Where to look for more, and the main loop that makes training data in the lab itself, is on
+[[data-sources]]. The guide to *what kind* of data matters is [docs/DATASETS.md](../../docs/DATASETS.md). This page
 tracks the specific datasets.
 
 ## How a dataset is judged

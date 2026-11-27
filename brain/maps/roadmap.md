@@ -64,7 +64,7 @@ Notes on the picks (from general knowledge, check current versions and licenses 
 
 ## Datasets: what to train on
 
-Every specific dataset I've evaluated has a card, listed with its verdict on [[datasets]]. This section is the general plan.
+Every specific dataset I've evaluated has a card, listed with its verdict on [[datasets]]. Where to find more, and the main loop that makes training data in the lab itself (M8), is on [[data-sources]]. This section is the general plan.
 
 **The most valuable data is task-shaped, not textbook-shaped.** Facts about CVEs are mostly already in the base model; what it lacks is practice doing *your* jobs: "here is code, find the bug", "here is scanner output, which hits are real", "here is a finding, write the patch", "here is a tool result, what's the next tool call".
 
@@ -131,10 +131,11 @@ session (rule in the repo's `CLAUDE.md`).
 | M5 Fine-tune and iterate | Script built (`training/train_qlora.py`) | Needs the GPU and the M3 baseline |
 | M6 Active attacker and fix loop | Not started | |
 | M7 Interface and scheduling | Not started | |
-| M8 Breach gym (optional) | Not started | |
+| M8 Breach gym (optional) | Not started; targets and the loop are listed on [[data-sources]] | Juice Shop scoreboard as the first win-checker |
 
-**Current focus:** M3, recording the baseline on the GPU PC. **Blocked on:** knowing the GPU
-model and VRAM, which decides the model size.
+**Current focus:** M3 on the GPU PC: start the sandbox, download a model, and record the first
+baseline score. **Blocked on:** me running it on the GPU PC, planned for a later session (not
+started as of 2026-11-27). Telling Claude the GPU model and VRAM first will settle the model size.
 
 ### The milestones in detail
 
