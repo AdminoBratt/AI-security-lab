@@ -10,4 +10,5 @@ log for the same day and topic exists, update it. Cover the goal, what was done,
 why, and next steps. Link the wiki pages, docs and code it touched. Add it under "Recent logs"
 in `brain/index.md` (newest first, keep about ten). Then update the project hub
 `brain/maps/ai-security-lab-project.md` (status, key decisions linking this log, open questions,
-logs) and every wiki page a decision touched, and run `python scripts/check_brain.py`.
+logs), the architecture page `brain/maps/ai-security-lab-architecture.md` if any component
+was added, removed or rewired, and every wiki page a decision touched, and run `python scripts/check_brain.py`.
