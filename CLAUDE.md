@@ -9,6 +9,7 @@ Read this first in every session. It is the shortcut to the full picture.
   own projects inside an isolated sandbox, so they can be hardened. Overview:
   [brain/wiki/ai-security-lab.md](brain/wiki/ai-security-lab.md) and [README.md](README.md).
   Current status and decisions: [brain/maps/ai-security-lab-project.md](brain/maps/ai-security-lab-project.md).
+  How the parts fit together: [brain/maps/ai-security-lab-architecture.md](brain/maps/ai-security-lab-architecture.md).
 - Plan work backward from the outcome and pick the most efficient path. Prefer free options.
 - Heavy work (model serving, training) runs on the owner's GPU PC, not in cloud sessions.
 - Only ever test systems in `scope.yaml` / `scope.d/`. Never weaken the scope guard or the
@@ -52,10 +53,14 @@ should grow as a byproduct of the work, so the owner never has to maintain it by
 2. **Update the project hub**, [brain/maps/ai-security-lab-project.md](brain/maps/ai-security-lab-project.md):
    milestone status, a line under "Key decisions" for each decision (linking the log), open
    questions added or closed, and the log under "Logs".
-3. **Update every wiki page a decision touched**: change what's now wrong, add new examples
+3. **Update the architecture page**, [brain/maps/ai-security-lab-architecture.md](brain/maps/ai-security-lab-architecture.md),
+   in the same commit as any change that adds, removes, renames or rewires a component (a
+   folder, service, network, tool, data flow or safety boundary): the diagram, the parts table,
+   the boundaries and the run flow. A test fails if a top-level folder is missing from it.
+4. **Update every wiki page a decision touched**: change what's now wrong, add new examples
    from the work, bump `updated:`. If the work used an idea with no page yet, write one or add
    it to "Pages to write" in `brain/index.md`.
-4. Run `python scripts/check_brain.py` and fix what it reports. Commit the brain changes with
+5. Run `python scripts/check_brain.py` and fix what it reports. Commit the brain changes with
    the rest of the work.
 
 Also: when the owner shares a book, article or idea, file it with `/brain-ingest`. If you learn

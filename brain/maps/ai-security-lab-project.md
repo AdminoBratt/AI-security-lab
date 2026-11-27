@@ -42,6 +42,10 @@ Newest first. Each links to the log where it was made.
 - 2026-11-26: Open-weight model trained on my own GPU PC, not a paid API: free, and I have time
 - 2026-11-26: Every action goes through a scope guard on an internet-less network
 
+## How it's built
+
+- [[ai-security-lab-architecture]]: the parts, the diagram and the safety boundaries
+
 ## Ideas the project is built on
 
 - [[defense-in-depth]]: how the lab keeps itself safe

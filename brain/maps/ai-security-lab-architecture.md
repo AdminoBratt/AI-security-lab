@@ -1,0 +1,84 @@
+---
+title: AI security lab architecture
+type: map
+tags: [note, security, ai]
+aliases: [architecture, system design, how the lab fits together]
+created: 2026-11-27
+updated: 2026-11-27
+status: growing
+---
+
+# AI security lab architecture
+
+The mental model of the whole system: its main parts, what each one is responsible for, and
+how they fit together. It is kept current automatically: any change that adds, removes or
+rewires a part updates this page in the same commit (rule in the repo's `CLAUDE.md`). For
+status and decisions see [[ai-security-lab-project]]; for the plain-words intro see
+[[ai-security-lab]].
+
+## The picture
+
+```mermaid
+flowchart LR
+  you([You]) -->|python -m agent| agent
+  subgraph sandbox["Sandbox: 'lab' network, no internet"]
+    agent["Agent loop<br/>agent/"] <-->|asks / answers| model["Model server<br/>Ollama"]
+    agent --> guard{"Scope guard<br/>scope.yaml + scope.d/"}
+    guard -->|allowed| tools["Attack tools<br/>toolbox/"]
+    guard -.->|refused| agent
+    tools --> targets["Targets<br/>practice apps + your projects"]
+    tools --> agent
+  end
+  agent --> audit[("Audit log<br/>runs/")]
+  agent --> reports[("Reports<br/>reports/")]
+  reports --> evalbox["Benchmark<br/>eval/"]
+  audit --> training["Training<br/>training/"]
+  training -->|better model| model
+  ci["CI scanners<br/>.github/workflows/"] -. checks every push .-> code[("Your code")]
+  brain["Second brain<br/>brain/ + CLAUDE.md"] -. context for every Claude session .-> you
+```
+
+Think of it as a sealed practice room. The **agent** is the tester, the **model** is its
+brain, the **scope guard** is the guard at the door checking every request against a list,
+and the **network** is the room's walls. Everything the tester does is written down
+(**audit log**), graded (**benchmark**) and used to teach it (**training**).
+
+## The parts
+
+| Part | Where | Job | Talks to |
+| --- | --- | --- | --- |
+| Sandbox network | `docker-compose.yml` | Internal `lab` network with no route to the internet: the first lock | Everything inside it |
+| Model server | `ollama` service | Runs the open-weight model (on the GPU PC), answers the agent | Agent; `egress` network only to download models |
+| Agent loop | `agent/agent.py`, `agent/llm.py` | Think → call a tool → read result → repeat, until done or `max_agent_steps` | Model, tool runner |
+| Scope guard | `agent/scope.py`, `scope.yaml`, `scope.d/` | The second lock: every tool call is checked against the list of what I own; risky test kinds wait for my `y` | Tool runner |
+| Tool runner and tools | `agent/tools.py`, `toolbox/` | Runs http requests, port scans, nuclei, sqlmap, semgrep inside the toolbox container, with rate limits | Targets |
+| Audit log | `agent/audit.py` → `runs/<run-id>/` | Records every model message and tool call | Training (good runs become examples) |
+| Targets | `juice-shop`, `dvwa`, `targets/`, `code/` | Practice apps, plus copies of my own projects added with `scripts/add_target.py` | Attacked by tools |
+| Reports | `reports/` | Findings with evidence and a fix | Me, benchmark |
+| Benchmark | `eval/` | Scores a run against known bugs, so training is measured | Reports |
+| Training | `training/` | Builds a dataset and fine-tunes with QLoRA on the GPU PC | Produces a model for Ollama |
+| CI scanners | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push | GitHub |
+| Second brain | `brain/`, `CLAUDE.md`, `.claude/commands/` | Knowledge and project memory, so every Claude session starts with the full picture | Claude sessions, me in Obsidian |
+
+## Boundaries that matter
+
+- **Two independent locks** ([[defense-in-depth]]): the network blocks the internet even if
+  the scope guard has a bug, and the scope guard blocks out-of-scope targets *inside* the
+  network. Never weaken either.
+- **Target content is data, not instructions.** Pages and code the agent reads can try to trick
+  the model, which is why the locks live outside the model.
+- **Private stays local.** `runs/`, `reports/`, `code/`, `scope.d/*.yaml`, `targets/*.compose.yml`,
+  training outputs and `brain/sources/raw/` are gitignored.
+- **Heavy work on the GPU PC.** The model and training never run in cloud sessions.
+
+## How one run flows
+
+1. I start `python -m agent` in the toolbox container.
+2. The agent sends the scope and the goal to the model.
+3. The model asks for a tool; the scope guard checks it; the tool runs; the result goes back.
+4. Confirmed findings go to `reports/`, every step to `runs/`.
+5. `eval/score.py` grades the run; good runs feed `training/`.
+
+## Logs
+
+- [[2026-11-27-set-up-second-brain]]: page created
