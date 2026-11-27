@@ -44,6 +44,7 @@ Verdicts:
 | --- | --- | --- | --- | --- |
 | [[cybersecurity-attack-dataset-kaggle]] | 14k text descriptions of attack scenarios with MITRE IDs, detection and fixes | MIT | `reference` | Retrieval knowledge; maybe a small Q&A slice after a spot-check |
 | [[cybersecurity-threat-detection-kaggle]] | Small table of network-traffic numbers labelled attack or normal | MIT | `reject` | None: it trains a traffic classifier, not an attacker |
+| [[cybersecurity-attacks-defense-2026-kaggle]] | Snapshot of threat intel: OTX reports, exploited CVEs, bad IPs and domains | CC0 | `reference` | CVE part only; better to pull CISA KEV directly |
 
 ## Where the raw data goes
 
