@@ -15,6 +15,7 @@ are in [[CONVENTIONS]]; read them before adding anything.
 ## The system I'm building
 
 - [[ai-security-lab-project]]: **project hub**: status, decisions, open questions. Start here
+- [[working-preferences]]: how I like to work; every Claude session loads it
 - [[roadmap]]: the plan, milestone by milestone, with live status
 - [[ai-security-lab-architecture]]: the main parts and how they fit together, with a diagram
 - [[ai-security-lab]]: what the AI security lab is, how its parts fit, and where to read more
