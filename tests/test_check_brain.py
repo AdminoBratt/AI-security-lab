@@ -1,0 +1,38 @@
+import shutil
+from pathlib import Path
+
+from scripts.check_brain import check
+
+BRAIN = Path(__file__).resolve().parent.parent / "brain"
+
+
+def copy_brain(tmp_path):
+    dest = tmp_path / "brain"
+    shutil.copytree(BRAIN, dest)
+    return dest
+
+
+def test_real_brain_passes():
+    assert check(BRAIN) == []
+
+
+def test_bad_page_is_reported(tmp_path):
+    brain = copy_brain(tmp_path)
+    (brain / "wiki" / "Bad_Page.md").write_text(
+        "---\ntitle: Bad\ntype: wiki\ntags: [MentalModel]\ncreated: 2026-11-27\n"
+        "updated: 2026-11-27\nstatus: seed\n---\n\n# Bad\n\nSee [[nowhere]].\n",
+        encoding="utf-8",
+    )
+    problems = "\n".join(check(brain))
+    assert "kebab-case" in problems
+    assert "exactly one content-type tag" in problems
+    assert "missing sections" in problems
+    assert "[[nowhere]]" in problems
+    assert "orphan" in problems
+
+
+def test_unlisted_domain_tag_is_reported(tmp_path):
+    brain = copy_brain(tmp_path)
+    page = brain / "wiki" / "inversion.md"
+    page.write_text(page.read_text().replace("psychology, security", "made-up-domain"))
+    assert any("made-up-domain" in p for p in check(brain))
