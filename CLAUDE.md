@@ -8,6 +8,7 @@ Read this first in every session. It is the shortcut to the full picture.
 - This repo is the **AI security lab**: a free, local, open-weight AI that attacks the owner's
   own projects inside an isolated sandbox, so they can be hardened. Overview:
   [brain/wiki/ai-security-lab.md](brain/wiki/ai-security-lab.md) and [README.md](README.md).
+  Current status and decisions: [brain/maps/ai-security-lab-project.md](brain/maps/ai-security-lab-project.md).
 - Plan work backward from the outcome and pick the most efficient path. Prefer free options.
 - Heavy work (model serving, training) runs on the owner's GPU PC, not in cloud sessions.
 - Only ever test systems in `scope.yaml` / `scope.d/`. Never weaken the scope guard or the
@@ -40,13 +41,25 @@ Slash commands for the brain live in `.claude/commands/`: `/brain-ingest`, `/bra
 The owner browses the brain in Obsidian with `brain/` as the vault; setup is in
 [docs/SECOND_BRAIN.md](docs/SECOND_BRAIN.md). Don't edit `brain/.obsidian/` unless asked.
 
-## Habits for every session
+## Standing rule: the brain fills itself
 
-- When the owner shares a book, article or idea, file it in `brain/` using the templates.
-- At the end of a meaningful work session, add or update a log in `brain/logs/` (what was done,
-  decisions and why, next steps) and link it from `brain/index.md` under Recent logs
-  (`/brain-log` does this).
-- If you learn a lasting fact about the project, put it in the brain, not only in chat.
+Do this at the end of **every** work session on this repo, without being asked. The brain
+should grow as a byproduct of the work, so the owner never has to maintain it by hand.
+
+1. **Log it.** Write or update `brain/logs/YYYY-MM-DD-<topic>.md` from the log template (goal,
+   what was done, decisions and why, next steps) and add it under "Recent logs" in
+   `brain/index.md`. `/brain-log` does this.
+2. **Update the project hub**, [brain/maps/ai-security-lab-project.md](brain/maps/ai-security-lab-project.md):
+   milestone status, a line under "Key decisions" for each decision (linking the log), open
+   questions added or closed, and the log under "Logs".
+3. **Update every wiki page a decision touched**: change what's now wrong, add new examples
+   from the work, bump `updated:`. If the work used an idea with no page yet, write one or add
+   it to "Pages to write" in `brain/index.md`.
+4. Run `python scripts/check_brain.py` and fix what it reports. Commit the brain changes with
+   the rest of the work.
+
+Also: when the owner shares a book, article or idea, file it with `/brain-ingest`. If you learn
+a lasting fact about the project, put it in the brain, not only in chat.
 
 ## Commands
 

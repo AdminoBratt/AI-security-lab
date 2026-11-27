@@ -14,6 +14,7 @@ are in [[CONVENTIONS]]; read them before adding anything.
 
 ## The system I'm building
 
+- [[ai-security-lab-project]]: **project hub**: status, decisions, open questions. Start here
 - [[ai-security-lab]]: what the AI security lab is, how its parts fit, and where to read more
 
 ## Maps by domain
