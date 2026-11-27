@@ -236,7 +236,8 @@ then run `/brain-ingest brain/inbox/<file>.md`.
 - When the person shares a book, article or idea, file it in the right folder using the
   templates, then pull out wiki pages for ideas worth keeping.
 - At the end of every work session on this repo: write a log in `logs/`, update the project
-  hub `maps/ai-security-lab-project.md`, update `maps/roadmap.md` when a milestone moves, update `maps/ai-security-lab-architecture.md` if the
+  hub `maps/ai-security-lab-project.md`, update `maps/roadmap.md` when a milestone moves, update
+  `maps/working-preferences.md` when a new lasting preference shows up, update `maps/ai-security-lab-architecture.md` if the
   system's structure changed, and update every wiki page a decision touched.
 - Keep `index.md` current: new domains, new maps, pages to write.
 - Run `python scripts/check_brain.py` after editing; fix anything it reports.

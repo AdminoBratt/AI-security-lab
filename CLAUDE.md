@@ -5,6 +5,7 @@ Read this first in every session. It is the shortcut to the full picture.
 ## Who and what
 
 - Owner: Admino. New to software engineering: explain jargon plainly, with analogies.
+  Their full working style is below (imported from the brain) and applies to every session.
 - This repo is the **AI security lab**: a free, local, open-weight AI that attacks the owner's
   own projects inside an isolated sandbox, so they can be hardened. Overview:
   [brain/wiki/ai-security-lab.md](brain/wiki/ai-security-lab.md) and [README.md](README.md).
@@ -15,6 +16,10 @@ Read this first in every session. It is the shortcut to the full picture.
 - Heavy work (model serving, training) runs on the owner's GPU PC, not in cloud sessions.
 - Only ever test systems in `scope.yaml` / `scope.d/`. Never weaken the scope guard or the
   sandbox network isolation.
+
+## How Admino likes to work
+
+@brain/maps/working-preferences.md
 
 ## The second brain (`brain/`)
 
@@ -64,7 +69,11 @@ should grow as a byproduct of the work, so the owner never has to maintain it by
 5. **Update every wiki page a decision touched**: change what's now wrong, add new examples
    from the work, bump `updated:`. If the work used an idea with no page yet, write one or add
    it to "Pages to write" in `brain/index.md`.
-6. Run `python scripts/check_brain.py` and fix what it reports. Commit the brain changes with
+6. **Update the working preferences**, [brain/maps/working-preferences.md](brain/maps/working-preferences.md),
+   when the owner states or shows a new lasting preference (how they want plans, explanations,
+   tools, costs, automation): add it under the right heading with today's date, or change the
+   old line if it was replaced. One-off requests for a single task don't count.
+7. Run `python scripts/check_brain.py` and fix what it reports. Commit the brain changes with
    the rest of the work.
 
 Also: when the owner shares a book, article or idea, file it with `/brain-ingest`. If you learn
