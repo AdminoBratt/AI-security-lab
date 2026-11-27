@@ -43,6 +43,7 @@ Verdicts:
 | Dataset | What it is | Licence | Verdict | Use |
 | --- | --- | --- | --- | --- |
 | [[cybersecurity-attack-dataset-kaggle]] | 14k text descriptions of attack scenarios with MITRE IDs, detection and fixes | MIT | `reference` | Retrieval knowledge; maybe a small Q&A slice after a spot-check |
+| [[cybersecurity-threat-detection-kaggle]] | Small table of network-traffic numbers labelled attack or normal | MIT | `reject` | None: it trains a traffic classifier, not an attacker |
 
 ## Where the raw data goes
 
