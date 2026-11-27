@@ -21,7 +21,9 @@ helps me harden them, plus an interface to point it at any of my projects.
 
 ## Status
 
-**Current focus:** M3, recording the baseline score on the GPU PC.
+**Current focus:** M3, recording the first baseline score on the GPU PC (start the sandbox,
+download a model, run the agent on Juice Shop about three times, score it). Waiting on me to do
+that in a later session.
 
 The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
 This page doesn't repeat them.
@@ -30,6 +32,14 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-11-27: The main source of training data is the lab's own winning runs (the M8 breach
+  gym loop on [[data-sources]]); ready datasets are reference and warm-up only
+  ([[2026-11-27-set-up-second-brain]])
+- 2026-11-27: Four Kaggle datasets judged: two `reference`, two `reject`. None fits training,
+  because none records proven attacks on web apps ([[datasets]])
+- 2026-11-27: Every dataset gets a card and a verdict in [[datasets]]; raw data stays in
+  `training/data/raw/`. First card: the Kaggle attack dataset, verdict `reference`
+  ([[2026-11-27-set-up-second-brain]])
 - 2026-11-27: The roadmap moved into the brain as [[roadmap]], so the plan updates with the work
   ([[2026-11-27-set-up-second-brain]])
 - 2026-11-27: Second brain lives in `brain/` inside the lab repo, browsed in Obsidian, rules
@@ -40,6 +50,11 @@ Newest first. Each links to the log where it was made.
 ## How I work on it
 
 - [[working-preferences]]: planning, cost, success criteria and explanation style
+
+## Data
+
+- [[datasets]]: every dataset judged, with its verdict
+- [[data-sources]]: where to find more, and the loop that makes training data
 
 ## How it's built
 
@@ -53,7 +68,9 @@ Newest first. Each links to the log where it was made.
 ## Open questions
 
 - Which GPU (and how much VRAM) the GPU PC has, which decides the model size
-- Which of my projects to test first
+- Which of my projects to test first (the pilot)
+- Which practice apps to add to the sandbox after Juice Shop and DVWA (WebGoat and crAPI are
+  the first candidates on [[data-sources]])
 
 ## Logs
 
