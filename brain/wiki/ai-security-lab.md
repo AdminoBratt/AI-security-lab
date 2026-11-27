@@ -41,7 +41,7 @@ fine-tuning the model actually made it better.
 
 - [[inversion]]: the lab is inversion turned into a tool
 - [[defense-in-depth]]: how the lab keeps itself safe
-- [[2026-11-27-set-up-second-brain]]: when this brain was added to the repo
+- [[ai-security-lab-project]]: current status and decisions
 
 ## Source
 
