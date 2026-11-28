@@ -1,0 +1,115 @@
+---
+title: Product vision
+type: map
+tags: [note, ai, security]
+aliases: [north star, vision, agent lab, end product]
+created: 2026-11-28
+updated: 2026-11-28
+status: growing
+---
+
+# Product vision
+
+The end product this whole project builds toward: a visual, hands-on **agent lab** where you
+compose an AI agent from parts, put it in a sandbox, and watch it work. Every task should trace
+back to one of the eight capabilities below. If a piece of work doesn't move one of them
+forward, ask why we're doing it. Stated by me on 2026-11-28
+([[2026-11-28-capture-product-vision]]).
+
+This page says **what** we're building and what it feels like to use. The [[roadmap]] says
+**in what order** and **how** (its strategy section, agent first and training second, is the
+route this vision is served by). Neither replaces the other.
+
+## The big idea: you compose the agent
+
+Think of a workbench or a recording studio mixing desk. Each part of an agent sits on the desk
+where you can see it and turn its knobs:
+
+**agent = model + tools + data + target + instructions**
+
+- **Model**: the "brain", an open-weight model you pick
+- **Tools**: the "hands", things the agent can do (scan a port, send a web request, run a script)
+- **Data**: what it learns from (datasets, and its own past wins)
+- **Target**: what it works on, dropped into the sandbox
+- **Instructions**: the job you give it
+
+The interface makes every one of these **visible and swappable**. You should be able to change
+one part (a different model, one extra tool) and see what changes in the result.
+
+## General-purpose, security first
+
+The lab is general-purpose. In theory any model can be tested with any tools and any data for
+any purpose. **Security is the first vertical, not the ceiling.**
+
+We build it with cybersecurity tools and an attacker's mindset first because that gives it real
+substance: security has hard, checkable wins (did it break in or not?), ready practice targets
+like Juice Shop, and a clear reason to care. Building one vertical properly paves the road. The
+sandbox, the tool library, the run log and the win-checker are generic parts, so a later
+vertical (say, a coding agent or a data-cleaning agent) reuses them and only brings its own
+tools, data and win condition.
+
+Design rule that follows from this: **keep security-specific things in plug-in places** (the
+tool library, the datasets, the win-checkers, the practice targets), and keep the core (model
+picker, sandbox, run loop, logs, scoring) free of security assumptions where it costs nothing.
+
+## The eight capabilities, mapped to the roadmap
+
+Milestone numbers are from the [[roadmap]]. "Today" means what the repo already does without a
+visual interface (from the command line). The interface for all of it is M7.
+
+| # | Capability | Today | Where it lands | Horizon |
+| --- | --- | --- | --- | --- |
+| 1 | **Pick an open-weight model** | Yes, by name: `--model` or `LLM_MODEL` (default `qwen3:8b`), served by Ollama | Picked and scored in M3; a model picker in the M7 interface | Near term |
+| 2 | **Place it in a sandbox, visualized** | The sandbox exists (Docker, no internet, scope guard, M0) but you can't see it | M7: a live picture of the sandbox: the model, the targets inside, what's allowed to talk to what | Near term |
+| 3 | **Give it tools from a ready-made library** | Seven built-in tools in `agent/tools.py` (web request, port scan, nuclei, sqlmap, code scan, read file, report) | M6 tools half (pulled forward in the roadmap): shell, browser, ZAP proxy, a proof sandbox. M7: a tool shelf to tick on and off | Near term |
+| 4 | **Create your own tools** | Possible in code: a new tool is one entry in `agent/tools.py` | After M6: a simple tool format so a new tool is a small file, not a code change. Every custom tool still goes through the scope guard. M7: a "new tool" form | Mid term |
+| 5 | **Train the model on datasets** | Scripts built: `training/prepare_dataset.py`, `training/train_qlora.py` | M8 expert-iteration loop with M5 fine-tuning inside it (main data: the agent's own proven breaches); M4 public datasets as optional warm-up. A training panel in the interface comes last | Long horizon (heavy) |
+| 6 | **Play with and change the weights, visualized** | No | Beyond the current milestones: comes after training works. See below for what this realistically means | Long horizon (heaviest) |
+| 7 | **Drop other things into the sandbox** (for example another of my projects to attack) | Yes: `scripts/add_target.py` adds a project to the sandbox and to scope | M7: drag a project into the sandbox picture; scope updates with it | Near term |
+| 8 | **Give it instructions and run it** | Yes: `python -m agent --task "..."`, with approval prompts for risky steps | M7: an instruction box, a Run button, a live log and a kill switch | Near term |
+
+**Why 5 and 6 come last.** They're the heaviest: they need the GPU PC, many runs, and a trusted
+score to tell whether a change helped. That matches the roadmap's agent-first order: a good
+model with good tools (1, 2, 3, 7, 8) is the biggest early win and needs no training at all,
+and the training loop then makes its own data from those runs. Building the knobs for 5 and 6
+before the score exists would be like fitting a tuning dashboard to a car that doesn't drive yet.
+
+## What "changing the weights" realistically means (capability 6)
+
+A model's weights are billions of numbers. Turning one by hand does nothing you can see, like
+adjusting one grain of sand to reshape a beach. So "play with the weights" will mean working
+with the levers that move many of them in a meaningful way:
+
+- **Adapters (LoRA)**: small add-on layers that training produces. Switch them on and off, or
+  turn a slider for how strongly one applies, like an effects pedal on a guitar.
+- **Checkpoints side by side**: run the same task on two versions of the model and compare.
+- **Merging**: blend two adapters (say, one tuned for web apps, one for APIs).
+- **Training knobs**: learning rate, how many rounds, which runs to learn from.
+- **Looking inside** (later, research-grade): pictures of which parts of the model light up on
+  a task. Interesting, but not needed for the lab to be useful.
+
+## What the finished interface feels like
+
+1. Pick a model from a list of downloaded open-weight models.
+2. See the sandbox as a box on screen, with the model inside and a wall to the internet.
+3. Drag tools from the tool shelf into it, or make a new one.
+4. Drag in a target: Juice Shop, or one of my own projects.
+5. Type an instruction ("try to read another user's basket") and press Run.
+6. Watch the live log: each thought, each tool call, each scope-guard check.
+7. Get the result, scored: a proven breach or not ([[working-preferences]], breach focus).
+8. Later: feed the wins into training, compare the new model to the old one, keep the better.
+
+## What doesn't change
+
+- Only my own systems, always inside the scope file and the sandbox. A custom tool or a new
+  target never gets around the scope guard ([[defense-in-depth]]).
+- Free and local by default: open-weight models on the GPU PC.
+- A run counts only when it proves a breach (in the security vertical). Other verticals will
+  need their own equally strict "did it really work" check.
+
+## Related
+
+- [[roadmap]]: the order and the milestones this vision is delivered through
+- [[ai-security-lab-project]]: the hub: status, decisions, open questions
+- [[ai-security-lab-architecture]]: the parts that exist today, which the interface will show
+- [[ai-security-lab]]: what the lab is in depth
