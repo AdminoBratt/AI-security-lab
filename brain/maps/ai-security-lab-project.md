@@ -26,9 +26,11 @@ Security is the first vertical that gives it substance, not the ceiling.
 ## Status
 
 **Current focus:** M3, recording the first baseline score on the GPU PC (start the sandbox,
-download a model, run the agent on Juice Shop about three times, score it). Waiting on me to do
-that in a later session. After that the route is agent first: better attack tools, then the
-expert-iteration loop, and training only on its proven breaches.
+download a model, run the agent on Juice Shop about three times, score it). **Blocked on** me doing
+that on the GPU PC in a later session; first step is telling Claude the graphics card model and
+its VRAM, which sets the model size. Status checked at the end of 2026-11-28. After that the
+route is agent first: better attack tools, then the expert-iteration loop, and training only on
+its proven breaches.
 
 The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
 This page doesn't repeat them.
@@ -90,7 +92,6 @@ Newest first. Each links to the log where it was made.
 - Which attack tools to add first after the baseline (shell, browser, ZAP proxy, a proof
   sandbox), and how to keep each one inside the scope guard
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
-
 - Which GPU (and how much VRAM) the GPU PC has, which decides the model size
 - Which of my projects to test first (the pilot)
 - Which practice apps to add to the sandbox after Juice Shop and DVWA (WebGoat and crAPI are
