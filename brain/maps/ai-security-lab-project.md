@@ -19,6 +19,10 @@ decided and why. Claude keeps it current at the end of every work session (see t
 A free, local, open-weight AI that attacks my own projects inside an isolated sandbox and
 helps me harden them, plus an interface to point it at any of my projects.
 
+**North star: [[product-vision]].** The end product is a general-purpose, visual agent lab:
+pick a model, sandbox it, give it tools, train it, tune it, drop in targets, instruct it.
+Security is the first vertical that gives it substance, not the ceiling.
+
 ## Status
 
 **Current focus:** M3, recording the first baseline score on the GPU PC (start the sandbox,
@@ -32,6 +36,12 @@ This page doesn't repeat them.
 ## Key decisions
 
 Newest first. Each links to the log where it was made.
+
+- 2026-11-28: **The product vision is the north star.** The end product is a visual agent lab
+  with eight capabilities (pick a model, visual sandbox, tool library, custom tools, training,
+  hands-on weights, drop-in targets, instructions). General-purpose, security first. Training
+  (5) and weight tuning (6) come last, matching the agent-first route
+  ([[2026-11-28-capture-product-vision]])
 
 - 2026-11-28: **Agent first, training second.** Route: open-weight model → real attack tools
   and scaffolding in the sandbox (no training needed) → the [[expert-iteration]] loop (M8) as the
@@ -74,6 +84,9 @@ Newest first. Each links to the log where it was made.
 
 ## Open questions
 
+- What format a custom tool should take so anyone can add one and it still can't get around
+  the scope guard (capability 4 on [[product-vision]])
+- Which other vertical to try second once security works, to prove the lab is general-purpose
 - Which attack tools to add first after the baseline (shell, browser, ZAP proxy, a proof
   sandbox), and how to keep each one inside the scope guard
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
@@ -85,5 +98,6 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-11-28-capture-product-vision]]
 - [[2026-11-28-agent-first-training-route]]
 - [[2026-11-27-set-up-second-brain]]

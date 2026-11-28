@@ -15,6 +15,7 @@ are in [[CONVENTIONS]]; read them before adding anything.
 ## The system I'm building
 
 - [[ai-security-lab-project]]: **project hub**: status, decisions, open questions. Start here
+- [[product-vision]]: **north star**: the visual agent lab we're building toward, and where each part sits
 - [[working-preferences]]: how I like to work; every Claude session loads it
 - [[data-sources]]: where to find good data, and the loop that makes training data in the lab
 - [[datasets]]: every dataset evaluated for training or testing, with its verdict
@@ -41,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-11-28-capture-product-vision]]: the end product written down: a general-purpose visual agent lab, security first
 - [[2026-11-28-agent-first-training-route]]: the training route locked in: tools first, data from the loop
 
 - [[2026-11-27-set-up-second-brain]]: the brain built, the roadmap moved in, the data plan made
