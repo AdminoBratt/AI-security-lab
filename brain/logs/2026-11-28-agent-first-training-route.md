@@ -17,6 +17,8 @@ route instead of drifting back to "find a dataset and train on it".
 
 ## What was done
 
+- Deleted the old roadmap artifact that lived outside the repo, so [[roadmap]] is the only
+  roadmap left (one source of truth).
 - Added a **Strategy** section to [[roadmap]]: the route in priority order, the improvement
   levers ranked cheapest first, and the work order mapped onto the milestones.
 - Re-framed the milestones without renumbering them: M6's tools half is pulled forward to

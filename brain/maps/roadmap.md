@@ -203,7 +203,7 @@ M4 is optional. Why: see the strategy section above.
 
 **Current focus:** M3 on the GPU PC: start the sandbox, download a model, and record the first
 baseline score. **Blocked on:** me running it on the GPU PC, planned for a later session (not
-started as of 2026-11-27). Telling Claude the GPU model and VRAM first will settle the model size.
+started as of 2026-11-28). Telling Claude the GPU model and VRAM first will settle the model size.
 
 ### The milestones in detail
 

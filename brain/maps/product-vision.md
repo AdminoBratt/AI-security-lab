@@ -113,3 +113,4 @@ with the levers that move many of them in a meaningful way:
 - [[ai-security-lab-project]]: the hub: status, decisions, open questions
 - [[ai-security-lab-architecture]]: the parts that exist today, which the interface will show
 - [[ai-security-lab]]: what the lab is in depth
+- [[expert-iteration]]: the training loop behind capability 5, fed by the agent's own proven breaches
