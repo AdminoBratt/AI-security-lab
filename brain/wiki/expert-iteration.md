@@ -44,6 +44,8 @@ more often, which gives the loop more to learn from, so they come before any tra
 - [[data-sources]]: the practice targets the loop runs against, and the loop step by step
 - [[roadmap]]: where the loop sits in the work order and why tools come first
 - [[ai-security-lab]]: the lab that runs the loop
+- [[product-vision]]: the loop is how capability 5 (train the model) gets its data
+- [[ai-security-lab-project]]: the hub where this route is recorded as a decision
 
 ## Source
 
