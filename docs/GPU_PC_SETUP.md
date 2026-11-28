@@ -85,6 +85,11 @@ Do 3 runs and note the average recall. Results are saved in `eval/history.csv`.
 
 ## 7. Build a dataset (milestone M4)
 
+> **Do this after adding attack tools, not straight after the baseline.** The route is agent first,
+> training second ([roadmap strategy](../brain/maps/roadmap.md#strategy-agent-first-training-data-comes-out-of-the-loop)):
+> the training data is the agent's own runs that **proved a breach**, so mark only those as `GOOD`.
+> Public datasets are an optional warm-up.
+
 1. Mark good runs: `touch runs/<run-id>/GOOD` (runs where the agent did the right things).
 2. Add hand-written examples to a JSONL file like `training/examples/seed_tasks.jsonl`.
 3. Optional: download a public vulnerable/fixed code dataset such as CVEfixes or PrimeVul and
