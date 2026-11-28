@@ -3,7 +3,7 @@ title: Brain index
 type: map
 tags: [note, knowledge-management]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-28
 status: growing
 ---
 
@@ -40,6 +40,8 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 - `knowledge-management`
 
 ## Recent logs
+
+- [[2026-11-28-agent-first-training-route]]: the training route locked in: tools first, data from the loop
 
 - [[2026-11-27-set-up-second-brain]]: the brain built, the roadmap moved in, the data plan made
 
