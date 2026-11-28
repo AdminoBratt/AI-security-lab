@@ -20,6 +20,10 @@ semgrep) inside Docker containers on a network with no internet. A scope file li
 touch; everything else is refused. Runs are scored against known bugs, so I can tell whether
 fine-tuning the model actually made it better.
 
+Security is the first use, not the only one. The end product is a general-purpose visual agent
+lab where any model can be given any tools, data and target ([[product-vision]]); security
+comes first because it has clear, checkable wins.
+
 ## Key principles
 
 - Only test systems I own or have written permission to test
@@ -44,6 +48,7 @@ fine-tuning the model actually made it better.
 - [[inversion]]: the lab is inversion turned into a tool
 - [[defense-in-depth]]: how the lab keeps itself safe
 - [[ai-security-lab-project]]: current status and decisions
+- [[product-vision]]: the end product this lab grows into
 
 ## Source
 

@@ -15,6 +15,11 @@ of every milestone. This page is the single source of truth for the plan: the pr
 ([[ai-security-lab-project]]) links here instead of repeating it. Moved into the brain on
 2026-11-27 from the original roadmap doc.
 
+**North star: [[product-vision]].** The end product is a visual agent lab where you pick a
+model, put it in a sandbox, give it tools (ready-made or your own), train it, tune its weights,
+drop in targets and give it instructions. Security is the first use, not the only one. Every
+milestone below serves one of that page's eight capabilities; this page is the order and the how.
+
 ## TL;DR
 
 **Chosen path: fully free and local.** An open-weight model you run and fine-tune on your own PC drives real security tools inside a sealed sandbox. No API costs.
@@ -87,6 +92,9 @@ The milestone numbers stay the same (code and docs refer to them), but they run 
 6. **M4** public datasets: optional warm-up, whenever it helps. Not a prerequisite.
 
 ## Desired end state
+
+This is the end state of the **security vertical**. The wider product it lives inside, the
+general-purpose agent lab, is on [[product-vision]].
 
 You register one of your projects (a repo plus a staging URL), press **Run assessment**, and within an hour get a ranked list of real, reproduced weaknesses, each with a proof, a severity, and a ready-to-merge fix. Concretely, the finished system:
 
@@ -249,6 +257,7 @@ Working back from the end state. They run in the work order above, not by number
 #### M7. Interface and scheduling (weeks 11 to 13)
 
 - Dashboard: projects, scope editor, Run button, live log, findings, kill switch, model version in use.
+- Grows toward the visual agent lab on [[product-vision]]: model picker, a picture of the sandbox, a tool shelf, drag-in targets. The training and weight panels (capabilities 5 and 6) come later, after the M8 loop works.
 - Nightly deep runs, PR-level light runs, trends; onboard your other projects.
 - *Exit:* all your projects are covered, and retraining the model is a repeatable monthly job.
 
