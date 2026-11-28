@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [plan, milestones, roadmap ai security tester]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-28
 status: growing
 ---
 
@@ -25,9 +25,66 @@ of every milestone. This page is the single source of truth for the plan: the pr
 
 **It attacks any project you own, not a fixed list.** One command (`scripts/add_target.py`) drops a project into the sandbox and adds it to scope.
 
-The order: (1) sandbox and scanners [built], (2) agent on an untrained model [built], (3) baseline score, (4) dataset, (5) fine-tune and beat the baseline, (6) attack-and-fix loop, (7) dashboard, (8) optional breach gym that learns from many apps.
+**The route is agent first, training second** (decided 2026-11-28, see the strategy section below). The order: (1) sandbox and scanners [built], (2) agent on an untrained model [built], (3) baseline score, (4) give the agent real attack tools and a better think-act structure, then score again, (5) the expert-iteration loop: run, keep only proven breaches, fine-tune on them, repeat. Ready-made datasets are an optional warm-up, and the dashboard comes after the loop works.
 
 One honest caveat: an 8B to 32B model you tune at home is weaker than the top hosted models at long multi-step reasoning. Strong tooling, narrow training tasks, a good benchmark and the gym approach close much of that gap.
+
+## Strategy: agent first, training data comes out of the loop
+
+Decided 2026-11-28 ([[2026-11-28-agent-first-training-route]]). This is the order every session
+follows. If a task doesn't fit it, check here before starting.
+
+**The big idea: training data isn't something we feed in up front. It's what the agent produces
+when it runs well.** Think of an apprentice locksmith: you don't hand them a textbook first. You
+give them good tools and practice locks, let them try, and keep a notebook of every lock they
+actually opened and how. That notebook is the training material.
+
+### The route, in priority order
+
+1. **Model.** An open-weight base model (free to download, runs on the GPU PC). It already knows
+   a lot about security out of the box.
+2. **Tools and sandbox first.** Give the agent real attack tools (nmap, an intercepting proxy
+   like ZAP, sqlmap, a shell, a browser) against a target in the sandbox. This is the biggest
+   early win and needs no training at all: better tools and a feedback loop matter more than
+   more model weights.
+3. **Iterate: the expert-iteration loop (M8).** Run the agent at targets, log every attempt,
+   and keep **only** the transcripts where the win-checker confirms a proven breach. The
+   breach-only win-checker is the filter.
+4. **Train on the loop's output.** Fine-tune on the kept proven-breach transcripts. A better
+   model makes better transcripts, so the next round has more and harder wins. Repeat. Ready
+   datasets (Kaggle and the like) are optional warm-up or reference only.
+
+That's why the **M3 baseline comes first**: it measures the raw model plus tools before any
+training, so every later step (better tools, a training round) has to beat a real number.
+See [[expert-iteration]] for the idea in general.
+
+### The improvement levers, cheapest first
+
+| Lever | What it means in plain words | Effort | Payoff | When |
+| --- | --- | --- | --- | --- |
+| Tools | Real attack tools the agent can call: shell, browser, proxy, sqlmap, a Python sandbox for proof scripts | Low | Big | Right after the baseline |
+| Scaffolding (prompting) | A fixed work rhythm: recon, then hypothesise, then exploit, then verify; a scratchpad for notes; the agent must state its proof before it may claim a win | Low | Big | With the tools |
+| Retrieval (RAG) | Let the agent look things up while it works: Exploit-DB, the brain's wiki, past winning transcripts. Like an open-book exam | Low to medium | Medium to big | With the tools |
+| Playbooks | A memory of attack patterns that worked before ("Juice Shop login: try SQL injection in the email field"), fed back in on the next run | Medium | Medium | Once there are a few wins |
+| Expert iteration (M8) | Run many times, keep only proven breaches, fine-tune on them, repeat | Medium | Big, and it compounds | **The core plan**, once the tools are in |
+| Reinforcement learning (RL) | Train directly on the win-checker's yes/no as a reward signal (GRPO/PPO) | High | Big, but risky | Later, only once the win-checker is trustworthy and expert iteration stops improving |
+
+The first four need no training, so do them before spending GPU hours on fine-tuning. RL waits
+because a sloppy win-checker teaches the model to fake wins instead of breaking in.
+
+### Order of work, mapped to the milestones
+
+The milestone numbers stay the same (code and docs refer to them), but they run in this order:
+
+1. **M3** baseline: raw model plus today's tools. ← current focus
+2. **M6, tools half** (pulled forward): shell, browser, proxy, a Python sandbox for proofs; plus
+   the scaffolding, retrieval and playbook levers. Score again on M3.
+3. **M8** expert-iteration loop: Juice Shop's scoreboard as the first win-checker, then WebGoat
+   and crAPI. This is the engine, not an optional extra.
+4. **M5** fine-tune on the kept transcripts (the same QLoRA pipeline), score, keep only if
+   better, and go back to step 3.
+5. **M6, fix half**, then **M7** interface and scheduling.
+6. **M4** public datasets: optional warm-up, whenever it helps. Not a prerequisite.
 
 ## Desired end state
 
@@ -64,7 +121,7 @@ Notes on the picks (from general knowledge, check current versions and licenses 
 
 ## Datasets: what to train on
 
-Every specific dataset I've evaluated has a card, listed with its verdict on [[datasets]]. Where to find more, and the main loop that makes training data in the lab itself (M8), is on [[data-sources]]. This section is the general plan.
+**The main training data is the output of the M8 loop, not a download** (see the strategy section above). Everything in this section is warm-up or reference material that can top up the loop's own transcripts. Every specific dataset I've evaluated has a card, listed with its verdict on [[datasets]]. Where to find more is on [[data-sources]].
 
 **The most valuable data is task-shaped, not textbook-shaped.** Facts about CVEs are mostly already in the base model; what it lacks is practice doing *your* jobs: "here is code, find the bug", "here is scanner output, which hits are real", "here is a finding, write the patch", "here is a tool result, what's the next tool call".
 
@@ -75,7 +132,7 @@ Every specific dataset I've evaluated has a card, listed with its verdict on [[d
 | OWASP cheat sheets, ASVS, CWE, CAPEC, MITRE ATT&CK | Correct defensive guidance and attack taxonomy | Public docs | Q&A pairs and RAG (better as retrieval than training) |
 | Sigma rules, Nuclei templates, Semgrep rules | Detection logic and what vulnerable patterns look like | Open-source repos | Defense side: writing detections and rules |
 | CTF writeups, HackTricks, PayloadsAllTheThings | Attack reasoning step by step | Public, check each license | Multi-step attack examples |
-| **Your own lab transcripts** | Correct tool calls against Juice Shop, DVWA, crAPI and your staging apps | You generate them in M2 and M4 | The single most valuable set: it teaches your exact tools and format |
+| **Your own proven-breach transcripts** | Correct tool calls that really broke into Juice Shop, DVWA, crAPI and your staging apps | The M8 loop produces them, filtered by the win-checker | **The main training set**: it teaches your exact tools and format, and only what worked |
 | **Your labeled findings** | Real vs false positive, with a reason | Your triage history | Triage accuracy, less noise |
 | CyberMetric, CTIBench, SecQA, CyberSecEval | Security knowledge and safety scores | Public benchmarks | **Evaluation only**, never train on them |
 
@@ -90,7 +147,7 @@ How to build the training set:
 
 **Use QLoRA with Unsloth (or Axolotl / Hugging Face TRL).** It's free, runs on one consumer GPU, and trains only small adapter weights on top of the frozen base model.
 
-1. **SFT (supervised fine-tuning)** on the dataset above. Typical starting settings: LoRA rank 16 to 64, learning rate around 2e-4, 1 to 3 epochs, sequence length 4k to 8k tokens.
+1. **SFT (supervised fine-tuning)** on the proven-breach transcripts from the M8 loop, optionally topped up with warm-up data from above. Typical starting settings: LoRA rank 16 to 64, learning rate around 2e-4, 1 to 3 epochs, sequence length 4k to 8k tokens.
 2. **Include tool-call transcripts** in the model's native tool format, so tuning improves tool use instead of breaking it.
 3. **Mix in 10 to 20% general instruction data** so the model doesn't forget how to follow ordinary instructions.
 4. **Optional preference tuning (DPO)** later: pairs of good vs bad answers from your triage, for example "correctly dismissed false positive" vs "reported noise".
@@ -127,11 +184,14 @@ session (rule in the repo's `CLAUDE.md`).
 | M1 Baseline scanners in CI | Built: gitleaks, semgrep, trivy and tests run on every push | Copy `security-scans.yml` into my other projects |
 | M2 Agent on the untrained base model | Code built | First full run against Juice Shop on the GPU PC |
 | M3 Benchmark before training | Scorer built (`eval/score.py`) | Record the baseline score (about three runs) |
-| M4 Dataset | Builder built (`training/prepare_dataset.py`) | Add data after the baseline exists |
-| M5 Fine-tune and iterate | Script built (`training/train_qlora.py`) | Needs the GPU and the M3 baseline |
-| M6 Active attacker and fix loop | Not started | |
-| M7 Interface and scheduling | Not started | |
-| M8 Breach gym (optional) | Not started; targets and the loop are listed on [[data-sources]] | Juice Shop scoreboard as the first win-checker |
+| M4 Warm-up datasets (optional) | Builder built (`training/prepare_dataset.py`); 4 datasets judged, none fit for training | Only if a warm-up helps; not a prerequisite |
+| M5 Fine-tune on the loop's wins | Script built (`training/train_qlora.py`) | Runs inside the M8 loop, on kept proven-breach transcripts |
+| M6 Attack tools (pulled forward) and fix loop | Partly built: http, nmap, nuclei, sqlmap, code scan and file read tools exist | Right after M3: add shell, browser, proxy and a proof sandbox, plus scaffolding; score again |
+| M7 Interface and scheduling | Not started | After the loop works |
+| M8 Expert-iteration loop (the core engine) | Not started; targets and the loop are listed on [[data-sources]] | After the M6 tools: Juice Shop scoreboard as the first win-checker |
+
+**Work order (2026-11-28):** M3 → M6 tools → M8 loop (with M5 inside it) → M6 fixes → M7.
+M4 is optional. Why: see the strategy section above.
 
 **Current focus:** M3 on the GPU PC: start the sandbox, download a model, and record the first
 baseline score. **Blocked on:** me running it on the GPU PC, planned for a later session (not
@@ -139,7 +199,7 @@ started as of 2026-11-27). Telling Claude the GPU model and VRAM first will sett
 
 ### The milestones in detail
 
-Working back from the end state. Each milestone is useful on its own, and a run counts only when the agent **proves a breach** (reads data it shouldn't, logs in as another user), not when it flags a weak header. The TL;DR above says what is built so far. You can already drop in any project you own with `scripts/add_target.py`. Times assume part-time work.
+Working back from the end state. They run in the work order above, not by number. Each milestone is useful on its own, and a run counts only when the agent **proves a breach** (reads data it shouldn't, logs in as another user), not when it flags a weak header. The TL;DR above says what is built so far. You can already drop in any project you own with `scripts/add_target.py`. Times assume part-time work.
 
 #### M0. Foundation, scope and local model (week 1)
 
@@ -157,7 +217,7 @@ Working back from the end state. Each milestone is useful on its own, and a run 
 
 - Wrap each scanner as a tool that enforces scope. Build the agent loop with a free framework (smolagents, PydanticAI or LangGraph) pointed at Ollama's API.
 - Agent runs scanners, reads relevant source, dedupes, rejects false positives with a reason, ranks findings.
-- **Log every run as a transcript.** You'll correct and reuse them as training data.
+- **Log every run as a transcript.** The winning ones become the training data in M8.
 - *Exit:* the agent completes a full assessment of Juice Shop end to end, however imperfectly.
 
 #### M3. Benchmark before training (week 4)
@@ -166,23 +226,24 @@ Working back from the end state. Each milestone is useful on its own, and a run 
 - Score recall (breaches achieved), precision (real vs noise), valid tool calls, and whether a fix closes the hole.
 - *Exit:* a baseline scorecard for the untrained model. Every training run must beat it. [scorer built]
 
-#### M4. Dataset (weeks 4 to 6)
+#### M4. Warm-up datasets (optional, any time)
 
-- Convert the public datasets into chat-format examples; add your corrected M2 transcripts and labeled findings.
-- Verify generated examples, deduplicate, scrub secrets, hold out a test split.
-- *Exit:* 3,000 to 20,000 clean examples, split by task (find, triage, tool use, fix, defend).
+- Not a prerequisite for training: the main data comes out of the M8 loop. Use this only if a
+  warm-up round helps, for example a few hundred clean web CTF write-ups.
+- Convert the public datasets into chat-format examples; verify, deduplicate, scrub secrets, hold out a test split.
+- *Exit:* a small, clean warm-up set that measurably helps on M3, or a decision to skip it.
 
-#### M5. Fine-tune and iterate (weeks 6 to 9)
+#### M5. Fine-tune on the loop's wins (inside M8)
 
-- QLoRA SFT with Unsloth; evaluate on M3 after every run; adjust data, not just hyperparameters.
+- Train on the proven-breach transcripts the M8 loop kept. QLoRA SFT with Unsloth; evaluate on M3 after every run; adjust data, not just hyperparameters.
 - Merge the best adapter, quantize to GGUF, serve via Ollama, re-run the full agent benchmark.
 - *Exit:* the tuned model clearly beats the baseline on your scorecard (for example +15 points recall at equal precision) without losing tool-calling reliability.
 
-#### M6. Active attacker and fix loop (weeks 9 to 11)
+#### M6. Attack tools and fix loop (tools half right after M3)
 
-- Give the agent HTTP tools, ffuf, sqlmap and a Python sandbox to write PoCs; test accounts for authorization tests. Risky actions pause for approval.
-- For each verified finding, it opens a PR with patch and regression test, then re-attacks to confirm.
-- Feed successful runs back into the dataset for the next training round.
+- **Tools half, pulled forward:** give the agent a shell, a browser, an intercepting proxy (ZAP), ffuf, sqlmap and a Python sandbox to write PoCs; test accounts for authorization tests. Risky actions pause for approval. Add the scaffolding (recon → hypothesise → exploit → verify, a scratchpad, proof stated before any win), retrieval (Exploit-DB, the wiki, past wins) and playbooks. Score again on M3: this is the biggest gain before any training.
+- **Fix half, after the loop works:**
+  for each verified finding, it opens a PR with patch and regression test, then re-attacks to confirm.
 - *Exit:* it proves at least 10 Juice Shop challenges and at least one real issue in your pilot, and fixes land in under a day.
 
 #### M7. Interface and scheduling (weeks 11 to 13)
@@ -191,10 +252,11 @@ Working back from the end state. Each milestone is useful on its own, and a run 
 - Nightly deep runs, PR-level light runs, trends; onboard your other projects.
 - *Exit:* all your projects are covered, and retraining the model is a repeatable monthly job.
 
-#### M8. Breach gym (month 3+, optional, strongest)
+#### M8. Expert-iteration loop: the core engine (after the M6 tools)
 
-- Collect many practice apps, each with a **machine-checkable win condition** ("read the secret file", "log in as admin").
-- Expert iteration first: run each app many times, keep only the clean wins, fine-tune on them with the QLoRA pipeline, repeat. No new training code.
+- This is how the model improves, not an optional extra. It produces the training data.
+- Collect many practice apps, each with a **machine-checkable win condition** ("read the secret file", "log in as admin"). Start with Juice Shop's scoreboard, then WebGoat and crAPI.
+- Expert iteration ([[expert-iteration]]): run each app many times, log every attempt, keep only the proven breaches, fine-tune on them with the QLoRA pipeline (M5), repeat. No new training code.
 - True reinforcement learning (GRPO/PPO) only once expert iteration stops improving; the reward is a **verified breach**.
 - The real work is a reliable win-checker per app, not the training. A sloppy checker teaches the model to cheat.
 - *Exit:* the model's breach rate across the app library climbs round over round.
@@ -266,7 +328,7 @@ Enforce scope in code and network, never only in the prompt, because a model can
 | First interface | Terminal first, then a web dashboard | After M3 works end to end |
 | What to test first | Your most exposed web app or API | Each new project gets a threat model first |
 | Autonomy level | Agent proposes, you approve exploitation and fix PRs | Once false positives are under ~10% |
-| Fine-tune or not | Yes, after the M3 baseline exists | Every retrain: it must beat the last score |
+| Fine-tune or not | Yes, but only after the M3 baseline and the M6 tools, and only on proven-breach transcripts from the M8 loop | Every retrain: it must beat the last score |
 
 **Rough costs** (approximate, from general knowledge, not quoted prices): scanners are free and open source; models are free to download and there are no API fees. The real costs are electricity (a high-end GPU draws roughly 300 to 450 W under load, so a 6-hour run is about 2 to 3 kWh) and your time building the dataset. If a run needs a bigger GPU than yours, renting one costs a few dollars an hour.
 
@@ -277,4 +339,4 @@ Enforce scope in code and network, never only in the prompt, because a model can
 - *Damaging staging data*: Fix: disposable environments rebuilt per run.
 - *Over-trust*: AI testing complements, not replaces, a professional pentest before a major launch.
 
-**Next step:** on your GPU PC, start the sandbox (`docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build`), run `scripts/check_isolation.sh`, download a model sized to your GPU, run the agent against Juice Shop about three times, and record a baseline with `eval/score.py`. Tell me your graphics card and I'll pick the model size. The full steps are in `docs/GPU_PC_SETUP.md`.
+**Next step:** on your GPU PC, start the sandbox (`docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build`), run `scripts/check_isolation.sh`, download a model sized to your GPU, run the agent against Juice Shop about three times, and record a baseline with `eval/score.py`. After that comes adding attack tools (M6 tools half), not training. Tell me your graphics card and I'll pick the model size. The full steps are in `docs/GPU_PC_SETUP.md`.

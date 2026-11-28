@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-28
 status: growing
 ---
 
@@ -23,7 +23,8 @@ helps me harden them, plus an interface to point it at any of my projects.
 
 **Current focus:** M3, recording the first baseline score on the GPU PC (start the sandbox,
 download a model, run the agent on Juice Shop about three times, score it). Waiting on me to do
-that in a later session.
+that in a later session. After that the route is agent first: better attack tools, then the
+expert-iteration loop, and training only on its proven breaches.
 
 The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
 This page doesn't repeat them.
@@ -31,6 +32,12 @@ This page doesn't repeat them.
 ## Key decisions
 
 Newest first. Each links to the log where it was made.
+
+- 2026-11-28: **Agent first, training second.** Route: open-weight model → real attack tools
+  and scaffolding in the sandbox (no training needed) → the [[expert-iteration]] loop (M8) as the
+  engine → fine-tune only on kept proven-breach transcripts. Training data is the loop's output,
+  not an input; ready datasets are optional warm-up. RL from the win-checker comes later
+  ([[2026-11-28-agent-first-training-route]])
 
 - 2026-11-27: The main source of training data is the lab's own winning runs (the M8 breach
   gym loop on [[data-sources]]); ready datasets are reference and warm-up only
@@ -67,6 +74,10 @@ Newest first. Each links to the log where it was made.
 
 ## Open questions
 
+- Which attack tools to add first after the baseline (shell, browser, ZAP proxy, a proof
+  sandbox), and how to keep each one inside the scope guard
+- How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
+
 - Which GPU (and how much VRAM) the GPU PC has, which decides the model size
 - Which of my projects to test first (the pilot)
 - Which practice apps to add to the sandbox after Juice Shop and DVWA (WebGoat and crAPI are
@@ -74,4 +85,5 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-11-28-agent-first-training-route]]
 - [[2026-11-27-set-up-second-brain]]
