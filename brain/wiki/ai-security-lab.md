@@ -4,7 +4,7 @@ type: wiki
 tags: [guide, security, ai]
 aliases: [the lab, security lab]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-28
 source: "[the repo README](../../README.md)"
 status: growing
 ---
@@ -25,6 +25,8 @@ fine-tuning the model actually made it better.
 - Only test systems I own or have written permission to test
 - Safety is layered: scope guard, isolated network, audit log ([[defense-in-depth]])
 - Measure before training: record a baseline score first
+- Agent first, training second: better tools come before fine-tuning, and the training data is
+  the agent's own proven breaches ([[expert-iteration]])
 - Heavy work (model, training) runs on the GPU PC; my daily PC can be weak
 
 ## Examples

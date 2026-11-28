@@ -4,7 +4,7 @@ type: map
 tags: [note, ai, security]
 aliases: [where to find data, training data sources, breach gym targets]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-28
 status: growing
 ---
 
@@ -17,8 +17,8 @@ see [[datasets]]. This page lists where to look; that one records the verdicts.
 ## The main pipeline: make the data yourself
 
 **Most of the training data won't come from a download. It comes from the lab itself.** Ready
-datasets are reference material and a warm-up only. This loop is roadmap milestone M8, the
-breach gym ([[roadmap]]):
+datasets are reference material and a warm-up only. This loop is roadmap milestone M8, the core
+engine of the plan ([[roadmap]]), and it starts once the agent has real attack tools:
 
 ```
   1. Run the agent against a practice target (tier 1 below)
@@ -36,7 +36,7 @@ breach gym ([[roadmap]]):
 ```
 
 It's like a chess player who reviews only the games they won and practises those moves. This is
-called *expert iteration*. The hard part is step 3: each target needs a reliable win-checker, or
+called *expert iteration* ([[expert-iteration]]). The hard part is step 3: each target needs a reliable win-checker, or
 the model learns to fake wins. That's why the targets below with a built-in scoreboard are worth
 the most.
 
@@ -81,8 +81,12 @@ Facts the agent looks things up in while planning (retrieval), not things to tra
 
 ## Order of work
 
-1. **Now:** record the M3 baseline on Juice Shop (see [[roadmap]]).
-2. **First gym round:** Juice Shop's scoreboard as the win-checker, then add WebGoat and crAPI.
-3. **Warm-up data:** a few hundred clean web CTF write-ups, plus my own solved PortSwigger labs.
-4. **Reference layer:** CISA KEV, ATT&CK and Exploit-DB, when the agent's knowledge layer is built.
+Follows the work order on [[roadmap]] (agent first, training second).
+
+1. **Now:** record the M3 baseline on Juice Shop.
+2. **Tools and reference layer:** give the agent real attack tools, plus retrieval over
+   Exploit-DB, CISA KEV and ATT&CK (tier 3). No training yet; score again.
+3. **First loop round:** Juice Shop's scoreboard as the win-checker, then add WebGoat and crAPI.
+4. **Optional warm-up data:** a few hundred clean web CTF write-ups, plus my own solved
+   PortSwigger labs, only if it measurably helps.
 5. **Later:** VulnHub machines for longer attack chains.
