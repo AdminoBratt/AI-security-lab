@@ -51,8 +51,8 @@ services:
     build: ./toolbox
     networks: [lab]                     # internal only: no internet
     environment:
-      LLM_BASE_URL: http://ollama:11434/v1
-      LLM_MODEL: ${LLM_MODEL:-qwen3:8b}
+      # The model is picked in model.yaml. LLM_MODEL=... still works as a one-off override.
+      LLM_MODEL: ${LLM_MODEL:-}
     volumes:
       - ./:/workspace/lab               # this repo (agent code, scope.yaml, reports)
       - ./code:/workspace/code:ro       # copies of YOUR projects to scan, read-only

@@ -46,7 +46,7 @@ docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
 The first build downloads the tools and takes several minutes. Then:
 
 ```bash
-bash scripts/check_isolation.sh
+python scripts/check_isolation.py
 ```
 
 Every line should start with `OK`. If you see `DANGER`, stop and ask for help before going on.
@@ -58,11 +58,12 @@ the practice app the AI will attack. DVWA is at [http://localhost:8081](http://l
 ## 4. Download a model
 
 ```bash
-docker compose exec ollama ollama pull qwen3:8b       # pick the size for your GPU
+python scripts/check_hardware.py --write              # suggests a size for your GPU, saves it in model.yaml
+docker compose exec ollama ollama pull qwen3:8b       # the name the check suggested
 docker compose exec ollama ollama run qwen3:8b "Say hello"
 ```
 
-To use another model, set it when starting: `LLM_MODEL=qwen3:14b docker compose up -d`.
+To use another model, change `name:` in `model.yaml` (details in [MODEL_SETUP.md](MODEL_SETUP.md)).
 
 ## 5. First agent run (milestone M2)
 
@@ -121,7 +122,7 @@ that library changes often.
 cp training/Modelfile.example training/outputs/sec-qwen3-8b-v1/gguf/Modelfile
 # edit the FROM line to the .gguf file name in that folder
 docker compose exec ollama ollama create sec-qwen3-8b-v1 -f /models/sec-qwen3-8b-v1/gguf/Modelfile
-LLM_MODEL=sec-qwen3-8b-v1 docker compose up -d
+# set  name: sec-qwen3-8b-v1  in model.yaml
 docker compose exec toolbox python -m agent
 docker compose exec toolbox python eval/score.py runs/<run-id>/findings.json eval/juice_shop_expected.yaml --label sec-v1
 ```

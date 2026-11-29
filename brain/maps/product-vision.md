@@ -4,7 +4,7 @@ type: map
 tags: [note, ai, security]
 aliases: [north star, vision, agent lab, end product]
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 status: growing
 ---
 
@@ -59,7 +59,7 @@ visual interface (from the command line). The interface for all of it is M7.
 
 | # | Capability | Today | Where it lands | Horizon |
 | --- | --- | --- | --- | --- |
-| 1 | **Pick an open-weight model** | Yes, by name: `--model` or `LLM_MODEL` (default `qwen3:8b`), served by Ollama | Picked and scored in M3; a model picker in the M7 interface | Near term |
+| 1 | **Pick an open-weight model** | Yes: one line in `model.yaml` picks it (flags and `LLM_MODEL` override for one run); `scripts/check_hardware.py` suggests a size for the machine (2026-11-29) | Picked and scored in M3; a model picker in the M7 interface | Near term |
 | 2 | **Place it in a sandbox, visualized** | The sandbox exists (Docker, no internet, scope guard, M0) but you can't see it | M7: a live picture of the sandbox: the model, the targets inside, what's allowed to talk to what | Near term |
 | 3 | **Give it tools from a ready-made library** | Seven built-in tools in `agent/tools.py` (web request, port scan, nuclei, sqlmap, code scan, read file, report) | M6 tools half (pulled forward in the roadmap): shell, browser, ZAP proxy, a proof sandbox. M7: a tool shelf to tick on and off | Near term |
 | 4 | **Create your own tools** | Possible in code: a new tool is one entry in `agent/tools.py` | After M6: a simple tool format so a new tool is a small file, not a code change. Every custom tool still goes through the scope guard. M7: a "new tool" form | Mid term |
