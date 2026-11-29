@@ -1,28 +1,70 @@
-"""Talks to a local model through an OpenAI-compatible API.
+"""Talks to a local model server. Which model and server come from model.yaml.
 
-Ollama, llama.cpp's server and vLLM all speak this format, so you can swap the
-model server without touching the agent. Nothing here calls a paid service.
+Two backends, both free and local:
+  ollama  -> Ollama's own chat API, which lets us set the context size per request.
+  openai  -> the OpenAI-compatible API that llama.cpp's server and vLLM speak.
+
+Either way the agent gets the same reply shape back, so you can swap the model
+or the server without touching the agent. Nothing here calls a paid service.
 """
 
 from __future__ import annotations
 
-import os
-
 import requests
+
+from .model_config import ModelConfig, load
 
 
 class LLMClient:
-    def __init__(self, base_url: str | None = None, model: str | None = None, timeout: int = 600):
-        # Inside Docker the model server is reachable as "ollama"; on the host it is localhost.
-        self.base_url = (base_url or os.environ.get("LLM_BASE_URL", "http://ollama:11434/v1")).rstrip("/")
-        self.model = model or os.environ.get("LLM_MODEL", "qwen3:8b")
-        self.timeout = timeout
+    def __init__(self, config: ModelConfig | None = None):
+        self.config = config or load()
+        self.model = self.config.name
+        base = self.config.base_url.rstrip("/")
+        # Accept ".../v1" for either backend, as older settings used it.
+        if self.config.backend == "ollama" and base.endswith("/v1"):
+            base = base[: -len("/v1")]
+        if self.config.backend == "openai" and not base.endswith("/v1"):
+            base = base + "/v1"
+        self.base_url = base
 
-    def chat(self, messages: list[dict], tools: list[dict] | None = None, temperature: float = 0.2) -> dict:
+    def chat(self, messages: list[dict], tools: list[dict] | None = None, temperature: float | None = None) -> dict:
         """Send the conversation and return the assistant message (may contain tool_calls)."""
+        temperature = self.config.temperature if temperature is None else temperature
+        if self.config.backend == "ollama":
+            return self._chat_ollama(messages, tools, temperature)
+        return self._chat_openai(messages, tools, temperature)
+
+    def _chat_openai(self, messages, tools, temperature) -> dict:
         payload = {"model": self.model, "messages": messages, "temperature": temperature}
         if tools:
             payload["tools"] = tools
-        resp = requests.post(f"{self.base_url}/chat/completions", json=payload, timeout=self.timeout)
+        resp = requests.post(f"{self.base_url}/chat/completions", json=payload, timeout=self.config.timeout)
         resp.raise_for_status()
         return resp.json()["choices"][0]["message"]
+
+    def _chat_ollama(self, messages, tools, temperature) -> dict:
+        payload = {
+            "model": self.model,
+            "messages": messages,
+            "stream": False,
+            "options": {"temperature": temperature, "num_ctx": self.config.context_size},
+        }
+        if tools:
+            payload["tools"] = tools
+        resp = requests.post(f"{self.base_url}/api/chat", json=payload, timeout=self.config.timeout)
+        if resp.status_code == 404 and "not found" in resp.text.lower():
+            raise RuntimeError(f"Ollama has no model called {self.model!r}. Pull it first:\n"
+                               f"    docker compose exec ollama ollama pull {self.model}")
+        resp.raise_for_status()
+        msg = resp.json().get("message", {})
+        # Give tool calls an id and the OpenAI shape the agent expects.
+        calls = [
+            {"id": c.get("id") or f"call_{i}", "type": "function",
+             "function": {"name": c.get("function", {}).get("name", ""),
+                          "arguments": c.get("function", {}).get("arguments", {})}}
+            for i, c in enumerate(msg.get("tool_calls") or [], 1)
+        ]
+        out = {"role": "assistant", "content": msg.get("content") or ""}
+        if calls:
+            out["tool_calls"] = calls
+        return out

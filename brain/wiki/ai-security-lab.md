@@ -4,7 +4,7 @@ type: wiki
 tags: [guide, security, ai]
 aliases: [the lab, security lab]
 created: 2026-11-27
-updated: 2026-11-28
+updated: 2026-11-29
 source: "[the repo README](../../README.md)"
 status: growing
 ---
@@ -31,16 +31,19 @@ comes first because it has clear, checkable wins.
 - Measure before training: record a baseline score first
 - Agent first, training second: better tools come before fine-tuning, and the training data is
   the agent's own proven breaches ([[expert-iteration]])
-- Heavy work (model, training) runs on the GPU PC; my daily PC can be weak
+- Heavy work (model, training) runs on the GPU PC; my daily PC can be weak, and runs a tiny
+  model to prove the plumbing. Swapping models is one line in `model.yaml`
 
 ## Examples
 
 - Where things live in the repo:
   - `agent/`: the AI's think-act loop, scope guard, tools and audit log
   - `scope.yaml` and `scope.d/`: what the AI may touch
+  - `model.yaml`: which model the AI uses; `scripts/check_hardware.py` suggests one that fits
   - `eval/`: the benchmark that scores a run
   - `training/`: dataset builder and QLoRA fine-tuning
   - `docs/`: [how it works](../../docs/HOW_IT_WORKS.md), [GPU PC setup](../../docs/GPU_PC_SETUP.md),
+    [laptop setup](../../docs/LAPTOP_SETUP.md), [picking a model](../../docs/MODEL_SETUP.md),
     [datasets](../../docs/DATASETS.md), [adding a project](../../docs/ADD_A_PROJECT.md)
 
 ## Connections

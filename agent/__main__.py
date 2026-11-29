@@ -12,6 +12,7 @@ import sys
 from .agent import Agent, write_report
 from .audit import AuditLog
 from .llm import LLMClient
+from .model_config import load as load_model_config
 from .scope import Scope
 from .tools import ToolRunner
 
@@ -32,8 +33,9 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Run the AI security tester against in-scope targets.")
     p.add_argument("--scope", default="scope.yaml")
     p.add_argument("--task", default=DEFAULT_TASK)
-    p.add_argument("--model", default=None, help="model name on the server, e.g. qwen3:8b")
-    p.add_argument("--base-url", default=None, help="OpenAI-compatible URL, default http://ollama:11434/v1")
+    p.add_argument("--model-config", default=None, help="settings file that picks the model (default model.yaml)")
+    p.add_argument("--model", default=None, help="one-off override of the model name, e.g. qwen3:4b")
+    p.add_argument("--base-url", default=None, help="one-off override of the model server URL")
     p.add_argument("--auto-deny", action="store_true", help="deny every action that needs approval")
     p.add_argument("--auto-approve", action="store_true",
                    help="approve risky actions without asking (only in a throwaway lab)")
@@ -48,9 +50,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         approve = ask_operator
     runner = ToolRunner(scope, audit, approve=approve)
-    agent = Agent(scope, LLMClient(a.base_url, a.model), runner, audit)
+    model_cfg = load_model_config(a.model_config, name=a.model, base_url=a.base_url)
+    agent = Agent(scope, LLMClient(model_cfg), runner, audit)
 
-    print(f"Run {audit.run_id} | project {scope.project} | model {agent.llm.model}")
+    print(f"Run {audit.run_id} | project {scope.project} | model {model_cfg.name} ({model_cfg.backend}, "
+          f"context {model_cfg.context_size})")
     summary = agent.run(a.task)
     report = write_report(scope, runner.findings, summary, "reports", audit.run_id)
     print(f"\nDone. {len(runner.findings)} findings. Report: {report}\nAudit log: {audit.log_path}")
