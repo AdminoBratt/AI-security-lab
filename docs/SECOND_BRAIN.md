@@ -14,8 +14,11 @@ them: every Claude Code session reads them via [CLAUDE.md](../CLAUDE.md).
    `git clone https://github.com/AdminoBratt/AI-security-lab.git`
 2. **Install Obsidian** from https://obsidian.md (free).
 3. **Open the brain as a vault:** in Obsidian choose *Open folder as vault* and pick the
-   `brain` folder inside the repo, not the repo itself. The settings in `brain/.obsidian/`
-   load automatically: graph colours, the templates folder, new notes going to `inbox/`.
+   `brain` folder inside the repo, not the repo itself. Then close Obsidian and copy in the
+   starter settings (graph colours, the templates folder, new notes going to `inbox/`), once:
+   `cp docs/obsidian/*.json brain/.obsidian/` (PowerShell: `copy docs\obsidian\*.json brain\.obsidian\`).
+   Obsidian's settings folder isn't tracked by git, because Obsidian rewrites it on every
+   machine; changes you make there stay on your computer.
 4. **Look at the graph:** press `Ctrl+G` (Mac: `Cmd+G`). The colours are explained in
    section 7 of the conventions. Sources are yellow, security ideas red, psychology purple.
 5. **Optional plugins** (Settings → Community plugins → Browse):

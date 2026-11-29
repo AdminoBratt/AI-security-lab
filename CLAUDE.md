@@ -46,7 +46,7 @@ After editing `brain/`, run `python scripts/check_brain.py` and fix what it repo
 Slash commands for the brain live in `.claude/commands/`: `/brain-ingest`, `/brain-ask`,
 `/brain-lint`, `/brain-log`. Full source texts go in `brain/sources/raw/` (never pushed).
 The owner browses the brain in Obsidian with `brain/` as the vault; setup is in
-[docs/SECOND_BRAIN.md](docs/SECOND_BRAIN.md). Don't edit `brain/.obsidian/` unless asked.
+[docs/SECOND_BRAIN.md](docs/SECOND_BRAIN.md). `brain/.obsidian/` is local only (gitignored); the shared starter settings are in `docs/obsidian/`. Don't edit either unless asked.
 
 ## Standing rule: the brain fills itself
 
