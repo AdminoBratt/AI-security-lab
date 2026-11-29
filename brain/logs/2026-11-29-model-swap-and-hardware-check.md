@@ -35,6 +35,9 @@ without a target app, so I can prove the loop end to end before the GPU PC.
   in PowerShell, and skips practice apps that aren't started.
 - Docs: `docs/MODEL_SETUP.md` (pick and swap), `docs/LAPTOP_SETUP.md` (sandbox without targets on
   a laptop, PowerShell step by step). README and GPU PC guide point to `model.yaml`.
+- Follow-up: `brain/.obsidian/` is now gitignored and untracked, because Obsidian rewrites
+  those files on every machine and they kept showing up as changes. The starter settings (graph
+  colours, templates folder) moved to `docs/obsidian/`, copied in once per machine.
 - Tests: `tests/test_model_config.py` (precedence, validation, both backends, the laptop's
   suggestion, GPU sizes, `.wslconfig`, `--write`).
 
