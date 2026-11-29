@@ -123,6 +123,17 @@ docker compose stop        # pause; start again with: docker compose start ollam
 docker compose down        # remove the containers; downloaded models are kept
 ```
 
+## If something goes wrong
+
+- **The laptop lags badly.** Close the browser and VS Code, and use the smallest model that
+  still makes tool calls: set `name: qwen3:0.6b` in `model.yaml` and pull that instead (0.5 GB).
+  It only proves the plumbing; its summaries can be wrong, so trust the audit log in `runs\`.
+- **`ports are not available ... 127.0.0.1:11434` when starting `ollama`.** Something else holds
+  the port, often an old Windows port-forwarding rule. Check with
+  `netsh interface portproxy show all`; if it lists port 11434, remove it in an administrator
+  PowerShell: `netsh interface portproxy delete v4tov4 listenaddress=0.0.0.0 listenport=11434`.
+  A Windows install of Ollama uses the same port, so quit it from the system tray too.
+
 ## Next
 
 - **Add a practice target** when you want the agent to actually break in: `docker compose up -d

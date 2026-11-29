@@ -54,6 +54,9 @@ with the date they were added.
 - **Datasets get judged, then filed in one place.** When I share a dataset, evaluate whether
   it's worth training or testing on, and record it as a card in the datasets catalog so the
   data pipeline can use it later. (2026-11-27)
+- **Step by step, and Claude runs the commands.** When setting something up on my machine, go
+  one step at a time, explain each step briefly, and run the commands for me; hand me a command
+  only when Claude is blocked from running it. (2026-11-29)
 
 ## Related
 

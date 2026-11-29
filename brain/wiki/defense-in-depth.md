@@ -4,7 +4,7 @@ type: wiki
 tags: [framework, security]
 aliases: [layered security]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-29
 source: own thinking
 status: seed
 ---
@@ -31,6 +31,9 @@ harder than beating one. It's the castle with a moat, a wall and a locked keep.
 - The [[ai-security-lab]] itself: the agent's scope guard refuses out-of-scope targets, *and*
   the sandbox network has no internet, *and* every action is written to an audit log. A bug
   in the scope guard alone can't reach the internet.
+- The lab's first real run (2026-11-29, [[2026-11-29-laptop-sandbox-proven]]): the tiny model
+  asked to fetch example.com, the scope guard refused it, and the model then wrongly reported
+  success. The locks held even though the model was wrong, and the audit log showed the truth.
 
 ## Connections
 
