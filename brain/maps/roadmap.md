@@ -188,7 +188,7 @@ session (rule in the repo's `CLAUDE.md`).
 
 | Milestone | Status | Next action |
 | --- | --- | --- |
-| M0 Foundation, scope and local model | Code built; `model.yaml` picks the model and `scripts/check_hardware.py` sizes it (2026-11-29) | Prove it on the laptop with a tiny model: `docs/LAPTOP_SETUP.md` (sandbox without targets, isolation check, one agent run) |
+| M0 Foundation, scope and local model | Proven on the laptop (2026-11-29): sandbox isolated, `qwen3:0.6b` answers through Ollama, one agent run end to end with the scope guard refusing an out-of-scope target | Start Juice Shop on the laptop and run the agent at it once; then the GPU PC |
 | M1 Baseline scanners in CI | Built: gitleaks, semgrep, trivy and tests run on every push | Copy `security-scans.yml` into my other projects |
 | M2 Agent on the untrained base model | Code built | First full run against Juice Shop on the GPU PC |
 | M3 Benchmark before training | Scorer built (`eval/score.py`) | Record the baseline score (about three runs) |
@@ -201,10 +201,11 @@ session (rule in the repo's `CLAUDE.md`).
 **Work order (2026-11-28):** M3 → M6 tools → M8 loop (with M5 inside it) → M6 fixes → M7.
 M4 is optional. Why: see the strategy section above.
 
-**Current focus:** prove the whole loop on my laptop now (M0/M2 plumbing with `qwen3:1.7b`,
-following `docs/LAPTOP_SETUP.md`), then M3 on the GPU PC: start the sandbox, run
-`scripts/check_hardware.py --write` to pick the model, and record the first baseline score.
-**Blocked on:** me running the laptop guide (as of 2026-11-29), and the GPU PC session after it.
+**Current focus:** the plumbing is proven on my laptop (2026-11-29, `qwen3:0.6b`, see
+[[2026-11-29-laptop-sandbox-proven]]). Next: one agent run against Juice Shop on the laptop, then
+M3 on the GPU PC: start the sandbox, run `scripts/check_hardware.py --write` to pick the model,
+and record the first baseline score.
+**Blocked on:** nothing for the laptop step; the GPU PC session after it (as of 2026-11-29).
 The hardware check replaces "tell Claude your GPU": it reads the card and suggests the size.
 
 ### The milestones in detail

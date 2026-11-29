@@ -25,9 +25,10 @@ Security is the first vertical that gives it substance, not the ceiling.
 
 ## Status
 
-**Current focus:** prove the whole loop on my laptop with a tiny model (`docs/LAPTOP_SETUP.md`:
-sandbox without targets, isolation check, one agent run), then M3, the first baseline score on
-the GPU PC. **Blocked on** me running the laptop guide. The model size is no longer a question
+**Current focus:** the whole loop is proven on my laptop with `qwen3:0.6b` (2026-11-29: sandbox
+isolated, one agent run end to end, the scope guard refused example.com). Next, one run against
+Juice Shop on the laptop, then M3, the first baseline score on the GPU PC. **Blocked on**
+nothing for the laptop step. The model size is no longer a question
 for Claude: `scripts/check_hardware.py` reads the machine and suggests it. Status checked at the
 end of 2026-11-29. After that the
 route is agent first: better attack tools, then the expert-iteration loop, and training only on
@@ -39,6 +40,11 @@ This page doesn't repeat them.
 ## Key decisions
 
 Newest first. Each links to the log where it was made.
+
+- 2026-11-29: **The plumbing is proven on the laptop.** The laptop runs `qwen3:0.6b` (kept in
+  its local `model.yaml`, not committed) because 1.7b made it lag; the audit log, not the
+  model's summary, is the record of what happened
+  ([[2026-11-29-laptop-sandbox-proven]])
 
 - 2026-11-29: **One file picks the model.** `model.yaml` (next to `scope.yaml`) sets the model,
   server and context size; `scripts/check_hardware.py` suggests a size for the machine and can
@@ -93,6 +99,8 @@ Newest first. Each links to the log where it was made.
 
 ## Open questions
 
+- How to stop a small model's wrong summary from misleading me: strip `<think>` notes from the
+  report, and maybe show the audit log's own record next to the summary
 - What format a custom tool should take so anyone can add one and it still can't get around
   the scope guard (capability 4 on [[product-vision]])
 - Which other vertical to try second once security works, to prove the lab is general-purpose
@@ -105,6 +113,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-11-29-laptop-sandbox-proven]]
 - [[2026-11-29-model-swap-and-hardware-check]]
 - [[2026-11-28-capture-product-vision]]
 - [[2026-11-28-agent-first-training-route]]
