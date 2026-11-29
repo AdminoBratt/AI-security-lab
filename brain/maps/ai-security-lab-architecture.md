@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [architecture, system design, how the lab fits together]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-29
 status: growing
 ---
 
@@ -23,6 +23,7 @@ flowchart LR
   you([You]) -->|python -m agent| agent
   subgraph sandbox["Sandbox: 'lab' network, no internet"]
     agent["Agent loop<br/>agent/"] <-->|asks / answers| model["Model server<br/>Ollama"]
+    modelcfg[("model.yaml<br/>which model")] -.-> agent
     agent --> guard{"Scope guard<br/>scope.yaml + scope.d/"}
     guard -->|allowed| tools["Attack tools<br/>toolbox/"]
     guard -.->|refused| agent
@@ -34,6 +35,7 @@ flowchart LR
   reports --> evalbox["Benchmark<br/>eval/"]
   audit --> training["Training<br/>training/"]
   training -->|better model| model
+  hwcheck["Hardware check<br/>scripts/check_hardware.py"] -. suggests a size .-> modelcfg
   ci["CI scanners<br/>.github/workflows/"] -. checks every push .-> code[("Your code")]
   brain["Second brain<br/>brain/ + CLAUDE.md"] -. context for every Claude session .-> you
 ```
@@ -49,6 +51,8 @@ and the **network** is the room's walls. Everything the tester does is written d
 | --- | --- | --- | --- |
 | Sandbox network | `docker-compose.yml` | Internal `lab` network with no route to the internet: the first lock | Everything inside it |
 | Model server | `ollama` service | Runs the open-weight model (on the GPU PC), answers the agent | Agent; `egress` network only to download models |
+| Model settings | `model.yaml`, `agent/model_config.py` | The one place that picks the model, its server (`ollama` or `openai`-style) and context size; flags and `LLM_*` env vars override it for one run | Agent loop |
+| Hardware check | `scripts/check_hardware.py` | Reads RAM, CPU and GPU/VRAM and suggests a model that fits; `--write` puts it in `model.yaml` | Me, `model.yaml` |
 | Agent loop | `agent/agent.py`, `agent/llm.py` | Think → call a tool → read result → repeat, until done or `max_agent_steps` | Model, tool runner |
 | Scope guard | `agent/scope.py`, `scope.yaml`, `scope.d/` | The second lock: every tool call is checked against the list of what I own; risky test kinds wait for my `y` | Tool runner |
 | Tool runner and tools | `agent/tools.py`, `toolbox/` | Runs http requests, port scans, nuclei, sqlmap, semgrep inside the toolbox container, with rate limits | Targets |
@@ -69,11 +73,12 @@ and the **network** is the room's walls. Everything the tester does is written d
   the model, which is why the locks live outside the model.
 - **Private stays local.** `runs/`, `reports/`, `code/`, `scope.d/*.yaml`, `targets/*.compose.yml`,
   training outputs and `brain/sources/raw/` are gitignored.
-- **Heavy work on the GPU PC.** The model and training never run in cloud sessions.
+- **Heavy work on the GPU PC.** The model and training never run in cloud sessions. A tiny model
+  can run on the laptop to prove the plumbing (`docs/LAPTOP_SETUP.md`); the hardware check sizes it.
 
 ## How one run flows
 
-1. I start `python -m agent` in the toolbox container.
+1. I start `python -m agent` in the toolbox container. It reads `model.yaml` to know which model to ask.
 2. The agent sends the scope and the goal to the model.
 3. The model asks for a tool; the scope guard checks it; the tool runs; the result goes back.
 4. Confirmed findings go to `reports/`, every step to `runs/`.
@@ -81,4 +86,5 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 ## Logs
 
+- [[2026-11-29-model-swap-and-hardware-check]]: model settings and hardware check added
 - [[2026-11-27-set-up-second-brain]]: page created

@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-11-28
+updated: 2026-11-29
 status: growing
 ---
 
@@ -25,10 +25,11 @@ Security is the first vertical that gives it substance, not the ceiling.
 
 ## Status
 
-**Current focus:** M3, recording the first baseline score on the GPU PC (start the sandbox,
-download a model, run the agent on Juice Shop about three times, score it). **Blocked on** me doing
-that on the GPU PC in a later session; first step is telling Claude the graphics card model and
-its VRAM, which sets the model size. Status checked at the end of 2026-11-28. After that the
+**Current focus:** prove the whole loop on my laptop with a tiny model (`docs/LAPTOP_SETUP.md`:
+sandbox without targets, isolation check, one agent run), then M3, the first baseline score on
+the GPU PC. **Blocked on** me running the laptop guide. The model size is no longer a question
+for Claude: `scripts/check_hardware.py` reads the machine and suggests it. Status checked at the
+end of 2026-11-29. After that the
 route is agent first: better attack tools, then the expert-iteration loop, and training only on
 its proven breaches.
 
@@ -38,6 +39,12 @@ This page doesn't repeat them.
 ## Key decisions
 
 Newest first. Each links to the log where it was made.
+
+- 2026-11-29: **One file picks the model.** `model.yaml` (next to `scope.yaml`) sets the model,
+  server and context size; `scripts/check_hardware.py` suggests a size for the machine and can
+  write it in. Swapping a model is a one-line edit. The laptop proves the plumbing with
+  `qwen3:1.7b` now; the GPU PC swaps in a bigger one later
+  ([[2026-11-29-model-swap-and-hardware-check]])
 
 - 2026-11-28: **The product vision is the north star.** The end product is a visual agent lab
   with eight capabilities (pick a model, visual sandbox, tool library, custom tools, training,
@@ -92,13 +99,13 @@ Newest first. Each links to the log where it was made.
 - Which attack tools to add first after the baseline (shell, browser, ZAP proxy, a proof
   sandbox), and how to keep each one inside the scope guard
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
-- Which GPU (and how much VRAM) the GPU PC has, which decides the model size
 - Which of my projects to test first (the pilot)
 - Which practice apps to add to the sandbox after Juice Shop and DVWA (WebGoat and crAPI are
   the first candidates on [[data-sources]])
 
 ## Logs
 
+- [[2026-11-29-model-swap-and-hardware-check]]
 - [[2026-11-28-capture-product-vision]]
 - [[2026-11-28-agent-first-training-route]]
 - [[2026-11-27-set-up-second-brain]]

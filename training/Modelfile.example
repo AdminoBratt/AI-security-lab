@@ -3,7 +3,7 @@
 # 2. Edit the FROM line to the exact .gguf file name.
 # 3. Inside the ollama container (the outputs folder is mounted at /models):
 #      docker compose exec ollama ollama create sec-model-v1 -f /models/sec-model-v1/gguf/Modelfile
-# 4. Use it:  LLM_MODEL=sec-model-v1 docker compose up -d
+# 4. Use it:  set  name: sec-model-v1  in model.yaml (see docs/MODEL_SETUP.md)
 FROM ./unsloth.Q4_K_M.gguf
 PARAMETER temperature 0.2
 PARAMETER num_ctx 8192

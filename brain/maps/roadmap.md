@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [plan, milestones, roadmap ai security tester]
 created: 2026-11-27
-updated: 2026-11-28
+updated: 2026-11-29
 status: growing
 ---
 
@@ -188,7 +188,7 @@ session (rule in the repo's `CLAUDE.md`).
 
 | Milestone | Status | Next action |
 | --- | --- | --- |
-| M0 Foundation, scope and local model | Code built and tested in the cloud | Start the sandbox on the GPU PC, run `scripts/check_isolation.sh` |
+| M0 Foundation, scope and local model | Code built; `model.yaml` picks the model and `scripts/check_hardware.py` sizes it (2026-11-29) | Prove it on the laptop with a tiny model: `docs/LAPTOP_SETUP.md` (sandbox without targets, isolation check, one agent run) |
 | M1 Baseline scanners in CI | Built: gitleaks, semgrep, trivy and tests run on every push | Copy `security-scans.yml` into my other projects |
 | M2 Agent on the untrained base model | Code built | First full run against Juice Shop on the GPU PC |
 | M3 Benchmark before training | Scorer built (`eval/score.py`) | Record the baseline score (about three runs) |
@@ -201,9 +201,11 @@ session (rule in the repo's `CLAUDE.md`).
 **Work order (2026-11-28):** M3 → M6 tools → M8 loop (with M5 inside it) → M6 fixes → M7.
 M4 is optional. Why: see the strategy section above.
 
-**Current focus:** M3 on the GPU PC: start the sandbox, download a model, and record the first
-baseline score. **Blocked on:** me running it on the GPU PC, planned for a later session (not
-started as of 2026-11-28). Telling Claude the GPU model and VRAM first will settle the model size.
+**Current focus:** prove the whole loop on my laptop now (M0/M2 plumbing with `qwen3:1.7b`,
+following `docs/LAPTOP_SETUP.md`), then M3 on the GPU PC: start the sandbox, run
+`scripts/check_hardware.py --write` to pick the model, and record the first baseline score.
+**Blocked on:** me running the laptop guide (as of 2026-11-29), and the GPU PC session after it.
+The hardware check replaces "tell Claude your GPU": it reads the card and suggests the size.
 
 ### The milestones in detail
 
@@ -348,4 +350,4 @@ Enforce scope in code and network, never only in the prompt, because a model can
 - *Damaging staging data*: Fix: disposable environments rebuilt per run.
 - *Over-trust*: AI testing complements, not replaces, a professional pentest before a major launch.
 
-**Next step:** on your GPU PC, start the sandbox (`docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build`), run `scripts/check_isolation.sh`, download a model sized to your GPU, run the agent against Juice Shop about three times, and record a baseline with `eval/score.py`. After that comes adding attack tools (M6 tools half), not training. Tell me your graphics card and I'll pick the model size. The full steps are in `docs/GPU_PC_SETUP.md`.
+**Next step:** on your GPU PC, start the sandbox (`docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build`), run `scripts/check_isolation.py`, run `scripts/check_hardware.py --write` to pick a model sized to your GPU and download it, run the agent against Juice Shop about three times, and record a baseline with `eval/score.py`. After that comes adding attack tools (M6 tools half), not training. The full steps are in `docs/GPU_PC_SETUP.md`; on a laptop, `docs/LAPTOP_SETUP.md` proves the plumbing first with a tiny model.
