@@ -9,7 +9,9 @@ real attacker finds them.
 > with a scope file and an isolated network, but you are responsible for what you put in scope.
 
 New to this? Read [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) first. Ready to set it up on
-your GPU PC? Follow [docs/GPU_PC_SETUP.md](docs/GPU_PC_SETUP.md) step by step. Choosing training
+your GPU PC? Follow [docs/GPU_PC_SETUP.md](docs/GPU_PC_SETUP.md) step by step. Only have an
+ordinary laptop? [docs/LAPTOP_SETUP.md](docs/LAPTOP_SETUP.md) runs the whole lab with a tiny
+model. Picking or swapping the model: [docs/MODEL_SETUP.md](docs/MODEL_SETUP.md). Choosing training
 data? See [docs/DATASETS.md](docs/DATASETS.md). Want to attack a project that isn't one of your
 current ones? See [docs/ADD_A_PROJECT.md](docs/ADD_A_PROJECT.md).
 
@@ -20,13 +22,15 @@ current ones? See [docs/ADD_A_PROJECT.md](docs/ADD_A_PROJECT.md).
 | `docker-compose.yml` | The sandbox: practice targets, the model server and the toolbox, on an internal network with no internet |
 | `docker-compose.gpu.yml` | Add-on that lets the model server use your NVIDIA GPU |
 | `scope.yaml` | The list of what the AI may touch. Everything else is refused |
+| `model.yaml` | The one setting that picks the AI model. Change `name:` to swap models |
 | `agent/` | The AI agent: scope guard, audit log, tools, and the think-act loop |
 | `toolbox/Dockerfile` | The sandbox container with nmap, nuclei, sqlmap and semgrep |
 | `code/` | Put read-only copies of your own projects here for code scanning |
 | `eval/` | Benchmark: scores a run against known bugs, so you can tell if training helped |
 | `training/` | Dataset builder and QLoRA fine-tuning script (runs on the GPU PC) |
 | `.github/workflows/` | Free scanners on every push (copy `security-scans.yml` into your other projects) |
-| `scripts/check_isolation.sh` | Proves the sandbox cannot reach the internet |
+| `scripts/check_hardware.py` | Looks at your PC and suggests a model that will run on it |
+| `scripts/check_isolation.py` | Proves the sandbox cannot reach the internet |
 | `tests/` | Tests for the safety layer (run anywhere) |
 | `brain/` | The second brain: notes, ideas and work logs. Open it in Obsidian for the graph: see [docs/SECOND_BRAIN.md](docs/SECOND_BRAIN.md) |
 | `CLAUDE.md` | What every Claude Code session reads first, so it already knows the project |
@@ -41,10 +45,11 @@ cd AI-security-lab
 docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
 
 # 2. Check that the sandbox is sealed
-bash scripts/check_isolation.sh
+python scripts/check_isolation.py
 
-# 3. Download a base model sized for your GPU (see the table below)
-docker compose exec ollama ollama pull qwen3:8b
+# 3. Pick a model sized for your PC (writes it into model.yaml), then download it
+python scripts/check_hardware.py --write
+docker compose exec ollama ollama pull qwen3:8b      # the name the check suggested
 
 # 4. Run the agent against the practice apps
 docker compose exec toolbox python -m agent
@@ -66,7 +71,8 @@ on your PC and are never pushed to GitHub.
 | 24 GB | up to 32B | up to about 32B | `qwen3:32b` |
 | 48 GB+ | up to 70B | up to about 70B | a 70B class model |
 
-These are approximate. Start small even on a big GPU: training runs are faster, so you learn
+These are approximate; `python scripts/check_hardware.py` works it out for your PC, and
+[docs/MODEL_SETUP.md](docs/MODEL_SETUP.md) explains how to swap. Start small even on a big GPU: training runs are faster, so you learn
 the whole pipeline quicker.
 
 ## The plan, milestone by milestone

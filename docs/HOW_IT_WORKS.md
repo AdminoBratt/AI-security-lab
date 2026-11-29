@@ -19,7 +19,7 @@ Think of a sealed practice room with one locked door.
 pretend computers inside your real one. The agent's container (`toolbox`) is attached only to
 a network called `lab` that has `internal: true`, which means it has **no route to the
 internet at all**. It can see the practice apps and the model server, nothing else. Even a
-confused or tricked AI physically cannot reach another website. `scripts/check_isolation.sh`
+confused or tricked AI physically cannot reach another website. `scripts/check_isolation.py`
 proves this.
 
 **Lock 2, the scope guard (`scope.yaml` + `agent/scope.py`).** A plain list of what you own

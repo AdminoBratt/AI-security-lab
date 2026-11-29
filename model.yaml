@@ -1,0 +1,37 @@
+# model.yaml: the ONE place that picks which AI model the agent uses.
+#
+# To swap models, change `name` below and run the agent again. Nothing else to edit.
+# Not sure which model your computer can run? Ask the hardware check:
+#     python scripts/check_hardware.py          (prints a suggestion)
+#     python scripts/check_hardware.py --write  (also writes it into this file)
+# Full guide: docs/MODEL_SETUP.md
+#
+# One-off overrides, without editing this file (most specific wins):
+#   command line   python -m agent --model qwen3:4b
+#   environment    LLM_MODEL=qwen3:4b  (also LLM_BACKEND, LLM_BASE_URL, LLM_CONTEXT_SIZE)
+
+# The model's name on the model server. For Ollama this is the tag you pulled,
+# e.g. `ollama pull qwen3:1.7b` -> name: qwen3:1.7b. A fine-tuned model you loaded
+# with `ollama create sec-model-v1` -> name: sec-model-v1.
+name: qwen3:1.7b
+
+# Which kind of model server answers the agent.
+#   ollama  -> the `ollama` service in docker-compose.yml (default, free, local)
+#   openai  -> any OpenAI-compatible server you run yourself (llama.cpp server, vLLM)
+backend: ollama
+
+# Where that server is. Inside the sandbox the Ollama service is called "ollama".
+# Running the agent outside Docker? Use http://localhost:11434
+base_url: http://ollama:11434
+
+# How much text the model can keep in mind at once (in tokens, roughly 3/4 of a word).
+# Bigger remembers more of the run but needs more memory. 4096 suits an 8 GB laptop,
+# 8192 or more suits a real GPU. (Only the ollama backend applies it; for an openai
+# server, set the context when you start that server.)
+context_size: 4096
+
+# 0 = always the same, careful answers; 1 = more varied. Low is right for testing.
+temperature: 0.2
+
+# Seconds to wait for one answer before giving up. CPU-only machines are slow.
+timeout: 900

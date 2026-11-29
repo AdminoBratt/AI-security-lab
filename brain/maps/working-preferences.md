@@ -4,7 +4,7 @@ type: map
 tags: [note, knowledge-management]
 aliases: [working preferences, working style, how admino works]
 created: 2026-11-27
-updated: 2026-11-27
+updated: 2026-11-29
 status: growing
 ---
 
@@ -27,6 +27,8 @@ with the date they were added.
   wait than pay. (2026-11-25)
 - **Heavy work runs on the GPU PC.** My daily PC can be weak, and cloud sessions don't run the
   model or training. (2026-11-26)
+- **Keep moving on the weak laptop.** Don't wait for the GPU PC: prove things end to end on the
+  laptop with a tiny model, built so the bigger model swaps in later with no rework. (2026-11-29)
 
 ## What counts as success
 
