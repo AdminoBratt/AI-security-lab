@@ -20,11 +20,9 @@ code/*
 scope.d/*.yaml
 targets/*.compose.yml
 
-# Obsidian: share vault settings, keep per-device state and plugin code local
-brain/.obsidian/workspace*.json
-brain/.obsidian/plugins/
-brain/.obsidian/community-plugins.json
-brain/.obsidian/cache
+# Obsidian: its settings change on every machine that opens the vault, so they stay local.
+# Starter settings (graph colours, templates folder) live in docs/obsidian/; see docs/SECOND_BRAIN.md.
+brain/.obsidian/
 brain/.trash/
 # Full texts of books/articles stay local (large, usually copyrighted)
 brain/sources/raw/*

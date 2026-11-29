@@ -33,7 +33,7 @@ brain/
 ├── maps/               ← "maps of content": hub pages that group wiki pages by domain
 ├── logs/               ← dated logs: what was done, decided or learned in a work session
 ├── templates/          ← copy these to start a new page
-└── .obsidian/          ← shared Obsidian settings (graph colours, templates folder)
+└── .obsidian/          ← Obsidian settings, local only (starter copy in docs/obsidian/)
 ```
 
 Where a thing goes, in one question each:
@@ -201,8 +201,10 @@ colours mean the same thing everywhere:
 
 ## 7. The graph
 
-Open `brain/` as an Obsidian vault and the graph view (Ctrl/Cmd+G) is pre-set in
-`.obsidian/graph.json`. Nodes are coloured by the **first** rule that matches:
+Open `brain/` as an Obsidian vault and copy the starter settings in once
+(`docs/obsidian/*.json` into `brain/.obsidian/`, see `docs/SECOND_BRAIN.md`); the graph view
+(Ctrl/Cmd+G) is then pre-set by `graph.json`. To change the shared colours, edit
+`docs/obsidian/graph.json`. Nodes are coloured by the **first** rule that matches:
 
 | Colour | Nodes |
 | --- | --- |
