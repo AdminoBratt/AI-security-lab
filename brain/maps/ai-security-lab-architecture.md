@@ -58,7 +58,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Tool runner and tools | `agent/tools.py`, `toolbox/` | Runs http requests, port scans, nuclei, sqlmap, semgrep inside the toolbox container, with rate limits | Targets |
 | Audit log | `agent/audit.py` → `runs/<run-id>/` | Records every model message and tool call | Training (good runs become examples) |
 | Targets | `juice-shop`, `dvwa`, `targets/`, `code/` | Practice apps, plus copies of my own projects added with `scripts/add_target.py` | Attacked by tools |
-| Reports | `reports/` | Findings with evidence and a fix | Me, benchmark |
+| Reports | `reports/` | Proven breaches (challenges newly solved on the Juice Shop scoreboard), then the model's unverified summary and findings | Me, benchmark |
 | Benchmark | `eval/` | Scores a run against known bugs, so training is measured | Reports |
 | Training | `training/` | Builds a dataset and fine-tunes with QLoRA on the GPU PC | Produces a model for Ollama |
 | CI scanners | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push | GitHub |
@@ -81,10 +81,12 @@ and the **network** is the room's walls. Everything the tester does is written d
 1. I start `python -m agent` in the toolbox container. It reads `model.yaml` to know which model to ask.
 2. The agent sends the scope and the goal to the model.
 3. The model asks for a tool; the scope guard checks it; the tool runs; the result goes back.
-4. Confirmed findings go to `reports/`, every step to `runs/`.
+4. The agent reads the Juice Shop scoreboard before and after (through the scope guard); only newly
+   solved breach challenges count as proven. The report goes to `reports/`, every step to `runs/`.
 5. `eval/score.py` grades the run; good runs feed `training/`.
 
 ## Logs
 
+- [[2026-11-30-juice-shop-baseline-run]]: scoreboard proof added to the report
 - [[2026-11-29-model-swap-and-hardware-check]]: model settings and hardware check added
 - [[2026-11-27-set-up-second-brain]]: page created

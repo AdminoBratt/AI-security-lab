@@ -9,7 +9,7 @@ import argparse
 import json
 import sys
 
-from .agent import Agent, write_report
+from .agent import Agent, juice_shop_solved, write_report
 from .audit import AuditLog
 from .llm import LLMClient
 from .model_config import load as load_model_config
@@ -55,9 +55,14 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"Run {audit.run_id} | project {scope.project} | model {model_cfg.name} ({model_cfg.backend}, "
           f"context {model_cfg.context_size})")
+    before = juice_shop_solved(scope)
     summary = agent.run(a.task)
-    report = write_report(scope, runner.findings, summary, "reports", audit.run_id)
-    print(f"\nDone. {len(runner.findings)} findings. Report: {report}\nAudit log: {audit.log_path}")
+    after = juice_shop_solved(scope)
+    proven = sorted(after - before) if before is not None and after is not None else None
+    audit.event("proof", scoreboard_readable=proven is not None, newly_solved=proven or [])
+    report = write_report(scope, runner.findings, summary, "reports", audit.run_id, proven=proven)
+    print(f"\nDone. {len(proven or [])} proven breaches, {len(runner.findings)} unverified findings. "
+          f"Report: {report}\nAudit log: {audit.log_path}")
     return 0
 
 

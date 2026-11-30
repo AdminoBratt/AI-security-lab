@@ -10,7 +10,9 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # Python tools: the agent's dependencies, sqlmap and semgrep.
-RUN pip install --no-cache-dir "requests>=2.31" "PyYAML>=6.0" "pytest>=8.0" "sqlmap==1.8.11" "semgrep==1.97.0"
+RUN pip install --no-cache-dir "requests>=2.31" "PyYAML>=6.0" "pytest>=8.0" "sqlmap==1.8.11" "semgrep==1.97.0" \
+      "setuptools<81"
+# (setuptools: semgrep 1.97 imports pkg_resources, which python:3.12-slim and setuptools 81+ lack.)
 
 # nuclei (template-based vulnerability scanner) + its templates, downloaded at build time
 # because the running container has no internet.

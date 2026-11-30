@@ -188,10 +188,10 @@ session (rule in the repo's `CLAUDE.md`).
 
 | Milestone | Status | Next action |
 | --- | --- | --- |
-| M0 Foundation, scope and local model | Proven on the laptop (2026-11-29): sandbox isolated, `qwen3:0.6b` answers through Ollama, one agent run end to end with the scope guard refusing an out-of-scope target | Start Juice Shop on the laptop and run the agent at it once; then the GPU PC |
+| M0 Foundation, scope and local model | Proven on the laptop (2026-11-29): sandbox isolated, `qwen3:0.6b` answers through Ollama, one agent run end to end with the scope guard refusing an out-of-scope target ; Juice Shop reached on the laptop (2026-11-30, [[2026-11-30-juice-shop-baseline-run]]) | Set up the GPU PC |
 | M1 Baseline scanners in CI | Built: gitleaks, semgrep, trivy and tests run on every push | Copy `security-scans.yml` into my other projects |
 | M2 Agent on the untrained base model | Code built | First full run against Juice Shop on the GPU PC |
-| M3 Benchmark before training | Scorer built (`eval/score.py`) | Record the baseline score (about three runs) |
+| M3 Benchmark before training | Scorer built (`eval/score.py`); report proves breaches with the Juice Shop scoreboard; laptop run done, 0 proven (2026-11-30) | Record the baseline score (about three runs) |
 | M4 Warm-up datasets (optional) | Builder built (`training/prepare_dataset.py`); 4 datasets judged, none fit for training | Only if a warm-up helps; not a prerequisite |
 | M5 Fine-tune on the loop's wins | Script built (`training/train_qlora.py`) | Runs inside the M8 loop, on kept proven-breach transcripts |
 | M6 Attack tools (pulled forward) and fix loop | Partly built: http, nmap, nuclei, sqlmap, code scan and file read tools exist | Right after M3: add shell, browser, proxy and a proof sandbox, plus scaffolding; score again |
@@ -201,9 +201,9 @@ session (rule in the repo's `CLAUDE.md`).
 **Work order (2026-11-28):** M3 → M6 tools → M8 loop (with M5 inside it) → M6 fixes → M7.
 M4 is optional. Why: see the strategy section above.
 
-**Current focus:** M3. Next session: one clean agent run against Juice Shop on the laptop, with the
-report bug fixed alongside (the summary wrongly says example.com succeeded, and `<think>` notes
-leak into the report). Juice Shop's scoreboard confirms a real breach. Then M3 on the GPU PC:
+**Current focus:** M3. The laptop run against Juice Shop is done ([[2026-11-30-juice-shop-baseline-run]]): the scope guard allowed
+it, the report now counts only breaches the scoreboard proves and hides `<think>` notes, and
+`qwen3:0.6b` proved none. Fix the slow `nuclei_scan` (10-minute timeout) first. Then M3 on the GPU PC:
 start the sandbox, run `scripts/check_hardware.py --write` to pick the model, and record the
 first baseline score. On 2026-11-30 there was no model hardware, so the session went to the M7
 interface design instead ([[2026-11-30-agent-lab-ui-mockup]]).
