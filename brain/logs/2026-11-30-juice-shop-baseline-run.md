@@ -41,6 +41,15 @@ first, so the report only claims breaches that are proven.
   (`/metrics`), Security Policy (`security.txt`). Those are the "weak header" kind of result I
   don't count, so the check was tightened (below) and the report regenerated: 0 proven breaches.
 
+- **Merged** as PR #13: the laptop step of M3 is hit (clean run, scoreboard-verified, 0 proven
+  breaches).
+- **Both new bugs fixed** on the branch `claude/fix-slow-scan-and-host-port`: nuclei now stops
+  after 180 s and hands back what it found so far, instead of blocking for 600 s with nothing; and
+  `port_scan` splits `juice-shop:3000` into host and port before the scope guard checks it. Tests
+  added (54 pass).
+- **Two product-vision features written down** on [[product-vision]]: the drop-in socket, and
+  tools from three sources (built-in, custom, MCP connectors).
+
 ## Decisions (and why)
 
 - **A breach is proven only by the scoreboard, never by the model.** The model's summary and
@@ -50,13 +59,21 @@ first, so the report only claims breaches that are proven.
   Authentication, Sensitive Data Exposure, Insecure Deserialization and XXE, at difficulty 2 or
   more. A scanner visiting public pages solves 1-star challenges by accident. This line is rough
   and marked as a shortcut in the code; the M8 win-checker should refine it.
+- **A slow tool returns partial results, it never blocks the run.** A stuck scanner wasted 10 of
+  11 minutes; a capped run with some results is worth more than a long wait with none.
+- **The drop-in is a general socket, not just "the target".** It's what the agent acts on (tools
+  are what it acts with): a target, repo, website, dataset, database, API, game or another agent.
+  Each drop-in brings its own win-condition, so the same agent, tools and sandbox do a different
+  job when it's swapped. Juice Shop's scoreboard is the first win-checker of that kind.
+- **Tools come from three sources:** built-in, user-built custom, and off-the-shelf MCP servers,
+  all behind the scope guard.
 
 ## Open questions / next steps
 
-- **New bug:** `nuclei_scan` takes 10 minutes and times out on the laptop. Limit its templates
-  or lower its timeout before the GPU PC baseline.
-- **New bug:** the model passes `host:port` as the host. The scope guard refuses it safely, but
-  the tool could split it for the model.
+- ~~`nuclei_scan` takes 10 minutes and times out~~ and ~~the model passes `host:port` as the
+  host~~: both fixed (see above), waiting for their PR to merge.
+- Design a drop-in format: one package with the environment, its scope entries and its
+  win-checker. The Juice Shop scoreboard check is the first piece to move into it.
 - The tiny model invents findings from denied tools. Expected at 0.6b; the report already
   labels them, and the baseline on a bigger model will tell how much is the model.
 - The scoreboard can't tell who solved a challenge: me clicking around the app during a run
@@ -71,5 +88,6 @@ first, so the report only claims breaches that are proven.
 ## Connections
 
 - [[roadmap]]: the laptop step of M3 is done
+- [[product-vision]]: the drop-in socket and the three tool sources were added there
 - [[defense-in-depth]]: the scope guard allowed the real target and refused a bad host in the same run
 - [[2026-11-29-laptop-sandbox-proven]]: the session that found the report bug
