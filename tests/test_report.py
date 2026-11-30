@@ -25,9 +25,13 @@ def test_scoreboard_out_of_scope_proves_nothing():
 def test_scoreboard_reads_solved(monkeypatch):
     class Resp:
         def json(self):
-            return {"data": [{"name": "Score Board", "solved": True}, {"name": "XSS", "solved": False}]}
+            return {"data": [
+                {"name": "Login Admin", "category": "Injection", "difficulty": 2, "solved": True},
+                {"name": "Exposed Metrics", "category": "Sensitive Data Exposure", "difficulty": 1, "solved": True},
+                {"name": "Security Policy", "category": "Miscellaneous", "difficulty": 2, "solved": True},
+                {"name": "Admin Section", "category": "Broken Access Control", "difficulty": 2, "solved": False}]}
     monkeypatch.setattr(agent_mod.requests, "get", lambda url, timeout: Resp())
-    assert juice_shop_solved(_scope(["juice-shop"])) == {"Score Board"}
+    assert juice_shop_solved(_scope(["juice-shop"])) == {"Login Admin"}
 
 
 def test_report_does_not_trust_model_claims(tmp_path):
