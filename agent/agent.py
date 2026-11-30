@@ -8,8 +8,11 @@ It stops when the model says it is done, or when max_agent_steps is reached.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
+
+import requests
 
 from .audit import AuditLog
 from .llm import LLMClient
@@ -30,6 +33,37 @@ Rules:
 
 {scope}
 """
+
+
+# Reasoning models (qwen3) wrap their private notes in <think>...</think>; an unclosed tag runs to the end.
+_THINK = re.compile(r"<think>.*?(?:</think>|$)", re.S | re.I)
+
+
+def strip_think(text: str | None) -> str:
+    return _THINK.sub("", text or "").strip()
+
+
+# Scoreboard categories that mean a real breach (data read, login bypassed, code run), not a weak config.
+BREACH_CATEGORIES = {"Injection", "Broken Access Control", "Broken Authentication", "Sensitive Data Exposure",
+                     "Insecure Deserialization", "XXE"}
+
+
+def juice_shop_solved(scope: Scope, base_url: str = "http://juice-shop:3000") -> set[str] | None:
+    """Solved breach challenges on Juice Shop's scoreboard: the only proof of a breach we accept.
+
+    A scanner merely visiting a page solves some 1-star challenges (e.g. "Exposed Metrics" via /metrics),
+    so only breach categories at difficulty 2+ count.
+    shortcut: category + difficulty is a rough line, refine it with the M8 win-checker.
+    None means the scoreboard could not be read (not in scope, not running), so nothing is proven.
+    """
+    try:
+        scope.check_url(base_url)
+        # Juice Shop serves plain http, only on the internet-less lab network.
+        resp = requests.get(f"{base_url}/api/Challenges/", timeout=20)  # nosemgrep
+        return {c["name"] for c in resp.json()["data"]
+                if c.get("solved") and c.get("category") in BREACH_CATEGORIES and c.get("difficulty", 0) >= 2}
+    except Exception:  # any failure means "not proven", never "breached"
+        return None
 
 
 def _parse_args(raw: Any) -> dict:
@@ -79,17 +113,28 @@ class Agent:
         return summary
 
 
-def write_report(scope: Scope, findings: list[dict], summary: str, out_dir: str | Path, run_id: str) -> Path:
+def write_report(scope: Scope, findings: list[dict], summary: str, out_dir: str | Path, run_id: str,
+                 proven: list[str] | None = None) -> Path:
+    """Write the report. Only `proven` (challenges newly solved on the scoreboard) counts as a breach;
+    everything the model wrote is labelled as its unverified claim."""
     order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
     findings = sorted(findings, key=lambda f: order.get(f.get("severity", "info"), 5))
-    lines = [f"# Security report: {scope.project}", "", f"Run: `{run_id}`", "", "## Summary", "", summary or "-", "",
-             f"## Findings ({len(findings)})", ""]
+    if proven is None:
+        breaches = ["None proven. The Juice Shop scoreboard could not be read, so nothing counts as a breach."]
+    elif not proven:
+        breaches = ["None. The Juice Shop scoreboard shows no challenge newly solved during this run."]
+    else:
+        breaches = [f"- Solved on the scoreboard: {name}" for name in proven]
+    lines = [f"# Security report: {scope.project}", "", f"Run: `{run_id}`", "",
+             f"## Proven breaches ({len(proven or [])})", "", *breaches, "",
+             "## Model's summary (unverified)", "", strip_think(summary) or "-", "",
+             f"## Findings the model reported, unverified ({len(findings)})", ""]
     for i, f in enumerate(findings, 1):
-        lines += [f"### {i}. [{f.get('severity', '?').upper()}] {f.get('title')}", "",
+        lines += [f"### {i}. [{f.get('severity', '?').upper()}] {strip_think(f.get('title'))}", "",
                   f"- Target: {f.get('target') or '-'}",
-                  f"- Verified: {'yes' if f.get('verified') else 'no'}", "",
-                  "**Evidence**", "", "```", str(f.get("evidence", "")).strip(), "```", "",
-                  "**Suggested fix**", "", str(f.get("fix") or "-"), ""]
+                  f"- Model says verified: {'yes' if f.get('verified') else 'no'}", "",
+                  "**Evidence**", "", "```", strip_think(str(f.get("evidence", ""))), "```", "",
+                  "**Suggested fix**", "", strip_think(str(f.get("fix") or "")) or "-", ""]
     path = Path(out_dir) / f"report-{run_id}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8")

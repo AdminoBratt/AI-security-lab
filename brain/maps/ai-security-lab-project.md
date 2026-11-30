@@ -25,9 +25,9 @@ Security is the first vertical that gives it substance, not the ceiling.
 
 ## Status
 
-**Current focus:** the whole loop is proven on my laptop with `qwen3:0.6b` (2026-11-29). Next
-session: one clean agent run against Juice Shop on the laptop, fixing the report bug alongside,
-then M3, the first baseline score on the GPU PC. **Blocked on** nothing for the laptop step; the
+**Current focus:** the agent reached Juice Shop on my laptop with `qwen3:0.6b` and the report
+now counts only scoreboard-proven breaches (2026-11-30, [[2026-11-30-juice-shop-baseline-run]]; none proven). Next: M3, the first
+baseline score on the GPU PC. **Blocked on** nothing for the laptop step; the
 real baseline waits for the GPU PC to be set up. On 2026-11-30 the interface look was designed
 instead (mockup only, v4 blueprint picked). Status checked at the end of 2026-11-30. After the
 baseline the route is agent first: better attack tools, then the expert-iteration loop, and
@@ -40,6 +40,9 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-11-30: **Only the scoreboard proves a breach.** The report lists Juice Shop challenges
+  newly solved during the run (breach categories, difficulty 2+); the model's summary and
+  findings are marked unverified and `<think>` notes are stripped ([[2026-11-30-juice-shop-baseline-run]])
 - 2026-11-30: **The interface's look is picked: v4 blueprint**, a full command-center screen
   where tools are equipped into named slots like game gear. Mockup only, no UI code. The
   interface stays general-purpose, and the agent-first route is reaffirmed unchanged
@@ -102,8 +105,6 @@ Newest first. Each links to the log where it was made.
 
 ## Open questions
 
-- How to stop a small model's wrong summary from misleading me: strip `<think>` notes from the
-  report, and maybe show the audit log's own record next to the summary
 - What format a custom tool should take so anyone can add one and it still can't get around
   the scope guard (capability 4 on [[product-vision]])
 - Which other vertical to try second once security works, to prove the lab is general-purpose
@@ -117,6 +118,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-11-30-juice-shop-baseline-run]]
 - [[2026-11-30-agent-lab-ui-mockup]]
 - [[2026-11-29-laptop-sandbox-proven]]
 - [[2026-11-29-model-swap-and-hardware-check]]
