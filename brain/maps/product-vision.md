@@ -4,7 +4,7 @@ type: map
 tags: [note, ai, security]
 aliases: [north star, vision, agent lab, end product]
 created: 2026-11-28
-updated: 2026-11-29
+updated: 2026-11-30
 status: growing
 ---
 
@@ -98,6 +98,19 @@ with the levers that move many of them in a meaningful way:
 6. Watch the live log: each thought, each tool call, each scope-guard check.
 7. Get the result, scored: a proven breach or not ([[working-preferences]], breach focus).
 8. Later: feed the wins into training, compare the new model to the old one, keep the better.
+
+## The look (decided 2026-11-30)
+
+A static mockup exists ([[2026-11-30-agent-lab-ui-mockup]]); no UI code yet.
+
+- **Style:** retro-futurist "cassette futurism", in the **v4 blueprint** palette: steel-blue
+  schematic lines on navy, bright cyan for what's active. CRT grid, scanlines, monospace type.
+- **Layout:** one full command-center screen, every zone visible, desktop 16:9.
+- **Loadout:** tools are equipped into named slots by capability (Recon, Exploit, Shell,
+  Browser, Proof, Instructions), picked from a tool library with icons, like gear in a game.
+- **Focus of the first screen:** loadout and tool library, the model inside the sandbox, and a
+  logs and metrics strip. Weights, training and direct comms are tabs on the right rail.
+- **When it becomes real:** functional text at least 11px.
 
 ## What doesn't change
 
