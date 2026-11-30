@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-11-29
+updated: 2026-11-30
 status: growing
 ---
 
@@ -25,14 +25,13 @@ Security is the first vertical that gives it substance, not the ceiling.
 
 ## Status
 
-**Current focus:** the whole loop is proven on my laptop with `qwen3:0.6b` (2026-11-29: sandbox
-isolated, one agent run end to end, the scope guard refused example.com). Next, one run against
-Juice Shop on the laptop, then M3, the first baseline score on the GPU PC. **Blocked on**
-nothing for the laptop step. The model size is no longer a question
-for Claude: `scripts/check_hardware.py` reads the machine and suggests it. Status checked at the
-end of 2026-11-29. After that the
-route is agent first: better attack tools, then the expert-iteration loop, and training only on
-its proven breaches.
+**Current focus:** the whole loop is proven on my laptop with `qwen3:0.6b` (2026-11-29). Next
+session: one clean agent run against Juice Shop on the laptop, fixing the report bug alongside,
+then M3, the first baseline score on the GPU PC. **Blocked on** nothing for the laptop step; the
+real baseline waits for the GPU PC to be set up. On 2026-11-30 the interface look was designed
+instead (mockup only, v4 blueprint picked). Status checked at the end of 2026-11-30. After the
+baseline the route is agent first: better attack tools, then the expert-iteration loop, and
+training only on its proven breaches.
 
 The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
 This page doesn't repeat them.
@@ -41,6 +40,10 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-11-30: **The interface's look is picked: v4 blueprint**, a full command-center screen
+  where tools are equipped into named slots like game gear. Mockup only, no UI code. The
+  interface stays general-purpose, and the agent-first route is reaffirmed unchanged
+  ([[2026-11-30-agent-lab-ui-mockup]])
 - 2026-11-29: **The plumbing is proven on the laptop.** The laptop runs `qwen3:0.6b` (kept in
   its local `model.yaml`, not committed) because 1.7b made it lag; the audit log, not the
   model's summary, is the record of what happened
@@ -108,11 +111,13 @@ Newest first. Each links to the log where it was made.
   sandbox), and how to keep each one inside the scope guard
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
 - Which of my projects to test first (the pilot)
+- What web stack to build the real interface in when M7 starts (the mockup is plain HTML)
 - Which practice apps to add to the sandbox after Juice Shop and DVWA (WebGoat and crAPI are
   the first candidates on [[data-sources]])
 
 ## Logs
 
+- [[2026-11-30-agent-lab-ui-mockup]]
 - [[2026-11-29-laptop-sandbox-proven]]
 - [[2026-11-29-model-swap-and-hardware-check]]
 - [[2026-11-28-capture-product-vision]]
