@@ -162,3 +162,34 @@ def test_add_target_rejects_public_ip(tmp_path):
     (tmp_path / "scope.d").mkdir()
     with pytest.raises(SystemExit):
         at.main(["bad", "--url", "http://8.8.8.8/", "--i-own-this", "--root", str(tmp_path)])
+
+
+# ---- tool fixes from the first Juice Shop run (2026-11-30) ------------------
+
+@pytest.mark.parametrize("raw, expected", [
+    ("juice-shop:3000", ("juice-shop", 3000)),
+    ("juice-shop", ("juice-shop", None)),
+    ("::1", ("::1", None)),                     # IPv6 is not host:port
+    ("juice-shop:abc", ("juice-shop:abc", None)),
+])
+def test_split_host_port(raw, expected):
+    from agent.tools import _split_host_port
+    assert _split_host_port(raw) == expected
+
+
+def test_port_scan_host_port_still_scope_checked(scope, tmp_path, monkeypatch):
+    from agent import tools
+    scope.allowed_tests.add("recon")
+    calls = []
+    monkeypatch.setattr(tools, "_run", lambda cmd, **kw: calls.append(cmd) or "ok")
+    r = ToolRunner(scope, AuditLog(tmp_path / "runs"))
+    assert r.run("port_scan", {"host": "juice-shop:3000"}) == "ok"
+    assert calls[0][-2:] == ["3000", "juice-shop"]
+    assert r.run("port_scan", {"host": "juice-shop:8080"}).startswith("REFUSED")
+
+
+def test_slow_tool_returns_partial_output_instead_of_hanging():
+    import sys
+    from agent.tools import _run
+    out = _run([sys.executable, "-c", "import time; print('found-1', flush=True); time.sleep(30)"], timeout=2)
+    assert out.startswith("STOPPED") and "found-1" in out
