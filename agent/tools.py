@@ -26,6 +26,7 @@ from .scope import Scope, ScopeError
 
 MAX_OUTPUT_CHARS = 6000
 SUBPROCESS_TIMEOUT = 600
+NUCLEI_TIMEOUT = 180  # a full nuclei sweep takes far longer; return what it found so far instead
 
 
 def _truncate(text: str, limit: int = MAX_OUTPUT_CHARS) -> str:
@@ -39,8 +40,11 @@ def _run(cmd: list[str], timeout: int = SUBPROCESS_TIMEOUT) -> str:
         return f"ERROR: '{cmd[0]}' is not installed in this container."
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return f"ERROR: {cmd[0]} timed out after {timeout}s"
+    except subprocess.TimeoutExpired as exc:
+        partial = exc.stdout or ""
+        partial = partial.decode(errors="replace") if isinstance(partial, bytes) else partial
+        return _truncate(f"STOPPED: {cmd[0]} hit the {timeout}s limit. Results so far:\n"
+                         f"{partial.strip() or '(none)'}")
     out = proc.stdout + (("\nSTDERR:\n" + proc.stderr) if proc.stderr.strip() else "")
     return _truncate(out.strip() or f"(no output, exit code {proc.returncode})")
 
@@ -86,9 +90,17 @@ def http_request(runner: "ToolRunner", args: dict) -> str:
     return _truncate(f"HTTP {resp.status_code}\n{head}\n\n{resp.text}")
 
 
+def _split_host_port(host: str) -> tuple[str, int | None]:
+    """Models often write "juice-shop:3000" as the host. Split it; leave IPv6 and odd values alone."""
+    name, sep, port = host.rpartition(":")
+    if sep and port.isdigit() and ":" not in name:
+        return name, int(port)
+    return host, None
+
+
 def port_scan(runner: "ToolRunner", args: dict) -> str:
-    host = args["host"]
-    ports = [int(p) for p in args.get("ports") or []]
+    host, port = _split_host_port(str(args["host"]).strip())
+    ports = [int(p) for p in args.get("ports") or []] or ([port] if port else [])
     if not ports:
         ports = sorted({p for t in runner.scope.targets if t.host == host for p in t.ports})
     if not ports:
@@ -105,7 +117,7 @@ def nuclei_scan(runner: "ToolRunner", args: dict) -> str:
     severity = args.get("severity", "low,medium,high,critical")
     return _run(["nuclei", "-u", url, "-silent", "-jsonl", "-no-color", "-severity", severity,
                  "-rate-limit", str(int(runner.scope.max_requests_per_second)),
-                 "-disable-update-check"])
+                 "-disable-update-check"], timeout=NUCLEI_TIMEOUT)
 
 
 def sqli_test(runner: "ToolRunner", args: dict) -> str:
