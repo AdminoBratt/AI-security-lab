@@ -36,6 +36,51 @@ where you can see it and turn its knobs:
 The interface makes every one of these **visible and swappable**. You should be able to change
 one part (a different model, one extra tool) and see what changes in the result.
 
+## The drop-in socket: plug in anything to work on (decided 2026-11-30)
+
+The "target" above is really the security flavour of a general slot: **the environment you put
+the agent to work against.** The drop-in is what the agent acts **on** (the subject); the tools
+are what it acts **with**. Same socket, different thing plugged in. The socket must be easy:
+the user plugs in whatever they want, like a wall socket takes a lamp or a kettle without
+rewiring the house. Stated by me on 2026-11-30 ({L}).
+
+What can go in the socket, and the win that comes with it:
+
+| Drop-in | What the agent does with it | Win condition |
+| --- | --- | --- |
+| A security target (Juice Shop, my own project) | Attacks it | A proven breach on the scoreboard |
+| A codebase or repo | Reads, edits, runs tests (a coding agent) | Tests pass, the feature works |
+| A website or web app | Browses and operates it: QA testing, forms, scraping, automation | The task is done on the page |
+| A dataset or documents | Analyzes, extracts from or transforms the files | The output is correct |
+| A database | Queries it and reasons over the results | The right answer |
+| A live API or service | Calls it to get work done (book, fetch, post) | The action succeeded |
+| A simulation or game | Acts in a loop and gets feedback (the classic RL setup) | The score or goal is reached |
+| Another agent or a scripted user | Converses or negotiates; used for evals and red-teaming | The objective is met |
+
+How the socket works, whatever is plugged in:
+
+- The drop-in **defines the environment** the sandbox exposes, and the sandbox isolates it.
+- The equipped tools are the agent's **only way to touch it**.
+- The scope guard **fences** what's allowed ([[defense-in-depth]]).
+- The drop-in **carries its own win-condition**, the thing the logs and metrics score the run
+  against. Juice Shop's scoreboard is the first one (built 2026-11-30); "tests pass" or "correct
+  answer" are others.
+
+Swap the drop-in and its win-check, and the exact same agent, tools and sandbox do a completely
+different job. So a drop-in should be one self-contained package: the environment, its scope
+entries and its win-checker together.
+
+## Tools from three sources (decided earlier, recorded 2026-11-30)
+
+The tool library takes tools from three places, all equipped into the same slots and all
+behind the scope guard:
+
+- **Built-in, curated:** the lab's own tools (`agent/tools.py` today).
+- **Custom:** tools the user builds (capability 4).
+- **MCP connectors:** off-the-shelf servers from the MCP ecosystem (MCP, the Model Context
+  Protocol, is a common plug shape for AI tools, like USB for devices), so the user can plug in
+  tools other people already built.
+
 ## General-purpose, security first
 
 The lab is general-purpose. In theory any model can be tested with any tools and any data for
@@ -61,11 +106,11 @@ visual interface (from the command line). The interface for all of it is M7.
 | --- | --- | --- | --- | --- |
 | 1 | **Pick an open-weight model** | Yes: one line in `model.yaml` picks it (flags and `LLM_MODEL` override for one run); `scripts/check_hardware.py` suggests a size for the machine (2026-11-29) | Picked and scored in M3; a model picker in the M7 interface | Near term |
 | 2 | **Place it in a sandbox, visualized** | The sandbox exists (Docker, no internet, scope guard, M0) but you can't see it | M7: a live picture of the sandbox: the model, the targets inside, what's allowed to talk to what | Near term |
-| 3 | **Give it tools from a ready-made library** | Seven built-in tools in `agent/tools.py` (web request, port scan, nuclei, sqlmap, code scan, read file, report) | M6 tools half (pulled forward in the roadmap): shell, browser, ZAP proxy, a proof sandbox. M7: a tool shelf to tick on and off | Near term |
+| 3 | **Give it tools from a ready-made library** | Seven built-in tools in `agent/tools.py` (web request, port scan, nuclei, sqlmap, code scan, read file, report) | M6 tools half (pulled forward in the roadmap): shell, browser, ZAP proxy, a proof sandbox. Later: plug in MCP servers as a third tool source. M7: a tool shelf to tick on and off | Near term |
 | 4 | **Create your own tools** | Possible in code: a new tool is one entry in `agent/tools.py` | After M6: a simple tool format so a new tool is a small file, not a code change. Every custom tool still goes through the scope guard. M7: a "new tool" form | Mid term |
 | 5 | **Train the model on datasets** | Scripts built: `training/prepare_dataset.py`, `training/train_qlora.py` | M8 expert-iteration loop with M5 fine-tuning inside it (main data: the agent's own proven breaches); M4 public datasets as optional warm-up. A training panel in the interface comes last | Long horizon (heavy) |
 | 6 | **Play with and change the weights, visualized** | No | Beyond the current milestones: comes after training works. See below for what this realistically means | Long horizon (heaviest) |
-| 7 | **Drop other things into the sandbox** (for example another of my projects to attack) | Yes: `scripts/add_target.py` adds a project to the sandbox and to scope | M7: drag a project into the sandbox picture; scope updates with it | Near term |
+| 7 | **Drop other things into the sandbox** (any environment: a target, repo, website, dataset, database, API, game or another agent; see the drop-in socket above) | Partly: `scripts/add_target.py` adds a project to the sandbox and to scope; Juice Shop's scoreboard is the first win-checker | A drop-in format that bundles environment, scope and win-checker. M7: drag a drop-in into the sandbox picture; scope updates with it | Near term |
 | 8 | **Give it instructions and run it** | Yes: `python -m agent --task "..."`, with approval prompts for risky steps | M7: an instruction box, a Run button, a live log and a kill switch | Near term |
 
 **Why 5 and 6 come last.** They're the heaviest: they need the GPU PC, many runs, and a trusted
