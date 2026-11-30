@@ -61,6 +61,11 @@ first, so the report only claims breaches that are proven.
   labels them, and the baseline on a bigger model will tell how much is the model.
 - The scoreboard can't tell who solved a challenge: me clicking around the app during a run
   would count. Don't use the app by hand during a run.
+- **Fixed after the PR:** semgrep in CI flagged the scoreboard check's plain-`http` request
+  (fine here: Juice Shop only speaks http, on the internet-less lab network), so it's marked as
+  an accepted exception. Semgrep inside the toolbox also crashed on start (`pkg_resources`
+  missing), which broke the agent's `code_scan` tool; the toolbox now installs `setuptools<81`.
+  Rebuild it with `docker compose up -d --build toolbox`.
 - Next: M3 on the GPU PC, the first real baseline score.
 
 ## Connections

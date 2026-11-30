@@ -58,7 +58,8 @@ def juice_shop_solved(scope: Scope, base_url: str = "http://juice-shop:3000") ->
     """
     try:
         scope.check_url(base_url)
-        resp = requests.get(f"{base_url}/api/Challenges/", timeout=20)
+        # Juice Shop serves plain http, only on the internet-less lab network.
+        resp = requests.get(f"{base_url}/api/Challenges/", timeout=20)  # nosemgrep
         return {c["name"] for c in resp.json()["data"]
                 if c.get("solved") and c.get("category") in BREACH_CATEGORIES and c.get("difficulty", 0) >= 2}
     except Exception:  # any failure means "not proven", never "breached"
