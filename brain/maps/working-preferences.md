@@ -58,6 +58,12 @@ with the date they were added.
   one step at a time, explain each step briefly, and run the commands for me; hand me a command
   only when Claude is blocked from running it. (2026-11-29)
 
+## How code is written
+
+- **Ponytail on every code change.** Use the ponytail skill: the laziest solution that fully
+  works (YAGNI, standard library first, the smallest complete change), and say in the PR
+  description that ponytail was applied. (2026-11-30)
+
 ## Related
 
 - [[ai-security-lab-project]]: the project these preferences apply to
