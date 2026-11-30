@@ -40,6 +40,11 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-11-30: **The drop-in is a general socket** for any environment (target, repo, website,
+  dataset, database, API, game, another agent), each carrying its own win-condition; **tools come
+  from three sources**: built-in, custom and MCP connectors ([[product-vision]], [[2026-11-30-juice-shop-baseline-run]])
+- 2026-11-30: **A slow tool returns partial results instead of blocking the run** (nuclei capped
+  at 180 s), and `port_scan` accepts `host:port` ([[2026-11-30-juice-shop-baseline-run]])
 - 2026-11-30: **Only the scoreboard proves a breach.** The report lists Juice Shop challenges
   newly solved during the run (breach categories, difficulty 2+); the model's summary and
   findings are marked unverified and `<think>` notes are stripped ([[2026-11-30-juice-shop-baseline-run]])
@@ -105,6 +110,8 @@ Newest first. Each links to the log where it was made.
 
 ## Open questions
 
+- What a drop-in package looks like: the environment, its scope entries and its win-checker in one
+  place, so plugging in a repo or a dataset is as easy as Juice Shop
 - What format a custom tool should take so anyone can add one and it still can't get around
   the scope guard (capability 4 on [[product-vision]])
 - Which other vertical to try second once security works, to prove the lab is general-purpose
