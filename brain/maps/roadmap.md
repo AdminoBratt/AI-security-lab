@@ -203,7 +203,7 @@ M4 is optional. Why: see the strategy section above.
 
 **Current focus:** M3. The laptop run against Juice Shop is done ([[2026-11-30-juice-shop-baseline-run]]): the scope guard allowed
 it, the report now counts only breaches the scoreboard proves and hides `<think>` notes, and
-`qwen3:0.6b` proved none. The slow `nuclei_scan` and the `host:port` slip are fixed (PR open). Then M3 on the GPU PC:
+`qwen3:0.6b` proved none. The slow `nuclei_scan` and the `host:port` slip are fixed (PR #14, merged). Then M3 on the GPU PC:
 start the sandbox, run `scripts/check_hardware.py --write` to pick the model, and record the
 first baseline score. On 2026-11-30 and 2026-12-02 there was no model hardware, so those sessions
 went to the M7 interface design instead ([[2026-11-30-agent-lab-ui-mockup]],
