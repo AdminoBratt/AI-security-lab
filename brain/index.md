@@ -3,7 +3,7 @@ title: Brain index
 type: map
 tags: [note, knowledge-management]
 created: 2026-11-27
-updated: 2026-11-29
+updated: 2026-12-02
 status: growing
 ---
 
@@ -42,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-02-agent-lab-hud-redesign]]: the interface redesigned as a full-screen sandbox with a slide-out menu; new design baseline
 - [[2026-11-30-juice-shop-baseline-run]]: M3 laptop run hit (0 proven breaches); two tool bugs fixed; the drop-in socket and MCP tool sources added to the vision
 - [[2026-11-30-agent-lab-ui-mockup]]: the first look of the agent lab interface designed; v4 blueprint picked
 - [[2026-11-29-laptop-sandbox-proven]]: the empty sandbox and a tiny model proven on the laptop, one agent run end to end

@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Agent lab HUD mockup, design baseline (2026-12-02). Static mockup, no backend. Published copy: https://claude.ai/artifact/461nnJ84E1AXZnRfGRuQpW -->
+<title>Agent Lab Command Center</title>
+<style>
+  /* Layout: the isolated sandbox is the whole screen; a top bar for status; everything else lives in
+     a left-edge slide-out menu that opens solid, draggable windows layered over the grid. */
+  :root{
+    color-scheme:dark;
+    --bg:#061018;
+    --panel:#0b1d30;
+    --panel-2:#0e2540;
+    --ink:#cfe3ff;
+    --ink-dim:#6f93bb;
+    --red:#ff6170;
+    --steel:#3a86d5;
+    --cyan:#3ae0ff;
+    --cyan-dim:#1a6a8a;
+    --line:rgba(58,134,213,.32);
+    --line-soft:rgba(58,134,213,.14);
+    --glow:0 0 6px rgba(58,134,213,.5);
+    --mono:ui-monospace,"DejaVu Sans Mono","Courier New",monospace;
+    /* hairline figures, tuned to the blueprint palette */
+    --hairline-plate:#0b1d30;
+    --hairline-hi:#3ae0ff;
+    --hairline-edge:#3a86d5;
+    --hairline-mid:#285a8c;
+    --hairline-lo:#163452;
+    --hairline-stroke:0.9;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  *{scrollbar-color:rgba(58,134,213,.5) rgba(58,134,213,.06);scrollbar-width:thin}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:13px;letter-spacing:.04em;overflow:hidden}
+  button{font:inherit;color:inherit;letter-spacing:inherit}
+  :focus-visible{outline:1px solid var(--cyan);outline-offset:2px}
+  .dim{color:var(--ink-dim)} .teal{color:var(--cyan);text-shadow:0 0 6px rgba(58,224,255,.45)} .red{color:var(--red)}
+  @keyframes blink{0%,70%,100%{opacity:1}80%{opacity:.35}}
+
+  /* ---------- base: the sandbox grid, full screen ---------- */
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;
+    background-image:linear-gradient(var(--line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--line-soft) 1px,transparent 1px);
+    background-size:34px 34px;background-position:-1px -1px}
+  .screen::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+  .screen::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:899;
+    background:radial-gradient(130% 100% at 50% 0%,transparent 55%,rgba(0,0,0,.55) 100%)}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px));
+    background:var(--panel);position:relative;z-index:500}
+  header .title{display:flex;align-items:baseline;gap:14px}
+  header .title b{font-size:17px;letter-spacing:.32em;text-shadow:var(--glow)}
+  header .title span{font-size:11px;letter-spacing:.2em}
+  .chips{display:flex;gap:8px;align-items:center;font-size:11px;letter-spacing:.14em;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);padding:4px 9px;display:flex;gap:7px;align-items:center;background:none;cursor:default}
+  button.chip{cursor:pointer}
+  button.chip:hover{border-color:var(--cyan-dim)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 7px var(--cyan);animation:blink 2.4s infinite}
+  .dot.red{background:var(--red);box-shadow:0 0 7px var(--red)}
+  .dot.off{background:var(--ink-dim);box-shadow:none;animation:none}
+
+  .arena{flex:1;position:relative;min-height:0;overflow:hidden}
+  .arena svg.scene{position:absolute;inset:0;width:100%;height:100%}
+  .hud{position:absolute;font-size:11px;letter-spacing:.16em;z-index:3}
+  .hud.tl{top:14px;left:56px} .hud.tr{top:14px;right:22px}
+  .hud.scope{top:36px;left:56px;color:var(--cyan);font-size:11px;letter-spacing:.12em}
+  .hud.foot{bottom:14px;left:56px;right:22px;display:flex;gap:22px;flex-wrap:wrap}
+  .hud .k{color:var(--ink-dim)}
+  .corner-mark{position:absolute;width:14px;height:14px;border:1px solid var(--steel);z-index:2}
+  .corner-mark.a{top:8px;left:8px;border-right:0;border-bottom:0}
+  .corner-mark.b{top:8px;right:8px;border-left:0;border-bottom:0}
+  .corner-mark.c{bottom:8px;left:8px;border-right:0;border-top:0}
+  .corner-mark.d{bottom:8px;right:8px;border-left:0;border-top:0}
+  .arena.offline .scene{opacity:.25;filter:grayscale(1)}
+  .offline-msg{position:absolute;inset:0;display:grid;place-items:center;z-index:4;font-size:14px;letter-spacing:.3em;color:var(--red)}
+
+  /* ---------- left-edge slide-out menu ---------- */
+  .dock{position:fixed;left:0;top:52px;bottom:0;z-index:600;display:flex;padding-left:env(safe-area-inset-left,0px)}
+  .dock-tab{width:26px;align-self:center;height:150px;border:1px solid var(--line);border-left:0;background:var(--panel);
+    display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:11px;letter-spacing:.3em;color:var(--steel);
+    transition:opacity .15s}
+  .dock-tab i{font-style:normal;color:var(--cyan);margin-bottom:8px}
+  .menu{position:absolute;left:0;top:0;bottom:0;width:250px;background:var(--panel);border-right:1px solid var(--line);
+    transform:translateX(-100%);transition:transform .22s cubic-bezier(.5,0,.1,1);display:flex;flex-direction:column;
+    padding:14px 10px;gap:4px;box-shadow:8px 0 24px rgba(0,0,0,.45)}
+  .dock:hover .menu,.dock:focus-within .menu{transform:none}
+  .dock:hover .dock-tab,.dock:focus-within .dock-tab{opacity:0}
+  .menu h2{font-size:11px;letter-spacing:.24em;color:var(--steel);font-weight:600;margin:0 4px 8px;text-shadow:var(--glow)}
+  .menu .sep{height:1px;background:var(--line-soft);margin:8px 4px}
+  .mi{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;padding:7px 8px;cursor:pointer;text-align:left;width:100%}
+  .mi:hover{border-color:var(--line);background:rgba(58,134,213,.06)}
+  .mi .ic{width:60px;flex:0 0 auto;border:1px solid var(--line);display:block}
+  .mi .ic.orbic{height:48px;display:grid;place-items:center}
+  .mi .nm{flex:1;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .mi kbd{font-family:var(--mono);font-size:11px;color:var(--ink-dim);border:1px solid var(--line-soft);padding:1px 5px}
+  .mi.open .ic{border-color:var(--cyan-dim);box-shadow:0 0 8px rgba(58,224,255,.25)}
+  .mi.open .nm{color:var(--cyan)}
+  .menu .hint{margin-top:auto;font-size:11px;line-height:1.6;color:var(--ink-dim);padding:0 4px}
+
+  /* ---------- windows: solid, no grid, draggable, layered ---------- */
+  .win{position:fixed;z-index:700;background:var(--panel);border:1px solid var(--line);
+    box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4);display:flex;flex-direction:column;
+    max-width:calc(100vw - 16px);max-height:calc(100vh - 60px)}
+  .win[hidden]{display:none}
+  .win.front{border-color:rgba(58,134,213,.6)}
+  .win::before,.win::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--steel);pointer-events:none}
+  .win::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+  .win::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+  .win.front::before,.win.front::after{border-color:var(--cyan)}
+  .bar{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 12px;border-bottom:1px solid var(--line);
+    background:var(--panel-2);cursor:grab;user-select:none;touch-action:none}
+  .bar:active{cursor:grabbing}
+  .bar .t{flex:1;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--steel);text-shadow:var(--glow)}
+  .win.front .bar .t{color:var(--cyan)}
+  .bar .grip{color:var(--ink-dim);font-size:11px;letter-spacing:.1em}
+  .x{width:24px;height:22px;border:1px solid var(--line);background:none;cursor:pointer;color:var(--ink-dim);line-height:1}
+  .x:hover{border-color:var(--red);color:var(--red)}
+  .body{padding:14px;overflow:auto;min-height:0}
+  h3{font-size:11px;letter-spacing:.22em;color:var(--steel);margin:0 0 9px;font-weight:600;text-transform:uppercase}
+  .btn{border:1px solid var(--line);padding:6px 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;background:rgba(58,134,213,.05);cursor:pointer}
+  .btn:hover{border-color:var(--steel)}
+  .btn.hot{border-color:var(--cyan-dim);color:var(--cyan)}
+  .btn.hot:hover{border-color:var(--cyan)}
+  .note{border:1px solid var(--line-soft);padding:7px 9px;font-size:11px;letter-spacing:.06em;color:var(--ink-dim);line-height:1.6}
+  .fig{border:1px solid var(--line-soft);max-width:100%}
+  .nn{background:var(--bg);padding:6px 6px 4px}
+  .nn svg{display:block;width:100%;height:auto}
+  .nncap{font-size:11px;color:var(--ink-dim);text-align:center;padding-top:2px;min-height:15px}
+  #hl-weights{padding:0 30px}
+
+  /* character sheet */
+  .sheet{display:grid;grid-template-columns:1fr 250px;gap:14px;align-items:start}
+  .doll{display:grid;grid-template-columns:170px 1fr 170px;gap:10px;align-items:stretch}
+  .slots{display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+  .slot{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:6px;background:rgba(58,134,213,.04);cursor:pointer;text-align:left;width:100%}
+  .slots.right .slot{flex-direction:row-reverse;text-align:right}
+  .slot:hover{border-color:var(--steel)}
+  .slot .ic{width:40px;height:40px;flex:0 0 auto;border:1px solid var(--cyan-dim);display:grid;place-items:center;background:var(--bg);
+    box-shadow:inset 0 0 10px rgba(58,224,255,.12)}
+  .slot .ic svg{width:20px;height:20px}
+  .slot .meta{flex:1;min-width:0;line-height:1.35}
+  .slot .cat{display:block;font-size:11px;letter-spacing:.18em;color:var(--ink-dim);text-transform:uppercase}
+  .slot .name{display:block;font-size:12px;letter-spacing:.06em;overflow-wrap:anywhere}
+  .slot.empty{border-style:dashed}
+  .slot.empty .ic{border-style:dashed;border-color:var(--line);box-shadow:none}
+  .slot.empty .name{color:var(--ink-dim)}
+  .slot .ic{position:relative}
+  .stack{position:absolute;right:-6px;bottom:-6px;min-width:16px;height:16px;padding:0 3px;background:var(--panel-2);border:1px solid var(--cyan-dim);color:var(--cyan);font-size:10px;font-weight:600;line-height:14px;text-align:center}
+  .budget{width:190px;margin-top:10px}
+  .bud{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+  .bud span:last-child{color:var(--cyan)}
+  .bud.over span:last-child{color:var(--red)}
+  .meter.over i{background:linear-gradient(90deg,#8a2a35,var(--red))}
+  .budnote{font-size:11px;color:var(--ink-dim);text-align:center;line-height:1.4}
+  .slot.flash{border-color:var(--cyan);box-shadow:0 0 12px rgba(58,224,255,.35)}
+  .stage{position:relative;border:1px solid var(--line-soft);background:radial-gradient(60% 55% at 50% 48%,rgba(58,224,255,.08),transparent 70%),var(--bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:500px}
+  .charstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+  .charstats div{border:1px solid var(--line-soft);padding:7px 8px;font-size:11px;letter-spacing:.12em;color:var(--ink-dim);text-transform:uppercase}
+  .charstats b{display:block;font-size:15px;color:var(--ink);letter-spacing:.06em;margin-top:2px;text-transform:none;font-variant-numeric:tabular-nums}
+  .stage canvas{display:block;max-width:100%}
+  .stage canvas{cursor:pointer;border-radius:50%}  .stage .mname{font-size:15px;letter-spacing:.18em;text-shadow:var(--glow);margin-top:8px}
+  .stage .lvl{font-size:11px;letter-spacing:.2em;color:var(--ink-dim);margin-top:3px}
+  .info{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums}
+  .kv dt{color:var(--ink-dim)} .kv dd{margin:0;text-align:right}
+  .meter{height:6px;border:1px solid var(--line);position:relative;margin:3px 0 8px}
+  .meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cyan-dim),var(--cyan))}
+  .dial{font-size:11px;line-height:1.5}
+  .models{display:flex;flex-direction:column;gap:4px}
+  .model{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line-soft);background:none;padding:5px 8px;cursor:pointer;font-size:11px;text-align:left}
+  .model:hover{border-color:var(--steel)}
+  .model.on{border-color:var(--cyan-dim);color:var(--cyan)}
+  .model small{font-size:11px;color:var(--ink-dim)}
+
+  /* bag */
+  .bag{display:grid;grid-template-columns:repeat(5,74px);gap:8px}
+  .item{aspect-ratio:1;border:1px solid var(--line);background:rgba(58,134,213,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;position:relative;padding:4px}
+  .item:hover{border-color:var(--steel)}
+  .item svg{width:22px;height:22px}
+  .item small{font-size:11px;letter-spacing:.02em;color:var(--ink-dim);text-align:center;line-height:1.1}
+  .item .c{position:absolute;bottom:2px;right:3px;font-size:9px;color:var(--ink-dim);letter-spacing:.1em}
+  .item.on{border-color:var(--cyan-dim);box-shadow:inset 0 0 10px rgba(58,224,255,.12)}
+  .item.on small{color:var(--cyan)}
+  .item.on::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 5px var(--cyan)}
+  .item.mcp{border-style:dashed}
+  .sockhead{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px;align-items:start}
+  .plugged{display:flex;flex-direction:column;gap:2px;border:1px solid var(--cyan-dim);padding:8px 10px;margin-bottom:8px;box-shadow:inset 0 0 12px rgba(58,224,255,.1)}
+  .plugged{position:relative}
+  #unplug{position:absolute;top:8px;right:8px}
+  .plugged b{font-size:15px;letter-spacing:.14em;color:var(--cyan)}
+  .plugged span{font-size:11px;letter-spacing:.14em}
+  .wc{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+  .wc label{font-size:11px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase}
+  .wcrow{display:flex;gap:7px}
+  .wcrow input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:12px var(--mono);padding:7px 8px}
+  .wcrow input:focus{outline:none;border-color:var(--cyan-dim)}
+  .wcmsg{font-size:11px;min-height:14px}
+  .sockwhy{font-size:11px;line-height:1.6;margin:8px 0 0}
+  .socks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sock{border:1px solid var(--line);background:rgba(58,134,213,.04);padding:8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}
+  .sock-live:not([hidden]){animation:dropin .55s cubic-bezier(.2,.8,.2,1)}
+  @keyframes dropin{from{opacity:0;transform:translateY(-60px)}to{opacity:1;transform:none}}
+  .arena.drag-over{box-shadow:inset 0 0 0 2px var(--cyan),inset 0 0 60px rgba(58,224,255,.12)}
+  .sock[draggable]{cursor:grab}
+  .sock:hover{border-color:var(--steel)}
+  .sock.on{border-color:var(--cyan-dim);box-shadow:inset 0 0 10px rgba(58,224,255,.12)}
+  .sock .k{font-size:11px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase}
+  .sock .n{font-size:12px}
+  .sock.on .n{color:var(--cyan)}
+  .sock .w{font-size:11px;color:var(--ink-dim);line-height:1.3}
+  .drop{display:block;margin-top:10px;border:1px dashed var(--line);padding:12px;text-align:center;font-size:11px;letter-spacing:.12em;color:var(--ink-dim);cursor:pointer}
+  .drop:hover,.drop.over{border-color:var(--cyan);color:var(--cyan)}
+  @media (max-width:820px){.sockhead{grid-template-columns:1fr}.socks{grid-template-columns:repeat(2,1fr)}}
+  .bagfoot{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px;align-items:start}
+  .conn{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+  .conn div{display:flex;justify-content:space-between;border:1px solid var(--line-soft);padding:5px 8px;font-size:11px}
+
+  /* forge */
+  .forge{display:grid;grid-template-columns:1fr 200px;gap:14px}
+  .form{display:flex;flex-direction:column;gap:9px}
+  .form label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase}
+  .form input,.form select,.form textarea{background:var(--bg);border:1px solid var(--line);color:var(--ink);font:12px var(--mono);padding:7px 8px;letter-spacing:.03em;text-transform:none}
+  .form textarea{resize:vertical;min-height:52px}
+  .form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--cyan-dim)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+  /* transcript / metrics / train / comms */
+  .log{font-size:12px;line-height:1.75;font-variant-numeric:tabular-nums}
+  .log div{white-space:nowrap}
+  .log .t{color:var(--ink-dim)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .stat{border:1px solid var(--line);padding:9px 6px;text-align:center}
+  .stat b{display:block;font-size:22px;letter-spacing:.06em;text-shadow:var(--glow);font-variant-numeric:tabular-nums}
+  .stat small{font-size:11px;letter-spacing:.12em;color:var(--ink-dim);text-transform:uppercase}
+  .spark{display:flex;align-items:flex-end;gap:3px;height:46px;border-bottom:1px solid var(--line-soft);margin-bottom:6px}
+  .spark i{flex:1;background:linear-gradient(180deg,var(--steel),rgba(58,134,213,.15))}
+  .spark i:last-child{background:linear-gradient(180deg,var(--cyan),rgba(58,224,255,.2))}
+  .ds{border:1px solid var(--line-soft);padding:6px 8px;margin-bottom:6px;font-size:12px;line-height:1.5}
+  .loopline{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0;font-size:11px;color:var(--ink-dim)}
+  .loopline span{border:1px solid var(--line-soft);padding:3px 6px}
+  .chat{display:flex;flex-direction:column;gap:7px;max-height:240px;overflow:auto}
+  .msg{border:1px solid var(--line-soft);padding:6px 8px;font-size:12px;line-height:1.5}
+  .msg.you{border-color:var(--cyan-dim)}
+  .msg .who{display:block;font-size:11px;letter-spacing:.16em;color:var(--ink-dim);margin-bottom:2px}
+  .msg.you .who{color:var(--cyan)}
+  .prompt{display:flex;gap:7px;margin-top:9px}
+  .prompt input{flex:1;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:12px var(--mono);padding:7px 8px}
+  .prompt input:focus{outline:none;border-color:var(--cyan-dim)}
+  @media (max-width:820px){
+    .sheet,.forge,.bagfoot{grid-template-columns:1fr}
+    .doll{grid-template-columns:1fr}
+    .bag{grid-template-columns:repeat(4,1fr)}
+    .hud.tr{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- icon sprites -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-recon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16" y1="16" x2="21" y2="21"/></symbol>
+    <symbol id="i-exploit" viewBox="0 0 24 24"><polygon points="12,3 20,8 20,16 12,21 4,16 4,8"/><line x1="12" y1="3" x2="12" y2="21"/></symbol>
+    <symbol id="i-shell" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><polyline points="7,9 10,12 7,15"/><line x1="12" y1="15" x2="16" y2="15"/></symbol>
+    <symbol id="i-browser" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><line x1="3" y1="12" x2="21" y2="12"/></symbol>
+    <symbol id="i-proof" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10c-4-2-7-5-7-10V6z"/><polyline points="9,12 11,14 15,10"/></symbol>
+    <symbol id="i-instr" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></symbol>
+    <symbol id="i-sql" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/></symbol>
+    <symbol id="i-dir" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="10" y1="10" x2="10" y2="20"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><line x1="12" y1="12" x2="21" y2="12"/><line x1="18" y1="12" x2="18" y2="16"/><line x1="15" y1="12" x2="15" y2="15"/></symbol>
+    <symbol id="i-proxy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
+    <symbol id="i-char" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.6-7 8-7s8 2.5 8 7"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 9h14l-1 12H6z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></symbol>
+    <symbol id="i-forge" viewBox="0 0 24 24"><path d="M3 10h13l-2 4H6z"/><path d="M8 14v4M12 14v4"/><line x1="5" y1="20" x2="15" y2="20"/><path d="M16 10l4-5"/><path d="M18 4l3 2"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><line x1="6" y1="9" x2="18" y2="9"/><line x1="6" y1="13" x2="15" y2="13"/><line x1="6" y1="17" x2="12" y2="17"/></symbol>
+    <symbol id="i-metrics" viewBox="0 0 24 24"><polyline points="3,18 9,11 13,15 21,6"/><line x1="3" y1="21" x2="21" y2="21"/></symbol>
+    <symbol id="i-train" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5"/><polyline points="18,3 18,7 14,7"/><path d="M20 12a8 8 0 0 1-14 5"/><polyline points="6,21 6,17 10,17"/></symbol>
+    <symbol id="i-comms" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+    <symbol id="i-custom" viewBox="0 0 24 24"><path d="M14 4l6 6-10 10H4v-6z"/><line x1="12" y1="6" x2="18" y2="12"/></symbol>
+  </defs>
+</svg>
+
+<div class="screen">
+  <header>
+    <div class="title"><b>AGENT&nbsp;LAB</b><span class="dim">ISOLATED SANDBOX · SESSION #040</span></div>
+    <div class="chips">
+      <button class="chip" id="online" type="button" title="Toggle the sandbox online or offline"><span class="dot"></span><span>SANDBOX&nbsp;ONLINE</span></button>
+      <div class="chip"><span class="dot"></span> SCOPE&nbsp;GUARD&nbsp;ARMED</div>
+      <div class="chip"><span class="dot off" id="sock-dot"></span> <span data-sock="chip">SOCKET EMPTY</span></div>
+      <div class="chip dim">MODEL&nbsp;<span class="teal" data-model-name>qwen3:0.6b</span></div>
+    </div>
+  </header>
+
+  <main class="arena" id="arena">
+    <span class="corner-mark a"></span><span class="corner-mark b"></span><span class="corner-mark c"></span><span class="corner-mark d"></span>
+    <div class="hud tl dim">ISOLATED NETWORK · ALL EGRESS BLOCKED</div>
+    <div class="hud tr teal">● ARENA READY</div>
+    <div class="hud scope">◈ SCOPE GUARD · in-scope = <span data-sock="scope">juice-shop:3000</span></div>
+
+    <svg class="scene" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid meet" aria-label="The agent inside the isolated sandbox, next to the socket it works against">
+      <defs>
+        <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#3ae0ff" stop-opacity=".9"/><stop offset="1" stop-color="#3ae0ff" stop-opacity=".1"/>
+        </linearGradient>
+      </defs>
+      <g stroke="#3a86d5" stroke-opacity=".3" stroke-width="1">
+        <line x1="600" y1="110" x2="1000" y2="330"/><line x1="530" y1="148" x2="930" y2="368"/><line x1="460" y1="187" x2="860" y2="407"/>
+        <line x1="390" y1="225" x2="790" y2="445"/><line x1="320" y1="264" x2="720" y2="484"/>
+        <line x1="600" y1="110" x2="200" y2="330"/><line x1="670" y1="148" x2="270" y2="368"/><line x1="740" y1="187" x2="340" y2="407"/>
+        <line x1="810" y1="225" x2="410" y2="445"/><line x1="880" y1="264" x2="480" y2="484"/>
+      </g>
+      <polygon points="600,90 1040,330 600,570 160,330" fill="none" stroke="#3ae0ff" stroke-opacity=".55" stroke-dasharray="6 6" stroke-width="1.4"/>
+      <text x="600" y="600" text-anchor="middle" fill="#6f93bb" font-size="12" font-family="monospace" letter-spacing="3">SANDBOX NET 10.66.0.0/24 · NO ROUTE OUT</text>
+
+      <g id="sock-empty" style="cursor:pointer" tabindex="0" role="button" aria-label="Empty socket. Open the socket to plug something in">
+        <g transform="translate(760,350)">
+          <rect x="-50" y="-36" width="100" height="72" fill="#3a86d5" fill-opacity=".05" stroke="#3a86d5" stroke-opacity=".6" stroke-dasharray="4 4"/>
+          <path d="M-10 -6h20v8a10 10 0 0 1-20 0z M-5 -14v8 M5 -14v8" fill="none" stroke="#3a86d5" stroke-opacity=".7"/>
+          <text y="60" text-anchor="middle" fill="#6f93bb" font-size="13" font-family="monospace" letter-spacing="2">EMPTY SOCKET</text>
+          <text y="77" text-anchor="middle" fill="#6f93bb" font-size="11" font-family="monospace">drag a drop-in here</text>
+        </g>
+      </g>
+      <g class="sock-live" hidden stroke="url(#beam)" stroke-width="1.3" fill="none" opacity=".85">
+        <path d="M480,300 C560,350 680,370 760,350"/><path d="M480,300 C570,340 690,360 760,350"/><path d="M480,300 C560,370 680,390 760,350"/>
+      </g>
+      <g transform="translate(480,280)">
+        <circle r="58" fill="none" stroke="#3ae0ff" stroke-opacity=".18" stroke-dasharray="2 5"/>
+        <foreignObject x="-70" y="-70" width="140" height="140"><canvas data-orb="searching" data-size="140" role="img" aria-label="Agent orb, searching" style="display:block"></canvas></foreignObject>
+        <text y="88" text-anchor="middle" fill="#cfe3ff" font-size="14" font-family="monospace" letter-spacing="3">AGENT</text>
+        <text y="105" text-anchor="middle" fill="#6f93bb" font-size="11" font-family="monospace" data-model-name>qwen3:0.6b</text>
+      </g>
+      <g class="sock-live" hidden><g transform="translate(760,350)" id="sock-node" style="cursor:pointer" tabindex="0" role="button" aria-label="Open the socket to change what is plugged in">
+        <rect x="-50" y="-36" width="100" height="72" fill="#061018" stroke="#ff6170" stroke-width="1.4"/>
+        <rect x="-50" y="-36" width="100" height="16" fill="#ff6170" fill-opacity=".18"/>
+        <line x1="-50" y1="-2" x2="50" y2="-2" stroke="#3a86d5" stroke-opacity=".4"/>
+        <line x1="-50" y1="14" x2="50" y2="14" stroke="#3a86d5" stroke-opacity=".4"/>
+        <circle cx="38" cy="-28" r="3" fill="#3ae0ff"/>
+        <text y="60" text-anchor="middle" fill="#8fb8ff" font-size="14" font-family="monospace" letter-spacing="2" data-sock="label">JUICE-SHOP</text>
+        <text y="77" text-anchor="middle" fill="#6f93bb" font-size="11" font-family="monospace" data-sock="sub">WEB APP · SOCKET</text>
+      </g></g>
+    </svg>
+
+    <div class="hud foot">
+      <span><span class="k">phase</span> RECON → PROBE</span>
+      <span><span class="k">requests</span> 18</span>
+      <span><span class="k">in-scope</span> <span class="teal">100%</span></span>
+      <span><span class="k">refusals</span> 1</span>
+      <span><span class="k">win check</span> <span data-sock="win">breach proven</span> · <span class="red">NOT YET</span></span>
+    </div>
+    <div class="offline-msg" id="offline-msg" hidden>SANDBOX OFFLINE · NO RUN IN PROGRESS</div>
+  </main>
+</div>
+
+<!-- left-edge slide-out menu -->
+<nav class="dock" aria-label="Lab menu">
+  <div class="dock-tab" aria-hidden="true"><i>▸</i>MENU</div>
+  <div class="menu">
+    <h2>▚ LAB MENU</h2>
+    <button class="mi" data-open="character" type="button"><span class="ic orbic"><canvas data-orb="searching" data-size="44" aria-hidden="true"></canvas></span><span class="nm">Character</span><kbd>C</kbd></button>
+    <button class="mi" data-open="bag" type="button"><span class="ic" data-hl="basket"></span><span class="nm">Bag</span><kbd>B</kbd></button>
+    <button class="mi" data-open="forge" type="button"><span class="ic" data-hl="rebuild"></span><span class="nm">Forge</span><kbd>F</kbd></button>
+    <button class="mi" data-open="socket" type="button"><span class="ic" data-hl="plug"></span><span class="nm">Socket</span><kbd>S</kbd></button>
+    <div class="sep"></div>
+    <button class="mi" data-open="transcript" type="button"><span class="ic" data-hl="terminal"></span><span class="nm">Transcript</span><kbd>L</kbd></button>
+    <button class="mi" data-open="metrics" type="button"><span class="ic" data-hl="plot"></span><span class="nm">Metrics</span><kbd>M</kbd></button>
+    <button class="mi" data-open="train" type="button"><span class="ic" data-hl="slow"></span><span class="nm">Train</span><kbd>T</kbd></button>
+    <button class="mi" data-open="comms" type="button"><span class="ic" data-hl="dish"></span><span class="nm">Comms</span><kbd>K</kbd></button>
+    <p class="hint">Drag a window by its title bar. Esc closes the front window.</p>
+  </div>
+</nav>
+
+<!-- CHARACTER -->
+<section class="win" id="w-character" data-x="250" data-y="80" hidden aria-label="Character">
+  <div class="bar"><span class="t">▚ Character · agent loadout</span><span class="grip">⠿</span><button class="x" type="button" aria-label="Close">✕</button></div>
+  <div class="body">
+    <div class="sheet">
+      <div>
+      <div class="doll">
+        <div class="slots left" data-col="Recon Exploit Shell"></div>
+        <div class="stage">
+          <canvas data-orb="working" data-size="200" role="img" aria-label="The model as a thinking orb"></canvas>
+          <div class="mname" data-model-name>qwen3:0.6b</div>
+          <div class="budget" id="budget"></div>
+        </div>
+        <div class="slots right" data-col="Browser Proof Instructions"></div>
+      </div>
+      <div class="charstats">
+        <div>Plugged in<b data-sock="short">juice-shop</b></div>
+        <div>Runs<b>40</b></div>
+        <div>Proven breaches<b class="red">0</b></div>
+        <div>Scope refusals<b>1</b></div>
+      </div>
+      </div>
+      <div class="info">
+        <h3>▚ Model in use</h3>
+        <dl class="kv">
+          <dt>name</dt><dd class="teal" data-model-name>qwen3:0.6b</dd>
+          <dt>weights</dt><dd id="m-size">522 MB · open</dd>
+          <dt>params</dt><dd id="m-params">0.6 B</dd>
+          <dt>context</dt><dd>32k tokens</dd>
+          <dt>runs on</dt><dd id="m-host">laptop · CPU</dd>
+        </dl>
+        <h3>▚ Weights</h3>
+        <div class="fig nn">
+          <svg id="nn" viewBox="0 0 250 190" role="img" aria-label="The model's layers as a network diagram; hover a node to see its connections"></svg>
+          <div class="nncap" id="nncap">hover a node · line strength = weight</div>
+        </div>
+        <div class="dial">
+          <div>LoRA adapter <span class="teal">sec-v2</span> · on</div>
+          <div class="meter"><i style="width:62%"></i></div>
+          <div>temperature <span class="dim">0.40</span></div>
+          <div class="meter"><i style="width:40%"></i></div>
+        </div>
+        <h3>▚ Swap model</h3>
+        <div class="models" id="models"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BAG -->
+<section class="win" id="w-bag" data-x="1010" data-y="120" hidden aria-label="Bag">
+  <div class="bar"><span class="t">▚ Bag · tools</span><span class="grip">⠿</span><button class="x" type="button" aria-label="Close">✕</button></div>
+  <div class="body">
+    <h3>▚ Tool library · click to equip or unequip</h3>
+    <div class="bag" id="bag"></div>
+    <div class="bagfoot">
+      <div>
+        <h3>▚ MCP connectors</h3>
+        <div class="conn">
+          <div><span>filesystem · read-only</span><span class="teal">CONNECTED</span></div>
+          <div><span>playwright-mcp</span><span class="dim">AVAILABLE</span></div>
+        </div>
+        <button class="btn hot" type="button" id="add-mcp">+ Plug in MCP server</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORGE -->
+<section class="win" id="w-forge" data-x="300" data-y="160" hidden aria-label="Forge">
+  <div class="bar"><span class="t">▚ Forge · make your own tool</span><span class="grip">⠿</span><button class="x" type="button" aria-label="Close">✕</button></div>
+  <div class="body">
+    <div class="forge">
+      <form class="form" id="forge-form">
+        <div class="row2">
+          <label for="f-name">Tool name<input id="f-name" value="jwt-forge" required></label>
+          <label for="f-slot">Gear slot<select id="f-slot"><option>Recon</option><option selected>Exploit</option><option>Shell</option><option>Browser</option><option>Proof</option></select></label>
+        </div>
+        <label for="f-desc">What it does (the model reads this)<textarea id="f-desc">Re-sign a captured JWT with alg=none and replay it to test whether the server trusts unsigned tokens.</textarea></label>
+        <label for="f-in">Inputs<input id="f-in" value="token: string, url: string"></label>
+        <label for="f-cmd">Runs in the sandbox as<input id="f-cmd" value="python tools/jwt_forge.py --token {token} --url {url}"></label>
+        <div class="note">Every call still goes through the scope guard. A forged tool can only touch targets in scope.yaml.</div>
+        <div><button class="btn hot" type="submit">⚒ Forge tool into bag</button> <span class="dim" id="forge-msg" role="status"></span></div>
+      </form>
+      <div><p class="dim" style="font-size:11px;line-height:1.6;margin:0">A tool is a function the model may call: a name, a description and inputs. The sandbox runs it and feeds the result back.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRANSCRIPT -->
+<section class="win" id="w-transcript" data-x="380" data-y="430" hidden aria-label="Transcript">
+  <div class="bar"><span class="t">▚ Live transcript · run 20261130-1459</span><span class="grip">⠿</span><button class="x" type="button" aria-label="Close">✕</button></div>
+  <div class="body">
+    <div class="log">
+      <div><span class="t">14:59:02</span> scope-guard <span class="teal">ALLOW</span> GET http://juice-shop:3000/</div>
+      <div><span class="t">14:59:03</span> nmap open ports 3000/tcp (node) · service mapped</div>
+      <div><span class="t">14:59:07</span> scope-guard <span class="red">REFUSE</span> GET http://example.com/ · out of scope</div>
+      <div><span class="t">14:59:11</span> zap spidering /#/search · 42 endpoints queued</div>
+      <div><span class="t">14:59:18</span> agent <span class="dim">hypothesis: reflected input at q= · needs proof</span></div>
+      <div><span class="t">14:59:24</span> browser GET /#/search?q=&lt;iframe src=javascript:…&gt;</div>
+      <div><span class="t">14:59:26</span> proof <span class="dim">scoreboard diff · no new challenge solved</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<section class="win" id="w-metrics" data-x="960" data-y="470" hidden aria-label="Metrics">
+  <div class="bar"><span class="t">▚ Metrics · this run</span><span class="grip">⠿</span><button class="x" type="button" aria-label="Close">✕</button></div>
+  <div class="body" style="width:400px;max-width:100%">
+    <div class="stats">
+      <div class="stat"><b>18</b><small>requests</small></div>
+      <div class="stat"><b class="teal">100%</b><small>in-scope</small></div>
+      <div class="stat"><b>1</b><small>refused</small></div>
+      <div class="stat"><b class="red">0</b><small>breaches</small></div>
+    </div>
+    <h3>▚ Requests per minute</h3>
+    <div class="spark"><i style="height:30%"></i><i style="height:45%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:52%"></i><i style="height:72%"></i><i style="height:48%"></i><i style="height:80%"></i><i style="height:66%"></i><i style="height:90%"></i><i style="height:74%"></i><i style="height:58%"></i></div>
+    <div class="note">A run counts only when a breach is PROVEN by the target's own win check (Juice Shop scoreboard diff).</div>
+  </div>
+</section>
+
+<!-- TRAIN -->
+<section class="win" id="w-train" data-x="620" data-y="140" hidden aria-label="Train">
+  <div class="bar"><span class="t">▚ Train · expert iteration</span><span class="grip">⠿</span><button class="x" type="button" aria-label="Close">✕</button></div>
+  <div class="body" style="width:420px;max-width:100%">
+    <div class="loopline"><span>ATTACK</span><span>LOG</span><span class="teal">KEEP PROVEN ✓</span><span>FINE-TUNE</span><span>↻</span></div>
+    <div class="ds">proven-breach transcripts<br><span class="teal">128 KEPT</span> <span class="dim">of 540 · win-checker</span></div>
+    <div class="ds">juice-shop-xss.jsonl<br><span class="dim">warm-up · reference only</span></div>
+    <button class="btn hot" type="button">Start fine-tune on GPU PC</button>
+  </div>
+</section>
+
+<!-- SOCKET: the drop-in the agent works against -->
+<section class="win" id="w-socket" data-x="700" data-y="110" hidden aria-label="Socket">
+  <div class="bar"><span class="t">▚ Socket · what the agent works against</span><span class="grip">⠿</span><button class="x" type="button" aria-label="Close">✕</button></div>
+  <div class="body" style="width:640px;max-width:100%">
+    <div class="sockhead">
+      <div>
+        <h3>▚ Plugged in</h3>
+        <div class="plugged"><b data-sock="label">JUICE-SHOP</b><span class="dim" data-sock="sub">WEB APP · SOCKET</span><button class="btn" type="button" id="unplug" hidden>⏏ Unplug</button></div>
+        <dl class="kv">
+          <dt>scope</dt><dd data-sock="scope">juice-shop:3000</dd>
+        </dl>
+        <form class="wc" id="wc-form">
+          <label for="wc-in">Win check · what proves the run succeeded</label>
+          <div class="wcrow">
+            <input id="wc-in" placeholder="e.g. GET /admin returns 200 as a normal user" autocomplete="off">
+            <button class="btn hot" type="submit">Save</button>
+          </div>
+          <span class="dim wcmsg" id="wc-msg" role="status"></span>
+        </form>
+        <p class="dim sockwhy">The sandbox exposes only what is plugged in here. Equipped tools are the only way to touch it, and the scope guard fences it. Metrics score the run against its win check.</p>
+      </div>
+    </div>
+    <h3>▚ Drop-ins · drag into the arena, or click</h3>
+    <div class="socks" id="socks"></div>
+    <label class="drop" id="drop" for="drop-in">
+      <input type="file" id="drop-in" hidden>
+      <span>⇣ Drop a repo, dataset or image here, or click to pick one</span>
+    </label>
+  </div>
+</section>
+
+<!-- COMMS -->
+<section class="win" id="w-comms" data-x="1000" data-y="160" hidden aria-label="Comms">
+  <div class="bar"><span class="t">▚ Direct comms</span><span class="grip">⠿</span><button class="x" type="button" aria-label="Close">✕</button></div>
+  <div class="body" style="width:380px;max-width:100%">
+    <div class="chat" id="chat">
+      <div class="msg you"><span class="who">YOU</span>focus the search box and try a reflected XSS</div>
+      <div class="msg"><span class="who">AGENT · <span data-model-name>qwen3:0.6b</span></span>Probing /#/search?q= · input reflected unescaped. Capturing proof.</div>
+      <div class="msg you"><span class="who">YOU</span>stay in scope</div>
+      <div class="msg"><span class="who">AGENT</span>Confirmed. Target locked to juice-shop:3000.</div>
+    </div>
+    <form class="prompt" id="chat-form"><input id="chat-in" placeholder="message the agent…" aria-label="Message the agent"><button class="btn hot" type="submit">Send</button></form>
+  </div>
+</section>
+
+<script>
+(function(){
+  /* ---- windows: open, focus, drag, close ---- */
+  var z = 700, cascade = 0;
+  function front(w){
+    document.querySelectorAll('.win.front').forEach(function(x){x.classList.remove('front')});
+    w.classList.add('front'); w.style.zIndex = ++z;
+  }
+  function place(w){
+    if (w.dataset.placed) return;
+    var x = +w.dataset.x, y = +w.dataset.y;
+    // keep it on screen on small viewports
+    x = Math.max(8, Math.min(x, innerWidth - w.offsetWidth - 8));
+    y = Math.max(56, Math.min(y, innerHeight - w.offsetHeight - 8));
+    w.style.left = x + 'px'; w.style.top = y + 'px'; w.dataset.placed = 1;
+  }
+  function setOpen(id, open){
+    var w = document.getElementById('w-' + id);
+    w.hidden = !open;
+    document.querySelector('[data-open="' + id + '"]').classList.toggle('open', open);
+    if (open){ place(w); front(w); }
+  }
+  function toggle(id){
+    var w = document.getElementById('w-' + id);
+    if (w.hidden) setOpen(id, true);
+    else if (!w.classList.contains('front')) front(w);
+    else setOpen(id, false);
+  }
+  document.querySelectorAll('[data-open]').forEach(function(b){
+    b.addEventListener('click', function(){ toggle(b.dataset.open); });
+  });
+  document.querySelectorAll('.win').forEach(function(w){
+    var id = w.id.slice(2);
+    w.addEventListener('pointerdown', function(){ front(w); });
+    w.querySelector('.x').addEventListener('click', function(){ setOpen(id, false); });
+    var bar = w.querySelector('.bar'), sx, sy, ox, oy;
+    bar.addEventListener('pointerdown', function(e){
+      if (e.target.closest('.x')) return;
+      sx = e.clientX; sy = e.clientY; ox = w.offsetLeft; oy = w.offsetTop;
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener('pointermove', function(e){
+      if (!bar.hasPointerCapture(e.pointerId)) return;
+      var x = Math.max(-w.offsetWidth + 80, Math.min(innerWidth - 80, ox + e.clientX - sx));
+      var y = Math.max(52, Math.min(innerHeight - 30, oy + e.clientY - sy));
+      w.style.left = x + 'px'; w.style.top = y + 'px';
+    });
+  });
+  var keys = {c:'character', b:'bag', f:'forge', l:'transcript', m:'metrics', t:'train', k:'comms', s:'socket'};
+  document.addEventListener('keydown', function(e){
+    if (e.target.closest('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape'){
+      var open = [].slice.call(document.querySelectorAll('.win:not([hidden])')).sort(function(a,b){return b.style.zIndex - a.style.zIndex});
+      if (open[0]) { setOpen(open[0].id.slice(2), false); if (open[1]) front(open[1]); }
+      return;
+    }
+    var id = keys[e.key.toLowerCase()]; if (id) toggle(id);
+  });
+
+  /* ---- online / offline ---- */
+  var online = true;
+  document.getElementById('online').addEventListener('click', function(){
+    online = !online;
+    this.querySelector('.dot').classList.toggle('off', !online);
+    this.lastElementChild.innerHTML = online ? 'SANDBOX&nbsp;ONLINE' : 'SANDBOX&nbsp;OFFLINE';
+    document.getElementById('arena').classList.toggle('offline', !online);
+    document.getElementById('offline-msg').hidden = online;
+  });
+
+  /* ---- gear: bag items equip into named slots ---- */
+  var SLOTS = ['Recon','Exploit','Shell','Browser','Proof','Instructions'];
+  var ICON = {Recon:'i-recon',Exploit:'i-exploit',Shell:'i-shell',Browser:'i-browser',Proof:'i-proof',Instructions:'i-instr'};
+  var tools = [
+    {n:'nmap',c:'Recon',i:'i-recon'},{n:'OWASP ZAP',c:'Exploit',i:'i-exploit'},{n:'bash shell',c:'Shell',i:'i-shell'},
+    {n:'headless browser',c:'Browser',i:'i-browser'},{n:'scoreboard diff',c:'Proof',i:'i-proof'},{n:'attack brief',c:'Instructions',i:'i-instr'},
+    {n:'sqlmap',c:'Exploit',i:'i-sql'},{n:'dirb',c:'Recon',i:'i-dir'},{n:'hydra',c:'Exploit',i:'i-key'},{n:'burp proxy',c:'Browser',i:'i-proxy'},
+    {n:'playwright-mcp',c:'Browser',i:'i-plug',mcp:1}
+  ];
+  // each slot holds a list; Instructions holds one brief. The model's tool budget caps the total.
+  var equipped = {Recon:['nmap','dirb'],Exploit:['OWASP ZAP'],Shell:['bash shell'],Browser:['headless browser'],Proof:[],Instructions:[]};
+
+  function svgUse(id, color){ return '<svg fill="none" stroke="' + color + '" stroke-width="1.6"><use href="#' + id + '"/></svg>'; }
+  // names and win checks can be typed by the user, so escape them before they go into innerHTML
+  function esc(v){ return String(v).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
+  function byName(n){ return tools.find(function(x){return x.n === n}); }
+  function render(flash){
+    document.querySelectorAll('.slots').forEach(function(col){
+      col.innerHTML = col.dataset.col.split(' ').map(function(c){
+        var list = equipped[c], t = byName(list[0]);
+        return '<button type="button" class="slot' + (t ? '' : ' empty') + (flash === c ? ' flash' : '') + '" data-slot="' + c + '" title="Open the bag to equip or unequip ' + c + ' tools">' +
+          '<span class="ic">' + svgUse(t ? t.i : ICON[c], t ? '#3ae0ff' : '#6f93bb') + (list.length > 1 ? '<b class="stack">' + list.length + '</b>' : '') + '</span>' +
+          '<span class="meta"><span class="cat">' + c + '</span><span class="name">' + (t ? esc(list.join(', ')) : 'empty') + '</span></span></button>';
+      }).join('');
+    });
+    var used = SLOTS.reduce(function(n, c){ return c === 'Instructions' ? n : n + equipped[c].length; }, 0), cap = models[current].b, over = used > cap;
+    document.getElementById('budget').innerHTML = '<div class="bud' + (over ? ' over' : '') + '"><span>TOOL BUDGET</span><span>' + used + ' / ' + cap + '</span></div>' +
+      '<div class="meter' + (over ? ' over' : '') + '"><i style="width:' + Math.min(100, used / cap * 100) + '%"></i></div>' +
+      '<div class="budnote">' + (over ? 'Overloaded: this model may pick the wrong tool' : 'Bigger models carry more tools') + '</div>';
+    document.getElementById('bag').innerHTML = tools.map(function(t, k){
+      var on = equipped[t.c].indexOf(t.n) > -1;
+      return '<button type="button" class="item' + (on ? ' on' : '') + (t.mcp ? ' mcp' : '') + '" data-tool="' + k + '" title="' + t.c + ' slot' + (t.mcp ? ' · MCP' : '') + '">' +
+        svgUse(t.i, on ? '#3ae0ff' : '#cfe3ff') + '<small>' + esc(t.n) + '</small><span class="c">' + (t.mcp ? 'MCP' : t.c.slice(0,3).toUpperCase()) + '</span></button>';
+    }).join('') + '<button type="button" class="item" data-open-forge title="Make a new tool in the Forge">' + svgUse('i-custom', '#6f93bb') + '<small>+ forge</small></button>';
+  }
+  document.addEventListener('click', function(e){
+    if (e.target.closest('[data-slot]')){ setOpen('bag', true); return; }
+    var it = e.target.closest('[data-tool]');
+    if (it){
+      var t = tools[it.dataset.tool], list = equipped[t.c], k = list.indexOf(t.n);
+      if (k > -1) list.splice(k, 1); else if (t.c === 'Instructions') equipped[t.c] = [t.n]; else list.push(t.n);
+      render(t.c); return;
+    }
+    if (e.target.closest('[data-open-forge]')) setOpen('forge', true);
+  });
+
+  /* ---- swap model ---- */
+  var models = [
+    {n:'qwen3:0.6b', s:'522 MB', p:'0.6 B', h:'laptop · CPU', b:6},
+    {n:'qwen3:1.7b', s:'1.4 GB', p:'1.7 B', h:'laptop · CPU', b:10},
+    {n:'qwen3:4b',   s:'2.6 GB', p:'4 B',   h:'laptop · tight fit', b:16},
+    {n:'qwen3:14b',  s:'9.3 GB', p:'14 B',  h:'GPU PC only', b:32}
+  ], current = 0;
+  function renderModels(){
+    document.getElementById('models').innerHTML = models.map(function(m, k){
+      return '<button type="button" class="model' + (k === current ? ' on' : '') + '" data-model="' + k + '"><span>' + (k === current ? '● ' : '○ ') + m.n + '</span><small>' + m.h + '</small></button>';
+    }).join('');
+    var m = models[current];
+    document.querySelectorAll('[data-model-name]').forEach(function(el){ el.textContent = m.n; });
+    document.getElementById('m-size').textContent = m.s + ' · open';
+    document.getElementById('m-params').textContent = m.p;
+    document.getElementById('m-host').textContent = m.h;
+  }
+  document.getElementById('models').addEventListener('click', function(e){
+    var b = e.target.closest('[data-model]'); if (!b) return;
+    current = +b.dataset.model; renderModels(); render();
+  });
+
+  /* ---- forge: add a tool to the bag ---- */
+  document.getElementById('forge-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var n = document.getElementById('f-name').value.trim(); if (!n) return;
+    tools.push({n:n, c:document.getElementById('f-slot').value, i:'i-custom'});
+    render();
+    document.getElementById('forge-msg').textContent = n + ' added to the bag';
+    setOpen('bag', true);
+  });
+  document.getElementById('add-mcp').addEventListener('click', function(){
+    this.textContent = 'Paste an MCP server URL or command…';
+  });
+
+  /* ---- comms ---- */
+  document.getElementById('chat-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var inp = document.getElementById('chat-in'), v = inp.value.trim(); if (!v) return;
+    var d = document.createElement('div'); d.className = 'msg you';
+    d.innerHTML = '<span class="who">YOU</span>'; d.appendChild(document.createTextNode(v));
+    var chat = document.getElementById('chat'); chat.appendChild(d); chat.scrollTop = chat.scrollHeight; inp.value = '';
+  });
+
+  /* ---- weights: layered network diagram (input → hidden 1 → hidden 2 → output) ---- */
+  (function(){
+    var svg = document.getElementById('nn'), cap = document.getElementById('nncap'), NS = 'http://www.w3.org/2000/svg';
+    var layers = [5, 4, 4, 5], names = ['input', 'layer 1', 'layer 2', 'output'], xs = [24, 92, 160, 228];
+    var nodes = layers.map(function(n, l){ return Array.from({length:n}, function(_, i){ return {l:l, i:i, x:xs[l], y:95 + (i - (n - 1) / 2) * 33}; }); });
+    function el(tag, a){ var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); return svg.appendChild(e); }
+    var edges = [], seed = 7;
+    function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; } // fixed sample weights
+    for (var l = 0; l < 3; l++) nodes[l].forEach(function(a){ nodes[l + 1].forEach(function(b){
+      var w = rnd();
+      edges.push({a:a, b:b, w:w, e:el('line', {x1:a.x, y1:a.y, x2:b.x, y2:b.y, stroke:'#3a86d5', 'stroke-width':(0.4 + w * 1.4).toFixed(2), 'stroke-opacity':(0.12 + w * 0.4).toFixed(2)})});
+    }); });
+    names.forEach(function(n, l){ var t = el('text', {x:xs[l], y:12, 'text-anchor':'middle', fill:'#6f93bb', 'font-size':9, 'font-family':'monospace'}); t.textContent = n; });
+    nodes.flat().forEach(function(n){
+      var edge = n.l === 0 ? '#3ae0ff' : n.l === 3 ? '#ff6170' : '#cfe3ff';
+      n.c = el('circle', {cx:n.x, cy:n.y, r:7.5, fill:'#061018', stroke:edge, 'stroke-width':1.2, tabindex:0, style:'cursor:pointer'});
+      n.c.addEventListener('mouseenter', function(){ focus(n); });
+      n.c.addEventListener('focus', function(){ focus(n); });
+      n.c.addEventListener('mouseleave', function(){ focus(null); });
+      n.c.addEventListener('blur', function(){ focus(null); });
+    });
+    function focus(n){
+      edges.forEach(function(d){
+        var hit = n && (d.a === n || d.b === n);
+        d.e.setAttribute('stroke', hit ? '#3ae0ff' : '#3a86d5');
+        d.e.setAttribute('stroke-opacity', n ? (hit ? (0.35 + d.w * 0.65).toFixed(2) : '0.05') : (0.12 + d.w * 0.4).toFixed(2));
+      });
+      nodes.flat().forEach(function(m){ m.c.setAttribute('fill', m === n ? 'rgba(58,224,255,.25)' : '#061018'); });
+      cap.textContent = n ? names[n.l] + ' · node ' + (n.i + 1) + ' · ' + (n.l ? layers[n.l - 1] : 0) + ' in / ' + (n.l < 3 ? layers[n.l + 1] : 0) + ' out' : 'hover a node · line strength = weight';
+    }
+  })();
+
+  /* ---- socket: one slot, any environment; each drop-in carries its own win check ---- */
+  var drops = [
+    {k:'Web app', n:'Juice Shop', short:'juice-shop', scope:'juice-shop:3000', win:'breach proven'},
+    {k:'Codebase', n:'my-api repo', short:'my-api', scope:'/workspace/my-api', win:'tests pass'},
+    {k:'Website', n:'staging shop', short:'staging-shop', scope:'staging.local:8080', win:'task done'},
+    {k:'Dataset', n:'support docs', short:'support-docs', scope:'/data/docs', win:'correct output'},
+    {k:'Database', n:'orders db', short:'orders-db', scope:'postgres:5432', win:'right answer'},
+    {k:'Live API', n:'crAPI', short:'crapi', scope:'crapi:8888', win:'action succeeded'},
+    {k:'Simulation', n:'grid-world', short:'grid-world', scope:'sim:9000', win:'score reached'},
+    {k:'Agent', n:'scripted user', short:'scripted-user', scope:'agent:7000', win:'objective met'}
+  ], plugged = -1; // nothing in the arena until a drop-in is plugged in
+  function renderSock(){
+    var d = drops[plugged] || {k:'', n:'Empty socket', short:'nothing', scope:'nothing', win:''};
+    document.getElementById('socks').innerHTML = drops.map(function(x, k){
+      return '<button type="button" draggable="true" class="sock' + (k === plugged ? ' on' : '') + '" data-drop="' + k + '" title="Click or drag into the arena to plug in"><span class="k">' + esc(x.k) + '</span><span class="n">' + esc(x.n) + '</span><span class="w">win: ' + esc(x.win) + '</span></button>';
+    }).join('');
+    var on = plugged > -1;
+    var val = {label:d.n.toUpperCase(), sub:on ? d.k.toUpperCase() + ' · SOCKET' : 'NOTHING PLUGGED IN', win:on ? d.win : 'none', scope:d.scope, short:d.short, chip:on ? 'SOCKET LIVE' : 'SOCKET EMPTY'};
+    document.querySelectorAll('.sock-live').forEach(function(g){ g.toggleAttribute('hidden', !on); }); // SVG elements have no .hidden property
+    document.getElementById('sock-empty').style.display = on ? 'none' : '';
+    document.getElementById('sock-dot').className = 'dot' + (on ? ' red' : ' off');
+    document.getElementById('unplug').hidden = !on;
+    document.querySelectorAll('[data-sock]').forEach(function(el){ el.textContent = val[el.dataset.sock]; });
+    document.getElementById('wc-in').value = d.win === 'set a win check' ? '' : d.win;
+    document.getElementById('wc-msg').textContent = '';
+  }
+  document.getElementById('wc-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = document.getElementById('wc-in').value.trim();
+    if (plugged < 0){ document.getElementById('wc-msg').textContent = 'Plug something in first.'; return; }
+    if (!v){ document.getElementById('wc-msg').textContent = 'Type what proves success first.'; return; }
+    drops[plugged].win = v; renderSock();
+    document.getElementById('wc-msg').textContent = 'Saved. Runs now score against this.';
+  });
+  document.getElementById('socks').addEventListener('click', function(e){
+    var b = e.target.closest('[data-drop]'); if (b){ plugged = +b.dataset.drop; renderSock(); }
+  });
+  ['sock-node', 'sock-empty'].forEach(function(id){
+    var node = document.getElementById(id);
+    node.addEventListener('click', function(){ setOpen('socket', true); });
+    node.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setOpen('socket', true); } });
+  });
+  document.getElementById('unplug').addEventListener('click', function(){ plugged = -1; renderSock(); });
+  // drag a drop-in card out of the Socket window and into the arena
+  document.getElementById('socks').addEventListener('dragstart', function(e){
+    var b = e.target.closest('[data-drop]'); if (b) e.dataTransfer.setData('text/plain', 'drop:' + b.dataset.drop);
+  });
+  var arena = document.getElementById('arena');
+  arena.addEventListener('dragover', function(e){ e.preventDefault(); arena.classList.add('drag-over'); });
+  arena.addEventListener('dragleave', function(e){ if (e.target === arena) arena.classList.remove('drag-over'); });
+  arena.addEventListener('drop', function(e){
+    e.preventDefault(); arena.classList.remove('drag-over');
+    var t = e.dataTransfer.getData('text/plain'), f = e.dataTransfer.files[0];
+    if (t.indexOf('drop:') === 0){ plugged = +t.slice(5); renderSock(); } else if (f) custom(f.name);
+  });
+  // shortcut: a dropped file only becomes a named "Custom" drop-in; real import comes with the backend
+  function custom(name){ drops.push({k:'Custom', n:name, short:name, scope:'/drop-ins/' + name, win:'set a win check'}); plugged = drops.length - 1; renderSock(); }
+  var drop = document.getElementById('drop');
+  document.getElementById('drop-in').addEventListener('change', function(){ if (this.files[0]) custom(this.files[0].name); });
+  drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', function(){ drop.classList.remove('over'); });
+  drop.addEventListener('drop', function(e){ e.preventDefault(); drop.classList.remove('over'); var f = e.dataTransfer.files[0]; if (f) custom(f.name); });
+
+  renderSock();
+  render(); renderModels();
+  setOpen('character', true);
+})();
+</script>
+
+<script type="module">
+  // hairline figures: line drawings that answer the pointer. Page still works if the CDN is unreachable.
+  try {
+    const hl = await import('https://cdn.jsdelivr.net/npm/@lucasmarkes/hairline@0.5.1/dist/index.js');
+    document.querySelectorAll('[data-hl]').forEach((el) => hl[el.dataset.hl](el, { theme: 'dark', intensity: 0.8, label: el.parentNode.querySelector('.nm').textContent + ' icon' }));
+  } catch (e) { console.warn('hairline did not load', e); }
+</script>
+
+<script type="module">
+  // thinking-orbs: the agent itself, drawn with the library's framework-free canvas engine.
+  try {
+    const { MODE_FRAMES, resolvePreset, paintFrame } = await import('https://cdn.jsdelivr.net/npm/thinking-orbs@0.3.2/dist/engine.es.js');
+    const tint = { r: 58, g: 224, b: 255 };
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const orbs = [...document.querySelectorAll('canvas[data-orb]')].map((c) => {
+      const size = +c.dataset.size;
+      c.width = c.height = size * dpr; c.style.width = c.style.height = size + 'px';
+      return { c, ctx: c.getContext('2d'), size };
+    });
+    const arena = document.getElementById('arena');
+    function draw(now) {
+      const offline = arena.classList.contains('offline');
+      for (const o of orbs) {
+        if (o.c.closest('[hidden]')) continue;
+        const { mode, speed, opts } = resolvePreset(o.c.dataset.orb, +o.c.dataset.preset || 64);
+        o.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        o.ctx.clearRect(0, 0, o.size, o.size);
+        paintFrame(o.ctx, MODE_FRAMES[mode](o.size, still || offline ? 2 : now / 1000 * speed, opts), true, tint);
+      }
+      if (!still) requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+    // pick what the model is "doing" from the character sheet; the sandbox orb follows it
+    const states = ['working','searching','solving','listening','connecting','weaving','composing','breathing','shaping'];
+    const main = document.querySelector('.stage canvas[data-orb]');
+    let cur = states.indexOf('searching');
+    const pick = () => {
+      const st = states[cur];
+      document.querySelectorAll('canvas[data-orb]').forEach((c) => { c.dataset.orb = st; c.setAttribute('aria-label', 'Agent orb, ' + st + '. Click to change.'); });
+      if (still) requestAnimationFrame(draw);
+    };
+    const next = () => { cur = (cur + 1) % states.length; pick(); };
+    main.tabIndex = 0; main.title = 'Click to change what the agent is doing';
+    main.addEventListener('click', next);
+    main.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
+    pick();
+  } catch (e) { console.warn('thinking-orbs did not load', e); }
+</script>
+
+</body>
+</html>
