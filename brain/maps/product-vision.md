@@ -4,7 +4,7 @@ type: map
 tags: [note, ai, security]
 aliases: [north star, vision, agent lab, end product]
 created: 2026-11-28
-updated: 2026-11-30
+updated: 2026-12-02
 status: growing
 ---
 
@@ -144,17 +144,31 @@ with the levers that move many of them in a meaningful way:
 7. Get the result, scored: a proven breach or not ([[working-preferences]], breach focus).
 8. Later: feed the wins into training, compare the new model to the old one, keep the better.
 
-## The look (decided 2026-11-30)
+## The look (baseline 2026-12-02)
 
-A static mockup exists ([[2026-11-30-agent-lab-ui-mockup]]); no UI code yet.
+A static mockup is the design baseline: [docs/design/agent-lab-hud.html](../../docs/design/agent-lab-hud.html)
+([[2026-12-02-agent-lab-hud-redesign]]). No UI code yet. It replaced the first command-center
+layout from [[2026-11-30-agent-lab-ui-mockup]].
 
-- **Style:** retro-futurist "cassette futurism", in the **v4 blueprint** palette: steel-blue
+- **Style:** retro-futurist "cassette futurism" in the **v4 blueprint** palette: steel-blue
   schematic lines on navy, bright cyan for what's active. CRT grid, scanlines, monospace type.
-- **Layout:** one full command-center screen, every zone visible, desktop 16:9.
-- **Loadout:** tools are equipped into named slots by capability (Recon, Exploit, Shell,
-  Browser, Proof, Instructions), picked from a tool library with icons, like gear in a game.
-- **Focus of the first screen:** loadout and tool library, the model inside the sandbox, and a
-  logs and metrics strip. Weights, training and direct comms are tabs on the right rail.
+- **Layout:** the sandbox (the "arena") fills the screen as a grid; a top bar shows status
+  (sandbox online or offline, scope guard, socket, model). Everything else hides in a **menu that
+  slides out from the left edge** on hover.
+- **Windows:** each menu item opens a solid, draggable, closable window layered over the arena,
+  with game-style keys (C, B, F, S, L, M, T, K; Esc closes). Character, Bag, Forge, Socket,
+  Transcript, Metrics, Train, Comms.
+- **Character:** a game character sheet. The model in the middle (a "thinking orb", click it to
+  change its animation), named gear slots around it (Recon, Exploit, Shell, Browser, Proof,
+  Instructions), and an info panel with the model, a layered network picture of its weights and
+  the swap-model list.
+- **Gear:** each slot holds several tools. A **tool budget** sized to the model caps the total and
+  turns red when a small model is carrying too many.
+- **Bag** holds every tool and the MCP connectors; **Forge** makes a new tool.
+- **Socket:** the arena starts with an empty socket. A drop-in appears only once it's dragged in;
+  each carries a **win check**, which I can type myself for my own drop-ins.
+- **Libraries:** [hairline](https://github.com/lucasmarkes/hairline) line drawings for the menu
+  icons, [thinking-orbs](https://github.com/Jakubantalik/thinking-orbs) for the agent. Both free.
 - **When it becomes real:** functional text at least 11px.
 
 ## What doesn't change

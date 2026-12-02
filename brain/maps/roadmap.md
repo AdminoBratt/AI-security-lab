@@ -195,7 +195,7 @@ session (rule in the repo's `CLAUDE.md`).
 | M4 Warm-up datasets (optional) | Builder built (`training/prepare_dataset.py`); 4 datasets judged, none fit for training | Only if a warm-up helps; not a prerequisite |
 | M5 Fine-tune on the loop's wins | Script built (`training/train_qlora.py`) | Runs inside the M8 loop, on kept proven-breach transcripts |
 | M6 Attack tools (pulled forward) and fix loop | Partly built: http, nmap, nuclei, sqlmap, code scan and file read tools exist | Right after M3: add shell, browser, proxy and a proof sandbox, plus scaffolding; score again |
-| M7 Interface and scheduling | Design started (2026-11-30): static mockup, v4 blueprint look picked, see [[product-vision]]; no UI code yet | After the loop works: build the real UI from the mockup |
+| M7 Interface and scheduling | Design baseline set (2026-12-02): full-screen sandbox, slide-out menu of windows, drop-in socket with win checks, tool budget; mockup in `docs/design/agent-lab-hud.html`, see [[product-vision]] and [[2026-12-02-agent-lab-hud-redesign]]; no UI code yet | After the loop works: build the real UI from the baseline mockup |
 | M8 Expert-iteration loop (the core engine) | Not started; targets and the loop are listed on [[data-sources]] | After the M6 tools: Juice Shop scoreboard as the first win-checker |
 
 **Work order (2026-11-28):** M3 → M6 tools → M8 loop (with M5 inside it) → M6 fixes → M7.
@@ -205,8 +205,9 @@ M4 is optional. Why: see the strategy section above.
 it, the report now counts only breaches the scoreboard proves and hides `<think>` notes, and
 `qwen3:0.6b` proved none. The slow `nuclei_scan` and the `host:port` slip are fixed (PR open). Then M3 on the GPU PC:
 start the sandbox, run `scripts/check_hardware.py --write` to pick the model, and record the
-first baseline score. On 2026-11-30 there was no model hardware, so the session went to the M7
-interface design instead ([[2026-11-30-agent-lab-ui-mockup]]).
+first baseline score. On 2026-11-30 and 2026-12-02 there was no model hardware, so those sessions
+went to the M7 interface design instead ([[2026-11-30-agent-lab-ui-mockup]],
+[[2026-12-02-agent-lab-hud-redesign]]).
 **Blocked on:** nothing for the laptop step; the real baseline waits for the GPU PC to be set up
 (as of 2026-11-30). The hardware check replaces "tell Claude your GPU": it reads the card and
 suggests the size.

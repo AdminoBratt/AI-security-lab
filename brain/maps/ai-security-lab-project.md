@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-11-30
+updated: 2026-12-02
 status: growing
 ---
 
@@ -28,8 +28,8 @@ Security is the first vertical that gives it substance, not the ceiling.
 **Current focus:** the agent reached Juice Shop on my laptop with `qwen3:0.6b` and the report
 now counts only scoreboard-proven breaches (2026-11-30, [[2026-11-30-juice-shop-baseline-run]]; none proven). Next: M3, the first
 baseline score on the GPU PC. **Blocked on** nothing for the laptop step; the
-real baseline waits for the GPU PC to be set up. On 2026-11-30 the interface look was designed
-instead (mockup only, v4 blueprint picked). Status checked at the end of 2026-11-30. After the
+real baseline waits for the GPU PC to be set up. On 2026-11-30 and 2026-12-02 the interface was
+designed instead (mockup only); the 2026-12-02 HUD screen is the design baseline. Status checked at the end of 2026-12-02. After the
 baseline the route is agent first: better attack tools, then the expert-iteration loop, and
 training only on its proven breaches.
 
@@ -40,6 +40,15 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-02: **New design baseline: the sandbox is the whole screen**, everything else is in a
+  left slide-out menu of draggable windows (Character, Bag, Forge, Socket, Transcript, Metrics,
+  Train, Comms). The agent is a thinking orb, menu icons are hairline drawings. Saved in
+  `docs/design/agent-lab-hud.html` ([[2026-12-02-agent-lab-hud-redesign]])
+- 2026-12-02: **Six gear slots are not a tool limit.** Each slot holds several tools; a tool
+  budget sized to the model caps the total, because small models get confused by many tools
+  ([[2026-12-02-agent-lab-hud-redesign]])
+- 2026-12-02: **A drop-in appears in the arena only once it's plugged in, and each carries a win
+  check** I can type myself for my own drop-ins ([[2026-12-02-agent-lab-hud-redesign]])
 - 2026-11-30: **The drop-in is a general socket** for any environment (target, repo, website,
   dataset, database, API, game, another agent), each carrying its own win-condition; **tools come
   from three sources**: built-in, custom and MCP connectors ([[product-vision]], [[2026-11-30-juice-shop-baseline-run]])
@@ -120,11 +129,14 @@ Newest first. Each links to the log where it was made.
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
 - Which of my projects to test first (the pilot)
 - What web stack to build the real interface in when M7 starts (the mockup is plain HTML)
+- What format a typed win check takes so the lab can actually run it (a test command, a URL
+  check, an answer match), and how many tools each model really handles (the tool budget)
 - Which practice apps to add to the sandbox after Juice Shop and DVWA (WebGoat and crAPI are
   the first candidates on [[data-sources]])
 
 ## Logs
 
+- [[2026-12-02-agent-lab-hud-redesign]]
 - [[2026-11-30-juice-shop-baseline-run]]
 - [[2026-11-30-agent-lab-ui-mockup]]
 - [[2026-11-29-laptop-sandbox-proven]]
