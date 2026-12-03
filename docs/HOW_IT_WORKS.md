@@ -62,7 +62,7 @@ evidence are written to `reports/report-<run-id>.md`.
 The model starts as a general open model (for example Qwen3 8B). You:
 
 1. Run it on the practice apps and **score it** (`eval/score.py`). That's your baseline.
-2. Collect good examples: runs you mark as good (`touch runs/<run-id>/GOOD`), plus public
+2. Collect good examples: runs that proved a breach on the scoreboard (picked automatically), plus public
    vulnerable/fixed code datasets, plus hand-written examples.
 3. Turn them into a dataset (`training/prepare_dataset.py`).
 4. Fine-tune with QLoRA (`training/train_qlora.py`). Only small adapter weights are trained,

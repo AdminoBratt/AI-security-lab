@@ -18,6 +18,7 @@ the overall steps stay the same.
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 
@@ -37,7 +38,7 @@ def main() -> None:
     a = p.parse_args()
 
     # Imported here so `--help` works on PCs without a GPU.
-    from datasets import load_dataset
+    from datasets import Dataset
     from trl import SFTConfig, SFTTrainer
     from unsloth import FastLanguageModel
 
@@ -53,13 +54,14 @@ def main() -> None:
         random_state=42,
     )
 
-    ds = load_dataset("json", data_files={"train": str(a.data / "train.jsonl"),
-                                          "test": str(a.data / "test.jsonl")})
+    # Read the rows with plain json: each run's tool calls have different arguments, which trips up
+    # load_dataset's column guessing. The model's own chat template renders the tool calls and tool list.
+    def texts(name: str) -> Dataset:
+        rows = [json.loads(line) for line in (a.data / name).read_text(encoding="utf-8").splitlines() if line.strip()]
+        return Dataset.from_list([{"text": tokenizer.apply_chat_template(
+            r["messages"], tools=r.get("tools"), tokenize=False)} for r in rows])
 
-    def to_text(batch):
-        return {"text": [tokenizer.apply_chat_template(m, tokenize=False) for m in batch["messages"]]}
-
-    ds = ds.map(to_text, batched=True, remove_columns=ds["train"].column_names)
+    ds = {"train": texts("train.jsonl"), "test": texts("test.jsonl")}
 
     trainer = SFTTrainer(
         model=model,
