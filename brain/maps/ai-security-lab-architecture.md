@@ -56,6 +56,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Agent loop | `agent/agent.py`, `agent/llm.py` | Think → call a tool → read result → repeat, until done or `max_agent_steps` | Model, tool runner |
 | Scope guard | `agent/scope.py`, `scope.yaml`, `scope.d/` | The second lock: every tool call is checked against the list of what I own; risky test kinds wait for my `y` | Tool runner |
 | Tool runner and tools | `agent/tools.py`, `toolbox/` | Runs http requests and a cookie-keeping browse session, port scans, nuclei, a hidden-path finder, sqlmap, semgrep and a scoreboard check inside the toolbox container, with rate limits | Targets |
+| Loadouts | `loadouts/*.yaml`, `--loadout` | The agent's bag of tools for one job (e.g. web breach, code review); delete a line to take a tool out. Without one it carries every tool. Only decides what the agent sees, never what it may touch | Tool runner |
 | Proof sandbox | `agent/proof_guard.py` | Runs the model's Python proof scripts after my `y`; checks every connection in the script against scope and blocks other programs; keeps each script in `runs/<run-id>/proofs/` | Targets |
 | Audit log | `agent/audit.py` → `runs/<run-id>/` | Records every model message and tool call | Training (good runs become examples) |
 | Targets | `juice-shop`, `dvwa`, `targets/`, `code/` | Practice apps, plus copies of my own projects added with `scripts/add_target.py` | Attacked by tools |

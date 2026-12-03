@@ -32,7 +32,10 @@ for the GPU PC.
   operator's yes (new test kind `proof` in `needs_approval`), and `agent/proof_guard.py` checks
   every network lookup and connection inside the script against scope and blocks starting
   other programs. Each script is saved under `runs/<run-id>/proofs/` as evidence.
-- 13 new tests against a tiny local fake site: 67 pass.
+- **Loadouts** (Admino asked for it): a loadout is the agent's bag of tools for one purpose,
+  a short list in `loadouts/<name>.yaml` picked with `--loadout`. Deleting a line takes a tool
+  out. Two examples: `web-breach` and `code-review`. Without a loadout it carries every tool.
+- 16 new tests against a tiny local fake site: 67 pass.
 
 ## Decisions (and why)
 
@@ -46,6 +49,10 @@ for the GPU PC.
 - **The scoreboard is a tool, not only a report step**, so the agent can check its own proof
   mid-run instead of guessing; this is also the seed of the M8 win-checker
   ([[expert-iteration]]).
+
+- **The bag is separate from the scope.** The loadout decides which tools the agent *sees*;
+  scope.yaml still decides what any tool may *touch*. Removing a tool can only make the agent
+  safer, so the scope guard stays the one lock.
 
 ## Open questions / next steps
 

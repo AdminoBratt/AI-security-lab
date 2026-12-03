@@ -44,6 +44,9 @@ Newest first. Each links to the log where it was made.
   `check_scoreboard` and a `run_python` proof tool that asks the operator every time and checks
   network calls inside the script against scope; ZAP and a headless browser left out until runs
   show the need ([[2026-12-03-agent-tool-layer]])
+- 2026-12-03: **Tools come in loadouts per purpose:** `loadouts/<name>.yaml` lists the tools the
+  agent carries for one job; deleting a line removes a tool. The scope guard still decides what
+  each tool may touch ([[2026-12-03-agent-tool-layer]])
 - 2026-12-03: **The mockup now covers a whole run, not only building the agent:** a Run window
   with a kill switch and permission prompts, a Report window (proof, steps, fix, rerun to check
   the fix), a History window comparing model versions, and a read-only scope fence with an
