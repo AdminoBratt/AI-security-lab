@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-12-02
+updated: 2026-12-03
 status: growing
 ---
 
@@ -40,6 +40,10 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-03: **The mockup now covers a whole run, not only building the agent:** a Run window
+  with a kill switch and permission prompts, a Report window (proof, steps, fix, rerun to check
+  the fix), a History window comparing model versions, and a read-only scope fence with an
+  "I own this" check for new drop-ins ([[2026-12-02-agent-lab-hud-redesign]])
 - 2026-12-02: **New design baseline: the sandbox is the whole screen**, everything else is in a
   left slide-out menu of draggable windows (Character, Bag, Forge, Socket, Transcript, Metrics,
   Train, Comms). The agent is a thinking orb, menu icons are hairline drawings. Saved in
