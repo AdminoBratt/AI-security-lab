@@ -24,7 +24,7 @@ milestone below serves one of that page's eight capabilities; this page is the o
 
 **Chosen path: fully free and local.** An open-weight model you run and fine-tune on your own PC drives real security tools inside a sealed sandbox. No API costs.
 
-**The lab is built and on GitHub:** [AdminoBratt/AI-security-lab](https://github.com/AdminoBratt/AI-security-lab). Milestones M0 to M5 are coded and tested in the cloud. The next real step is on your GPU PC: start the sandbox, download a model, and record the first baseline score.
+**The lab is built and on GitHub:** [AdminoBratt/AI-security-lab](https://github.com/AdminoBratt/AI-security-lab). Milestones M0 to M6 and the M8 plumbing are coded and tested in the cloud. The next real step is on your GPU PC: start the sandbox, download a model, and record the first baseline score.
 
 **The goal is to breach a running system** the way a real attacker would (bypass login, reach another user's data, chain small flaws into a full compromise), not to flag every minor code smell. The benchmark scores proven breaches, and training rewards attempts that actually broke in.
 
@@ -194,7 +194,7 @@ session (rule in the repo's `CLAUDE.md`).
 | M3 Benchmark before training | Scorer built (`eval/score.py`); report proves breaches with the Juice Shop scoreboard; laptop run done and merged, 0 proven (2026-11-30) | Record the baseline score (about three runs) |
 | M4 Warm-up datasets (optional) | Builder built (`training/prepare_dataset.py`); 4 datasets judged, none fit for training | Only if a warm-up helps; not a prerequisite |
 | M5 Fine-tune on the loop's wins | Script built (`training/train_qlora.py`) | Runs inside the M8 loop, on kept proven-breach transcripts |
-| M6 Attack tools (pulled forward) and fix loop | Tools mostly built: http, nmap, nuclei, sqlmap, code scan, file read, plus (2026-12-03) a browser session, hidden-path finder, scoreboard check and a Python proof tool that asks first ([[2026-12-03-agent-tool-layer]]); not yet run live | Run them on Juice Shop on the GPU PC and score against M3; then the scaffolding (recon, hypothesise, exploit, verify) and playbooks; ZAP and a headless browser only if runs show the need |
+| M6 Attack tools (pulled forward) and fix loop | Tools mostly built: http, nmap, nuclei, sqlmap, code scan, file read, plus (2026-12-03) a browser session, hidden-path finder, scoreboard check and a Python proof tool locked in its own network ([[2026-12-03-run-python-network-lock]]) ([[2026-12-03-agent-tool-layer]]); not yet run live | Run them on Juice Shop on the GPU PC and score against M3; then the scaffolding (recon, hypothesise, exploit, verify) and playbooks; ZAP and a headless browser only if runs show the need |
 | M7 Interface and scheduling | Design baseline set (2026-12-02): full-screen sandbox, slide-out menu of windows, drop-in socket with win checks, tool budget; Run (kill switch, permission prompts), Report, History and scope fence added 2026-12-03; mockup in `docs/design/agent-lab-hud.html`, see [[product-vision]] and [[2026-12-02-agent-lab-hud-redesign]]; no UI code yet | After the loop works: build the real UI starting from `docs/design/agent-lab-hud.html` (keep its look and layout), using the frontend design skills (frontend-design, impeccable, interface-design, ui-ux-pro-max) plus ponytail; wire each window to the real lab |
 | M8 Expert-iteration loop (the core engine) | Plumbing built (2026-12-03, [[2026-12-03-m8-training-data-plumbing]]): each run saves its transcript and tool list, `training/prepare_dataset.py` keeps only runs whose scoreboard proof shows a newly solved challenge, and writes them as Hugging Face chat rows with tool calls that `train_qlora.py` reads; not run live | The proof scripts' network lock is built too ([[2026-12-03-run-python-network-lock]]), so runs no longer need my `y` per script. Next on the GPU PC: many runs, build the dataset, fine-tune, score |
 
@@ -213,8 +213,8 @@ On 2026-12-03, again without model hardware, the M6 tools were built and unit-te
 M8 training-data plumbing was built too ([[2026-12-03-m8-training-data-plumbing]]): proven-breach runs turn into a training file
 automatically, no `GOOD` marking by hand. Then the Python proof tool got a network-level lock
 ([[2026-12-03-run-python-network-lock]]), so the loop can run without anyone approving each script.
-**Blocked on:** nothing for the laptop step; the real baseline waits for the GPU PC to be set up
-(as of 2026-11-30). The hardware check replaces "tell Claude your GPU": it reads the card and
+**Blocked on:** the GPU PC (as of 2026-12-03). Everything that runs without a model is built;
+pulling, rebuilding, the isolation check and the baseline all wait for it. The hardware check replaces "tell Claude your GPU": it reads the card and
 suggests the size.
 
 ### The milestones in detail
@@ -361,4 +361,4 @@ Enforce scope in code and network, never only in the prompt, because a model can
 - *Damaging staging data*: Fix: disposable environments rebuilt per run.
 - *Over-trust*: AI testing complements, not replaces, a professional pentest before a major launch.
 
-**Next step:** on your GPU PC, start the sandbox (`docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build`), run `scripts/check_isolation.py`, run `scripts/check_hardware.py --write` to pick a model sized to your GPU and download it, run the agent against Juice Shop about three times, and record a baseline with `eval/score.py`. After that comes adding attack tools (M6 tools half), not training. The full steps are in `docs/GPU_PC_SETUP.md`; on a laptop, `docs/LAPTOP_SETUP.md` proves the plumbing first with a tiny model.
+**Next step:** on your GPU PC, `git pull`, start the sandbox (`docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build`), run `scripts/check_isolation.py`, run `scripts/check_hardware.py --write` to pick a model sized to your GPU and download it, run the agent against Juice Shop about three times, and record a baseline with `eval/score.py`. The M6 tools are already built, so this run uses them; after it comes the M8 loop, not hand-picked training data. The full steps are in `docs/GPU_PC_SETUP.md`; on a laptop, `docs/LAPTOP_SETUP.md` proves the plumbing first with a tiny model.
