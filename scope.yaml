@@ -28,11 +28,13 @@ allowed_tests:
   - sqli        # SQL injection testing (sqlmap)
   - report      # record a finding
   - proof       # run a short Python proof script (network limited to these targets)
+  - mcp         # tools borrowed from an MCP server named in a loadout
 
 # Test kinds that pause and ask you before running.
 needs_approval:
   - sqli
   - proof       # you read and approve every script before it runs
+  - mcp         # someone else's program: the scope guard can't see inside, so you approve each call
 
 # Safety limits.
 max_requests_per_second: 5
