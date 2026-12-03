@@ -4,7 +4,7 @@ type: map
 tags: [note, knowledge-management]
 aliases: [working preferences, working style, how admino works]
 created: 2026-11-27
-updated: 2026-11-29
+updated: 2026-12-03
 status: growing
 ---
 
@@ -63,6 +63,10 @@ with the date they were added.
 - **Ponytail on every code change.** Use the ponytail skill: the laziest solution that fully
   works (YAGNI, standard library first, the smallest complete change), and say in the PR
   description that ponytail was applied. (2026-11-30)
+- **UI is built from the design baseline with the design skills.** When building interface code,
+  start from `docs/design/agent-lab-hud.html` and use the frontend design skills enabled on the
+  project (frontend-design, impeccable, interface-design, ui-ux-pro-max), alongside ponytail.
+  (2026-12-03)
 
 ## Related
 
