@@ -4,7 +4,7 @@ type: log
 tags: [note, ai, software-engineering]
 date: 2026-12-02
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 status: seed
 ---
 
@@ -47,6 +47,10 @@ everything else hides in a menu. It ended with a new design baseline.
 - The baseline file is in the repo at [docs/design/agent-lab-hud.html](../../docs/design/agent-lab-hud.html)
   (open it in a browser; it loads the two libraries from a CDN). The published copy is the
   "Agent Lab Command Center" artifact.
+
+- **Follow-up 2026-12-03:** every tool icon is now a hairline drawing too (Bag items and gear
+  slots), so all icons in the interface are hairline. Each tool has its own drawing, for example
+  nmap a radar dish, sqlmap a server cabinet, hydra a padlock.
 
 ## Decisions (and why)
 
