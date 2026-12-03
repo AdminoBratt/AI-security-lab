@@ -53,6 +53,8 @@ docker compose exec ollama ollama pull qwen3:8b      # the name the check sugges
 
 # 4. Run the agent against the practice apps
 docker compose exec toolbox python -m agent
+#    ...or with a smaller bag of tools for one job (delete lines in the file to remove tools)
+docker compose exec toolbox python -m agent --loadout loadouts/web-breach.yaml
 
 # 5. Score the run
 docker compose exec toolbox python eval/score.py runs/<run-id>/findings.json eval/juice_shop_expected.yaml --label base-qwen3-8b

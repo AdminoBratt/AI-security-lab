@@ -1,0 +1,5 @@
+# Reading source code only: no traffic to any target.
+tools:
+  - read_file
+  - code_scan
+  - report_finding

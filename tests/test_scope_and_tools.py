@@ -308,3 +308,31 @@ def test_run_python_reaches_in_scope_target(site):
 def test_run_python_cannot_escape_scope(site, code):
     runner, _ = _proof_runner(site, lambda n, a: True)
     assert "REFUSED" in runner.run("run_python", {"code": code})
+
+
+# ---- loadouts: the bag of tools per purpose ---------------------------------------------
+
+def test_loadout_only_equipped_tools_exist(scope, tmp_path):
+    from agent.tools import load_loadout
+    bag = tmp_path / "bag.yaml"
+    bag.write_text("tools:\n  - read_file\n  - report_finding\n")
+    r = ToolRunner(scope, AuditLog(tmp_path / "runs"), tools=load_loadout(str(bag)))
+    assert {s["function"]["name"] for s in r.schemas()} == {"read_file", "report_finding"}
+    assert r.run("http_request", {"url": "http://juice-shop:3000/"}).startswith("ERROR: unknown tool")
+
+
+def test_loadout_rejects_unknown_or_empty(tmp_path):
+    from agent.tools import load_loadout
+    bag = tmp_path / "bag.yaml"
+    bag.write_text("tools:\n  - laser_beam\n")
+    with pytest.raises(ValueError, match="laser_beam"):
+        load_loadout(str(bag))
+    bag.write_text("tools: []\n")
+    with pytest.raises(ValueError):
+        load_loadout(str(bag))
+
+
+@pytest.mark.parametrize("path", ["loadouts/web-breach.yaml", "loadouts/code-review.yaml"])
+def test_repo_loadouts_load(path):
+    from agent.tools import load_loadout
+    assert load_loadout(path)

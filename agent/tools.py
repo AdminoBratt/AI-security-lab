@@ -353,6 +353,20 @@ TOOLS: list[Tool] = [
 ]
 
 
+def load_loadout(path: str) -> list[Tool]:
+    """Read a loadout file (a list of tool names) and return those tools. Unknown names stop the run."""
+    import yaml
+    with open(path, encoding="utf-8") as fh:
+        names = (yaml.safe_load(fh) or {}).get("tools") or []
+    by_name = {t.name: t for t in TOOLS}
+    unknown = [n for n in names if n not in by_name]
+    if unknown:
+        raise ValueError(f"unknown tools in {path}: {', '.join(unknown)}. Known: {', '.join(by_name)}")
+    if not names:
+        raise ValueError(f"{path} lists no tools")
+    return [by_name[n] for n in names]
+
+
 class ToolRunner:
     """The single gate between the model and the real world."""
 
