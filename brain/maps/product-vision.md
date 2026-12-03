@@ -4,7 +4,7 @@ type: map
 tags: [note, ai, security]
 aliases: [north star, vision, agent lab, end product]
 created: 2026-11-28
-updated: 2026-12-02
+updated: 2026-12-03
 status: growing
 ---
 
@@ -164,11 +164,12 @@ layout from [[2026-11-30-agent-lab-ui-mockup]].
   the swap-model list.
 - **Gear:** each slot holds several tools. A **tool budget** sized to the model caps the total and
   turns red when a small model is carrying too many.
-- **Bag** holds every tool and the MCP connectors; **Forge** makes a new tool.
+- **Bag** holds every tool and the MCP connectors; **Forge** makes a new tool and gives it a
+  hairline icon automatically, picked from what the tool does.
 - **Socket:** the arena starts with an empty socket. A drop-in appears only once it's dragged in;
   each carries a **win check**, which I can type myself for my own drop-ins.
-- **Libraries:** [hairline](https://github.com/lucasmarkes/hairline) line drawings for the menu
-  icons, [thinking-orbs](https://github.com/Jakubantalik/thinking-orbs) for the agent. Both free.
+- **Libraries:** [hairline](https://github.com/lucasmarkes/hairline) line drawings for every icon
+  (the menu, the tools in the Bag and the gear slots), [thinking-orbs](https://github.com/Jakubantalik/thinking-orbs) for the agent. Both free.
 - **When it becomes real:** functional text at least 11px.
 
 ## What doesn't change

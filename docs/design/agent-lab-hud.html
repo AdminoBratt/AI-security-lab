@@ -140,11 +140,12 @@
   .slot{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:6px;background:rgba(58,134,213,.04);cursor:pointer;text-align:left;width:100%}
   .slots.right .slot{flex-direction:row-reverse;text-align:right}
   .slot:hover{border-color:var(--steel)}
-  .slot .ic{width:40px;height:40px;flex:0 0 auto;border:1px solid var(--cyan-dim);display:grid;place-items:center;background:var(--bg);
+  .slot .ic{width:58px;height:47px;flex:0 0 auto;--hairline-plate:#061018;border:1px solid var(--cyan-dim);display:grid;place-items:center;background:var(--bg);
     box-shadow:inset 0 0 10px rgba(58,224,255,.12)}
-  .slot .ic svg{width:20px;height:20px}
+  .slot .ic .hlf,.item .hlf{display:block;width:100%}
+  .slot.empty .ic .hlf{opacity:.4}
   .slot .meta{flex:1;min-width:0;line-height:1.35}
-  .slot .cat{display:block;font-size:11px;letter-spacing:.18em;color:var(--ink-dim);text-transform:uppercase}
+  .slot .cat{display:block;font-size:11px;letter-spacing:.08em;color:var(--ink-dim);text-transform:uppercase}
   .slot .name{display:block;font-size:12px;letter-spacing:.06em;overflow-wrap:anywhere}
   .slot.empty{border-style:dashed}
   .slot.empty .ic{border-style:dashed;border-color:var(--line);box-shadow:none}
@@ -179,10 +180,10 @@
   .model small{font-size:11px;color:var(--ink-dim)}
 
   /* bag */
-  .bag{display:grid;grid-template-columns:repeat(5,74px);gap:8px}
-  .item{aspect-ratio:1;border:1px solid var(--line);background:rgba(58,134,213,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;position:relative;padding:4px}
+  .bag{display:grid;grid-template-columns:repeat(5,92px);gap:8px}
+  .item{border:1px solid var(--line);background:rgba(58,134,213,.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;position:relative;padding:4px}
   .item:hover{border-color:var(--steel)}
-  .item svg{width:22px;height:22px}
+  .item .hlf{width:74px}
   .item small{font-size:11px;letter-spacing:.02em;color:var(--ink-dim);text-align:center;line-height:1.1}
   .item .c{position:absolute;bottom:2px;right:3px;font-size:9px;color:var(--ink-dim);letter-spacing:.1em}
   .item.on{border-color:var(--cyan-dim);box-shadow:inset 0 0 10px rgba(58,224,255,.12)}
@@ -195,6 +196,9 @@
   #unplug{position:absolute;top:8px;right:8px}
   .plugged b{font-size:15px;letter-spacing:.14em;color:var(--cyan)}
   .plugged span{font-size:11px;letter-spacing:.14em}
+  .forgeicon{width:140px;border:1px solid var(--cyan-dim);background:var(--bg);--hairline-plate:#061018;margin-bottom:6px}
+  .forgeicon .hlf{display:block;width:100%}
+  .forgewhy{font-size:11px;line-height:1.5;margin:0 0 10px}
   .wc{display:flex;flex-direction:column;gap:5px;margin-top:10px}
   .wc label{font-size:11px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase}
   .wcrow{display:flex;gap:7px}
@@ -461,7 +465,11 @@
         <div class="note">Every call still goes through the scope guard. A forged tool can only touch targets in scope.yaml.</div>
         <div><button class="btn hot" type="submit">⚒ Forge tool into bag</button> <span class="dim" id="forge-msg" role="status"></span></div>
       </form>
-      <div><p class="dim" style="font-size:11px;line-height:1.6;margin:0">A tool is a function the model may call: a name, a description and inputs. The sandbox runs it and feeds the result back.</p></div>
+      <div>
+        <h3>▚ Icon · made for you</h3>
+        <div class="forgeicon"><span class="hlf" id="forge-fig" data-fig="padlock"></span></div>
+        <p class="dim forgewhy" id="forge-why">Picked from what the tool does.</p>
+        <p class="dim" style="font-size:11px;line-height:1.6;margin:0">A tool is a function the model may call: a name, a description and inputs. The sandbox runs it and feeds the result back.</p></div>
     </div>
   </div>
 </section>
@@ -627,10 +635,10 @@
   var SLOTS = ['Recon','Exploit','Shell','Browser','Proof','Instructions'];
   var ICON = {Recon:'i-recon',Exploit:'i-exploit',Shell:'i-shell',Browser:'i-browser',Proof:'i-proof',Instructions:'i-instr'};
   var tools = [
-    {n:'nmap',c:'Recon',i:'i-recon'},{n:'OWASP ZAP',c:'Exploit',i:'i-exploit'},{n:'bash shell',c:'Shell',i:'i-shell'},
-    {n:'headless browser',c:'Browser',i:'i-browser'},{n:'scoreboard diff',c:'Proof',i:'i-proof'},{n:'attack brief',c:'Instructions',i:'i-instr'},
-    {n:'sqlmap',c:'Exploit',i:'i-sql'},{n:'dirb',c:'Recon',i:'i-dir'},{n:'hydra',c:'Exploit',i:'i-key'},{n:'burp proxy',c:'Browser',i:'i-proxy'},
-    {n:'playwright-mcp',c:'Browser',i:'i-plug',mcp:1}
+    {n:'nmap',c:'Recon',i:'i-recon',f:'dish'},{n:'OWASP ZAP',c:'Exploit',i:'i-exploit',f:'loupe'},{n:'bash shell',c:'Shell',i:'i-shell',f:'terminal'},
+    {n:'headless browser',c:'Browser',i:'i-browser',f:'laptop'},{n:'scoreboard diff',c:'Proof',i:'i-proof',f:'plot'},{n:'attack brief',c:'Instructions',i:'i-instr',f:'format'},
+    {n:'sqlmap',c:'Exploit',i:'i-sql',f:'cabinet'},{n:'dirb',c:'Recon',i:'i-dir',f:'drawer'},{n:'hydra',c:'Exploit',i:'i-key',f:'padlock'},{n:'burp proxy',c:'Browser',i:'i-proxy',f:'patch'},
+    {n:'playwright-mcp',c:'Browser',i:'i-plug',f:'plug',mcp:1}
   ];
   // each slot holds a list; Instructions holds one brief. The model's tool budget caps the total.
   var equipped = {Recon:['nmap','dirb'],Exploit:['OWASP ZAP'],Shell:['bash shell'],Browser:['headless browser'],Proof:[],Instructions:[]};
@@ -644,7 +652,7 @@
       col.innerHTML = col.dataset.col.split(' ').map(function(c){
         var list = equipped[c], t = byName(list[0]);
         return '<button type="button" class="slot' + (t ? '' : ' empty') + (flash === c ? ' flash' : '') + '" data-slot="' + c + '" title="Open the bag to equip or unequip ' + c + ' tools">' +
-          '<span class="ic">' + svgUse(t ? t.i : ICON[c], t ? '#3ae0ff' : '#6f93bb') + (list.length > 1 ? '<b class="stack">' + list.length + '</b>' : '') + '</span>' +
+          '<span class="ic"><span class="hlf" data-fig="' + (t ? t.f : SLOTFIG[c]) + '"></span>' + (list.length > 1 ? '<b class="stack">' + list.length + '</b>' : '') + '</span>' +
           '<span class="meta"><span class="cat">' + c + '</span><span class="name">' + (t ? esc(list.join(', ')) : 'empty') + '</span></span></button>';
       }).join('');
     });
@@ -655,9 +663,21 @@
     document.getElementById('bag').innerHTML = tools.map(function(t, k){
       var on = equipped[t.c].indexOf(t.n) > -1;
       return '<button type="button" class="item' + (on ? ' on' : '') + (t.mcp ? ' mcp' : '') + '" data-tool="' + k + '" title="' + t.c + ' slot' + (t.mcp ? ' · MCP' : '') + '">' +
-        svgUse(t.i, on ? '#3ae0ff' : '#cfe3ff') + '<small>' + esc(t.n) + '</small><span class="c">' + (t.mcp ? 'MCP' : t.c.slice(0,3).toUpperCase()) + '</span></button>';
-    }).join('') + '<button type="button" class="item" data-open-forge title="Make a new tool in the Forge">' + svgUse('i-custom', '#6f93bb') + '<small>+ forge</small></button>';
+        '<span class="hlf" data-fig="' + t.f + '"></span><small>' + esc(t.n) + '</small><span class="c">' + (t.mcp ? 'MCP' : t.c.slice(0,3).toUpperCase()) + '</span></button>';
+    }).join('') + '<button type="button" class="item" data-open-forge title="Make a new tool in the Forge"><span class="hlf" data-fig="rebuild"></span><small>+ forge</small></button>';
+    mountFigs();
   }
+  // hairline figures for every tool icon; mounted once the library has loaded, re-mounted after each render
+  var SLOTFIG = {Recon:'dish',Exploit:'vault',Shell:'terminal',Browser:'laptop',Proof:'plot',Instructions:'format'};
+  var hlLib = null, hlFigs = [];
+  function mountFigs(){
+    if (!hlLib) return;
+    hlFigs.forEach(function(f){ f.destroy(); });
+    hlFigs = [].map.call(document.querySelectorAll('[data-fig]'), function(el){
+      return hlLib[el.dataset.fig](el, {theme:'dark', intensity:0.8, label:(el.parentNode.textContent || 'tool') + ' icon'});
+    });
+  }
+  window.useHairline = function(lib){ hlLib = lib; pickIcon(); mountFigs(); };
   document.addEventListener('click', function(e){
     if (e.target.closest('[data-slot]')){ setOpen('bag', true); return; }
     var it = e.target.closest('[data-tool]');
@@ -692,10 +712,39 @@
   });
 
   /* ---- forge: add a tool to the bag ---- */
+  // auto icon: match words in the name and description to a hairline figure, else the slot's figure.
+  // shortcut: keyword match only; the real app could have the model draw a new figure (hairline-create)
+  var ICONWORDS = [
+    ['cabinet', /sql|database|\bdb\b|query|postgres|mysql|mongo/],
+    ['padlock', /jwt|token|auth|login|password|passw|credential|session|cookie|brute/],
+    ['dish', /scan|port|recon|discover|enumerat|ping/],
+    ['drawer', /\bdir|path|file|fuzz|folder|upload/],
+    ['patch', /proxy|intercept|mitm|traffic/],
+    ['router', /\bapi\b|endpoint|request|graphql|rest\b|webhook/],
+    ['laptop', /browser|page|click|dom|xss|screenshot/],
+    ['terminal', /shell|command|exec|bash|script|cli/],
+    ['branches', /git|commit|repo|branch/],
+    ['plot', /report|score|metric|count|diff|proof/],
+    ['loupe', /search|inspect|find|grep|look/],
+    ['vault', /secret|vault|encrypt|decrypt|hash|crypto/],
+    ['sieve', /filter|sort|clean|dedup/],
+    ['stack', /debug|trace|stack|log/],
+    ['rebuild', /build|dependen|package|npm|pip/]
+  ];
+  function pickIcon(){
+    var text = (document.getElementById('f-name').value + ' ' + document.getElementById('f-desc').value).toLowerCase();
+    var hit = ICONWORDS.find(function(r){ return r[1].test(text); });
+    var fig = hit ? hit[0] : SLOTFIG[document.getElementById('f-slot').value];
+    var el = document.getElementById('forge-fig');
+    document.getElementById('forge-why').textContent = hit ? 'Matched "' + text.match(hit[1])[0] + '" in what you typed.' : 'Nothing matched, so it uses the ' + document.getElementById('f-slot').value + ' slot icon.';
+    if (el.dataset.fig === fig && el.hasAttribute('data-hairline')) return;
+    el.dataset.fig = fig; mountFigs();
+  }
+  ['f-name', 'f-desc', 'f-slot'].forEach(function(id){ document.getElementById(id).addEventListener('input', pickIcon); });
   document.getElementById('forge-form').addEventListener('submit', function(e){
     e.preventDefault();
     var n = document.getElementById('f-name').value.trim(); if (!n) return;
-    tools.push({n:n, c:document.getElementById('f-slot').value, i:'i-custom'});
+    tools.push({n:n, c:document.getElementById('f-slot').value, i:'i-custom', f:document.getElementById('forge-fig').dataset.fig});
     render();
     document.getElementById('forge-msg').textContent = n + ' added to the bag';
     setOpen('bag', true);
@@ -818,6 +867,7 @@
   // hairline figures: line drawings that answer the pointer. Page still works if the CDN is unreachable.
   try {
     const hl = await import('https://cdn.jsdelivr.net/npm/@lucasmarkes/hairline@0.5.1/dist/index.js');
+    window.useHairline(hl);
     document.querySelectorAll('[data-hl]').forEach((el) => hl[el.dataset.hl](el, { theme: 'dark', intensity: 0.8, label: el.parentNode.querySelector('.nm').textContent + ' icon' }));
   } catch (e) { console.warn('hairline did not load', e); }
 </script>
