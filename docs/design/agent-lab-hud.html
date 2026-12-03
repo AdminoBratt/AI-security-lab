@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Agent lab HUD mockup, design baseline (2026-12-02). Static mockup, no backend. Published copy: https://claude.ai/artifact/461nnJ84E1AXZnRfGRuQpW -->
+<!-- Agent lab HUD mockup, design baseline (2026-12-02, Run/Report/History/scope fence added 2026-12-03). Static mockup, no backend. Published copy: https://claude.ai/artifact/461nnJ84E1AXZnRfGRuQpW -->
 <title>Agent Lab Command Center</title>
 <style>
   /* Layout: the isolated sandbox is the whole screen; a top bar for status; everything else lives in
@@ -87,7 +87,8 @@
   .dock-tab i{font-style:normal;color:var(--cyan);margin-bottom:8px}
   .menu{position:absolute;left:0;top:0;bottom:0;width:250px;background:var(--panel);border-right:1px solid var(--line);
     transform:translateX(-100%);transition:transform .22s cubic-bezier(.5,0,.1,1);display:flex;flex-direction:column;
-    padding:14px 10px;gap:4px;box-shadow:8px 0 24px rgba(0,0,0,.45)}
+    padding:14px 10px;gap:4px;box-shadow:8px 0 24px rgba(0,0,0,.45);overflow-y:auto;overscroll-behavior:contain}
+  .menu>*{flex-shrink:0}
   .dock:hover .menu,.dock:focus-within .menu{transform:none}
   .dock:hover .dock-tab,.dock:focus-within .dock-tab{opacity:0}
   .menu h2{font-size:11px;letter-spacing:.24em;color:var(--steel);font-weight:600;margin:0 4px 8px;text-shadow:var(--glow)}
@@ -126,6 +127,41 @@
   .btn:hover{border-color:var(--steel)}
   .btn.hot{border-color:var(--cyan-dim);color:var(--cyan)}
   .btn.hot:hover{border-color:var(--cyan)}
+  /* run control + report */
+  .runstate{display:flex;align-items:center;gap:10px;font-size:12px;margin-bottom:8px}
+  .runstate b{font-size:15px;letter-spacing:.24em}
+  .runstate .dim{margin-left:auto;font-variant-numeric:tabular-nums}
+  .runbar{height:4px;background:var(--line-soft);margin-bottom:12px}
+  .runbar i{display:block;height:100%;width:0;background:var(--cyan);box-shadow:0 0 6px var(--cyan);transition:width .4s}
+  .runbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.stop{border-color:rgba(255,97,112,.6);color:var(--red)}
+  .btn.stop:not(:disabled):hover{border-color:var(--red);box-shadow:0 0 8px rgba(255,97,112,.4)}
+  .ask{border:1px solid var(--red);background:rgba(255,97,112,.06);padding:10px 12px;margin:10px 0 14px}
+  .ask h3{color:var(--red)}
+  .ask .kv dd{text-align:left}
+  .ask-flag{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:5;border:1px solid var(--red);color:var(--red);
+    background:rgba(6,16,24,.9);padding:7px 14px;font-size:12px;letter-spacing:.18em;cursor:pointer;animation:blink 1.4s infinite}
+  .verdict{border:1px solid var(--line);padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:4px}
+  .verdict b{font-size:17px;letter-spacing:.28em}
+  .verdict span{font-size:12px;color:var(--ink-dim)}
+  .verdict.hit{border-color:var(--red);background:rgba(255,97,112,.07)} .verdict.hit b{color:var(--red);text-shadow:0 0 8px rgba(255,97,112,.5)}
+  .find{border:1px solid var(--line);padding:10px 12px;margin-bottom:14px}
+  .find .hd{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+  .find .hd b{font-size:13px;line-height:1.5}
+  .sev{border:1px solid var(--red);color:var(--red);font-size:11px;padding:1px 6px;letter-spacing:.16em}
+  .find h4{font-size:11px;letter-spacing:.2em;color:var(--steel);margin:10px 0 4px;font-weight:600}
+  .find pre{margin:0;padding:8px;background:var(--bg);border:1px solid var(--line-soft);font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .find ol,.find ul,.flagged{margin:0;padding-left:20px;font-size:12px;line-height:1.7}
+  .flagged{color:var(--ink-dim);margin-bottom:12px}
+  .own p{font-size:12px;line-height:1.6;margin:0 0 8px}
+  .own input,.hist-note input{width:100%}
+  .hist{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+  .hist th{font-size:11px;letter-spacing:.16em;color:var(--ink-dim);text-align:left;font-weight:400;padding:4px 6px;border-bottom:1px solid var(--line)}
+  .hist td{padding:6px;border-bottom:1px solid var(--line-soft);white-space:nowrap}
+  .hist tr[data-run]{cursor:pointer} .hist tr[data-run]:hover td{background:rgba(58,224,255,.06)}
+  .cmp{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:12px;margin-bottom:10px}
+  .cmp .b{height:8px;background:var(--line-soft)} .cmp .b i{display:block;height:100%;background:var(--cyan);box-shadow:0 0 6px rgba(58,224,255,.5)}
   .note{border:1px solid var(--line-soft);padding:7px 9px;font-size:11px;letter-spacing:.06em;color:var(--ink-dim);line-height:1.6}
   .fig{border:1px solid var(--line-soft);max-width:100%}
   .nn{background:var(--bg);padding:6px 6px 4px}
@@ -299,6 +335,7 @@
       <button class="chip" id="online" type="button" title="Toggle the sandbox online or offline"><span class="dot"></span><span>SANDBOX&nbsp;ONLINE</span></button>
       <div class="chip"><span class="dot"></span> SCOPE&nbsp;GUARD&nbsp;ARMED</div>
       <div class="chip"><span class="dot off" id="sock-dot"></span> <span data-sock="chip">SOCKET EMPTY</span></div>
+      <div class="chip"><span class="dot off" id="run-chip-dot"></span> <span id="run-chip">RUN&nbsp;IDLE</span></div>
       <div class="chip dim">MODEL&nbsp;<span class="teal" data-model-name>qwen3:0.6b</span></div>
     </div>
   </header>
@@ -306,6 +343,7 @@
   <main class="arena" id="arena">
     <span class="corner-mark a"></span><span class="corner-mark b"></span><span class="corner-mark c"></span><span class="corner-mark d"></span>
     <div class="hud tl dim">ISOLATED NETWORK · ALL EGRESS BLOCKED</div>
+    <button class="ask-flag" id="ask-flag" type="button" hidden>⚠ THE AGENT IS WAITING FOR YOUR OK</button>
     <div class="hud tr teal">● ARENA READY</div>
     <div class="hud scope">◈ SCOPE GUARD · in-scope = <span data-sock="scope">juice-shop:3000</span></div>
 
@@ -341,7 +379,8 @@
         <text y="88" text-anchor="middle" fill="#cfe3ff" font-size="14" font-family="monospace" letter-spacing="3">AGENT</text>
         <text y="105" text-anchor="middle" fill="#6f93bb" font-size="11" font-family="monospace" data-model-name>qwen3:0.6b</text>
       </g>
-      <g class="sock-live" hidden><g transform="translate(760,350)" id="sock-node" style="cursor:pointer" tabindex="0" role="button" aria-label="Open the socket to change what is plugged in">
+      <g class="sock-live" hidden><g transform="translate(760,350)"><rect x="-84" y="-62" width="168" height="152" fill="none" stroke="#3ae0ff" stroke-opacity=".45" stroke-dasharray="3 5"/><text x="-80" y="-68" fill="#3ae0ff" fill-opacity=".7" font-size="11" font-family="monospace" letter-spacing="2">◈ SCOPE FENCE</text></g>
+      <g transform="translate(760,350)" id="sock-node" style="cursor:pointer" tabindex="0" role="button" aria-label="Open the socket to change what is plugged in">
         <rect x="-50" y="-36" width="100" height="72" fill="#061018" stroke="#ff6170" stroke-width="1.4"/>
         <rect x="-50" y="-36" width="100" height="16" fill="#ff6170" fill-opacity=".18"/>
         <line x1="-50" y1="-2" x2="50" y2="-2" stroke="#3a86d5" stroke-opacity=".4"/>
@@ -357,7 +396,7 @@
       <span><span class="k">requests</span> 18</span>
       <span><span class="k">in-scope</span> <span class="teal">100%</span></span>
       <span><span class="k">refusals</span> 1</span>
-      <span><span class="k">win check</span> <span data-sock="win">breach proven</span> · <span class="red">NOT YET</span></span>
+      <span><span class="k">win check</span> <span data-sock="win">breach proven</span> · <span class="red" id="win-state">NOT YET</span></span>
     </div>
     <div class="offline-msg" id="offline-msg" hidden>SANDBOX OFFLINE · NO RUN IN PROGRESS</div>
   </main>
@@ -372,6 +411,9 @@
     <button class="mi" data-open="bag" type="button"><span class="ic" data-hl="basket"></span><span class="nm">Bag</span><kbd>B</kbd></button>
     <button class="mi" data-open="forge" type="button"><span class="ic" data-hl="rebuild"></span><span class="nm">Forge</span><kbd>F</kbd></button>
     <button class="mi" data-open="socket" type="button"><span class="ic" data-hl="plug"></span><span class="nm">Socket</span><kbd>S</kbd></button>
+    <button class="mi" data-open="run" type="button"><span class="ic" data-hl="relay"></span><span class="nm">Run</span><kbd>R</kbd></button>
+    <button class="mi" data-open="report" type="button"><span class="ic" data-hl="vault"></span><span class="nm">Report</span><kbd>P</kbd></button>
+    <button class="mi" data-open="history" type="button"><span class="ic" data-hl="lockers"></span><span class="nm">History</span><kbd>H</kbd></button>
     <div class="sep"></div>
     <button class="mi" data-open="transcript" type="button"><span class="ic" data-hl="terminal"></span><span class="nm">Transcript</span><kbd>L</kbd></button>
     <button class="mi" data-open="metrics" type="button"><span class="ic" data-hl="plot"></span><span class="nm">Metrics</span><kbd>M</kbd></button>
@@ -525,9 +567,20 @@
       <div>
         <h3>▚ Plugged in</h3>
         <div class="plugged"><b data-sock="label">JUICE-SHOP</b><span class="dim" data-sock="sub">WEB APP · SOCKET</span><button class="btn" type="button" id="unplug" hidden>⏏ Unplug</button></div>
+        <form class="ask own" id="own" hidden>
+          <h3>⚠ Do you own this?</h3>
+          <p>You're plugging in <b id="own-name"></b>. Only plug in systems you own or have written permission to test. Confirming adds exactly this one thing to the fence (a file in scope.d/), nothing more.</p>
+          <div class="wcrow"><input id="own-in" placeholder="type: I own this" autocomplete="off" aria-label="Type I own this to confirm"><button class="btn hot" type="submit">Confirm</button><button class="btn" type="button" id="own-no">Cancel</button></div>
+          <span class="red wcmsg" id="own-msg" role="status"></span>
+        </form>
+        <h3>▚ Scope fence · read only</h3>
         <dl class="kv">
-          <dt>scope</dt><dd data-sock="scope">juice-shop:3000</dd>
+          <dt>may reach</dt><dd data-sock="scope">juice-shop:3000</dd>
+          <dt>allowed tests</dt><dd>http · recon · web scan · code scan · sqli · report</dd>
+          <dt>everything else</dt><dd class="red">refused</dd>
+          <dt>comes from</dt><dd>scope.yaml + scope.d/</dd>
         </dl>
+        <p class="dim sockwhy">The fence can't be widened from this screen. The only way in is plugging in something you've confirmed you own.</p>
         <form class="wc" id="wc-form">
           <label for="wc-in">Win check · what proves the run succeeded</label>
           <div class="wcrow">
@@ -545,6 +598,59 @@
       <input type="file" id="drop-in" hidden>
       <span>⇣ Drop a repo, dataset or image here, or click to pick one</span>
     </label>
+  </div>
+</section>
+
+<!-- RUN: start, pause, stop, and the agent's permission requests -->
+<section class="win" id="w-run" data-x="290" data-y="80" hidden aria-label="Run">
+  <div class="bar"><span class="t">▚ Run · control</span><span class="grip">⠿</span><button class="x" type="button" aria-label="Close">✕</button></div>
+  <div class="body" style="width:460px;max-width:100%">
+    <div class="runstate"><span class="dot off" id="run-dot"></span><b id="run-state">IDLE</b><span class="dim" id="run-clock">00:00 · step 0 of 40</span></div>
+    <div class="runbar"><i id="run-prog"></i></div>
+    <div class="runbtns">
+      <button class="btn hot" type="button" id="run-start">▶ Start run</button>
+      <button class="btn" type="button" id="run-pause" disabled>❚❚ Pause</button>
+      <button class="btn stop" type="button" id="run-stop" disabled>■ Stop</button>
+    </div>
+    <p class="dim wcmsg" id="run-msg" role="status">Plug a drop-in into the arena, then start.</p>
+    <div class="ask" id="ask" role="alertdialog" aria-labelledby="ask-h" hidden>
+      <h3 id="ask-h">⚠ The agent asks before acting</h3>
+      <dl class="kv">
+        <dt>tool</dt><dd>hydra</dd>
+        <dt>wants to</dt><dd>try 200 common passwords on the admin login</dd>
+        <dt>target</dt><dd><span data-sock="scope">juice-shop:3000</span> · <span class="teal">in scope</span></dd>
+        <dt>why</dt><dd>found the admin's email in a user list that leaked</dd>
+        <dt>risk</dt><dd class="red">can lock real accounts on a live system</dd>
+      </dl>
+      <div class="runbtns"><button class="btn hot" type="button" id="ask-yes">Allow once</button><button class="btn" type="button" id="ask-no">Deny</button></div>
+    </div>
+    <h3>▚ Limits for this run</h3>
+    <dl class="kv">
+      <dt>max steps</dt><dd>40</dd>
+      <dt>time limit</dt><dd>15 min</dd>
+      <dt>ask me before</dt><dd>logins · writes · deletes</dd>
+    </dl>
+    <div class="note" style="margin-top:12px">Stop is the kill switch: the agent halts at once and the sandbox freezes. Pause keeps everything as it is so you can look around. Either way, nothing outside the scope can be reached.</div>
+  </div>
+</section>
+
+<!-- REPORT: what the last run proved, how, and what to fix -->
+<section class="win" id="w-report" data-x="760" data-y="80" hidden aria-label="Report">
+  <div class="bar"><span class="t">▚ Report · last run</span><span class="grip">⠿</span><button class="x" type="button" aria-label="Close">✕</button></div>
+  <div class="body" style="width:520px;max-width:100%">
+    <div id="report"><p class="dim">No finished run yet. Start one from Run (R) and the report appears here when it ends.</p></div>
+  </div>
+</section>
+
+<!-- HISTORY: past runs, and whether training made the model better -->
+<section class="win" id="w-history" data-x="420" data-y="140" hidden aria-label="History">
+  <div class="bar"><span class="t">▚ History · past runs</span><span class="grip">⠿</span><button class="x" type="button" aria-label="Close">✕</button></div>
+  <div class="body" style="width:600px;max-width:100%">
+    <h3>▚ Did training help? · proven breaches per version</h3>
+    <div class="cmp" id="cmp"></div>
+    <p class="dim sockwhy" style="margin-bottom:16px">Every version runs the same drop-ins with the same win checks, so the bars compare like with like. Example numbers until the GPU PC runs exist.</p>
+    <h3>▚ Runs · click one to open its report</h3>
+    <div style="overflow-x:auto"><table class="hist"><thead><tr><th>when</th><th>target</th><th>model</th><th>result</th><th>steps</th><th>trained on</th></tr></thead><tbody id="hist"></tbody></table></div>
   </div>
 </section>
 
@@ -610,7 +716,7 @@
       w.style.left = x + 'px'; w.style.top = y + 'px';
     });
   });
-  var keys = {c:'character', b:'bag', f:'forge', l:'transcript', m:'metrics', t:'train', k:'comms', s:'socket'};
+  var keys = {c:'character', b:'bag', f:'forge', l:'transcript', m:'metrics', t:'train', k:'comms', s:'socket', r:'run', p:'report', h:'history'};
   document.addEventListener('keydown', function(e){
     if (e.target.closest('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'Escape'){
@@ -794,6 +900,7 @@
     }
   })();
 
+  var $ = function(id){ return document.getElementById(id); };
   /* ---- socket: one slot, any environment; each drop-in carries its own win check ---- */
   var drops = [
     {k:'Web app', n:'Juice Shop', short:'juice-shop', scope:'juice-shop:3000', win:'breach proven'},
@@ -829,7 +936,7 @@
     document.getElementById('wc-msg').textContent = 'Saved. Runs now score against this.';
   });
   document.getElementById('socks').addEventListener('click', function(e){
-    var b = e.target.closest('[data-drop]'); if (b){ plugged = +b.dataset.drop; renderSock(); }
+    var b = e.target.closest('[data-drop]'); if (b) plug(+b.dataset.drop);
   });
   ['sock-node', 'sock-empty'].forEach(function(id){
     var node = document.getElementById(id);
@@ -847,15 +954,149 @@
   arena.addEventListener('drop', function(e){
     e.preventDefault(); arena.classList.remove('drag-over');
     var t = e.dataTransfer.getData('text/plain'), f = e.dataTransfer.files[0];
-    if (t.indexOf('drop:') === 0){ plugged = +t.slice(5); renderSock(); } else if (f) custom(f.name);
+    if (t.indexOf('drop:') === 0) plug(+t.slice(5)); else if (f) custom(f.name);
   });
   // shortcut: a dropped file only becomes a named "Custom" drop-in; real import comes with the backend
-  function custom(name){ drops.push({k:'Custom', n:name, short:name, scope:'/drop-ins/' + name, win:'set a win check'}); plugged = drops.length - 1; renderSock(); }
+  function custom(name){ drops.push({k:'Custom', n:name, short:name, scope:'/drop-ins/' + name, win:'set a win check', owned:false}); plug(drops.length - 1); }
+  // practice targets ship inside scope.yaml; anything new needs the owner's word before it enters the fence
+  var pending = -1;
+  function plug(k){
+    if (drops[k].owned === false){ pending = k; $('own-name').textContent = drops[k].n; $('own').hidden = false; $('own-in').value = $('own-msg').textContent = ''; setOpen('socket', true); $('own-in').focus(); return; }
+    plugged = k; renderSock();
+  }
+  $('own').addEventListener('submit', function(e){
+    e.preventDefault();
+    if ($('own-in').value.trim().toLowerCase() !== 'i own this'){ $('own-msg').textContent = 'Type exactly: I own this'; return; }
+    drops[pending].owned = true; $('own').hidden = true; plug(pending); pending = -1;
+  });
+  $('own-no').addEventListener('click', function(){ drops.splice(pending, 1); pending = -1; $('own').hidden = true; renderSock(); });
   var drop = document.getElementById('drop');
   document.getElementById('drop-in').addEventListener('change', function(){ if (this.files[0]) custom(this.files[0].name); });
   drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', function(){ drop.classList.remove('over'); });
   drop.addEventListener('drop', function(e){ e.preventDefault(); drop.classList.remove('over'); var f = e.dataTransfer.files[0]; if (f) custom(f.name); });
+
+  /* ---- run control: a scripted demo run, so the flow can be clicked through ---- */
+  var ASK = 'ASK', MAX = 40;
+  var SCRIPT = [
+    'scope-guard <span class="teal">ALLOW</span> GET /',
+    'nmap open ports 3000/tcp · service mapped',
+    'dirb found /api/Users and /rest/user/login',
+    'agent <span class="dim">hypothesis: /api/Users leaks every user\'s email</span>',
+    'browser GET /api/Users · 200 · admin email listed',
+    ASK,
+    'hydra admin login · trying common passwords',
+    'hydra <span class="teal">hit</span> · password accepted',
+    'browser logged in as admin · token issued',
+    'proof scoreboard diff · <span class="teal">new challenge solved</span>'
+  ];
+  var DENIED = [
+    'agent <span class="dim">brute force denied · looking for another way in</span>',
+    'sqlmap login form · no injectable fields found',
+    'zap missing Content-Security-Policy header <span class="dim">(not a breach)</span>',
+    'proof scoreboard diff · no new challenge solved'
+  ];
+  var run = {state:'IDLE', step:0, secs:0, script:SCRIPT, i:0, timer:null};
+  function setState(st, cls){
+    run.state = st;
+    $('run-state').textContent = st; $('run-chip').textContent = 'RUN ' + st;
+    $('run-dot').className = $('run-chip-dot').className = 'dot' + (cls ? ' ' + cls : '');
+    var live = st === 'RUNNING' || st === 'PAUSED' || st === 'WAITING FOR YOU';
+    $('run-start').disabled = live; $('run-stop').disabled = !live;
+    $('run-pause').disabled = !(st === 'RUNNING' || st === 'PAUSED');
+    $('run-pause').textContent = st === 'PAUSED' ? '▶ Resume' : '❚❚ Pause';
+    $('ask').hidden = $('ask-flag').hidden = st !== 'WAITING FOR YOU';
+  }
+  function clock(){
+    var m = Math.floor(run.secs / 60), s = run.secs % 60;
+    $('run-clock').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s + ' · step ' + run.step + ' of ' + MAX;
+    $('run-prog').style.width = (run.step / MAX * 100) + '%';
+  }
+  function logLine(html){
+    var d = new Date(), log = document.querySelector('#w-transcript .log');
+    log.insertAdjacentHTML('beforeend', '<div><span class="t">' + d.toTimeString().slice(0, 8) + '</span> ' + html + '</div>');
+    log.parentNode.scrollTop = log.parentNode.scrollHeight;
+  }
+  function tick(){
+    run.secs += 7; // demo time runs fast
+    var line = run.script[run.i++];
+    if (line === ASK){ halt(); setState('WAITING FOR YOU', 'red'); $('run-msg').textContent = 'The agent wants to do something risky. Allow it once, or deny.'; setOpen('run', true); clock(); return; }
+    if (line === undefined) return finish(run.script === SCRIPT ? 'breach' : 'none');
+    run.step++; logLine(line); clock();
+  }
+  function go(){ halt(); run.timer = setInterval(tick, 900); setState('RUNNING'); $('run-msg').textContent = 'Running. Every action goes through the scope guard; the Transcript (L) shows each one.'; }
+  function halt(){ clearInterval(run.timer); run.timer = null; }
+  function start(){
+    if (plugged < 0){ $('run-msg').textContent = 'Nothing is plugged in. Open the Socket (S) and plug in a drop-in first.'; return; }
+    if (!online){ $('run-msg').textContent = 'The sandbox is offline. Switch it online in the top bar first.'; return; }
+    run.step = run.secs = run.i = 0; run.script = SCRIPT; run.started = new Date();
+    $('win-state').textContent = 'NOT YET'; $('win-state').className = 'red';
+    clock(); go();
+  }
+  function finish(result){
+    halt();
+    var win = result === 'breach';
+    setState(result === 'stopped' ? 'STOPPED' : 'DONE', result === 'stopped' ? 'red' : 'off');
+    $('win-state').textContent = win ? 'PROVEN' : result === 'stopped' ? 'NO VERDICT' : 'NOT MET';
+    $('win-state').className = win ? 'teal' : 'red';
+    $('run-msg').textContent = win ? 'Breach proven. The report is open.' : result === 'stopped' ? 'Stopped by you. Nothing ran after the stop.' : 'Run ended without proving a breach. The report is open.';
+    renderReport(result); setOpen('report', true);
+    var d = drops[plugged];
+    runs.unshift({when:'today ' + run.started.toTimeString().slice(0, 5), target:d.n, model:document.querySelector('[data-model-name]').textContent, result:$('win-state').textContent, steps:run.step, kept:win, html:$('report').innerHTML});
+    renderHistory();
+  }
+  function renderReport(result){
+    var d = drops[plugged] || {n:'?', scope:'?', win:'?'};
+    var mins = Math.max(1, Math.round(run.secs / 60));
+    var head = {
+      breach:['hit', 'BREACH PROVEN', 'The win check passed: ' + esc(d.win) + '.'],
+      none:['', 'NO BREACH PROVEN', 'The win check did not pass: ' + esc(d.win) + '. Flags below do not count.'],
+      stopped:['', 'STOPPED · NO VERDICT', 'You stopped the run at step ' + run.step + '. The win check was not judged.']
+    }[result];
+    var html = '<div class="verdict ' + head[0] + '"><b>' + head[1] + '</b><span>' + head[2] + '</span></div>' +
+      '<dl class="kv"><dt>target</dt><dd>' + esc(d.n) + ' · ' + esc(d.scope) + '</dd><dt>model</dt><dd>' + esc(document.querySelector('[data-model-name]').textContent) + '</dd>' +
+      '<dt>started</dt><dd>' + run.started.toTimeString().slice(0, 5) + '</dd><dt>length</dt><dd>' + mins + ' min · ' + run.step + ' steps</dd></dl><br>';
+    if (result === 'breach') html +=
+      '<h3>▚ Proven · this counts</h3><article class="find"><div class="hd"><b>Weak admin password: logged in as the admin</b><span class="sev">CRITICAL</span></div>' +
+      '<h4>PROOF</h4><pre>POST /rest/user/login  admin email + "admin123"\n→ 200 · session token with role "admin"\nscoreboard: "Password Strength" solved</pre>' +
+      '<h4>HOW IT GOT IN</h4><ol><li>/api/Users listed every user\'s email to anyone</li><li>it picked the admin\'s email from that list</li><li>you allowed hydra to try 200 common passwords</li><li>"admin123" worked, giving a full admin session</li></ol>' +
+      '<h4>FIX IN YOUR PROJECT</h4><ul><li>Require strong passwords and lock the login after 5 wrong tries</li><li>Only let admins read /api/Users</li><li>Change the admin password now</li></ul></article>';
+    html += '<h3>▚ Flagged, not proven · does not count</h3><ul class="flagged"><li>Missing Content-Security-Policy header</li><li>Server reveals its framework in a response header</li></ul>' +
+      '<div class="runbtns"><button class="btn" type="button" id="rep-export">⇩ Export report</button><button class="btn hot" type="button" id="rep-rerun">↻ Rerun to check the fix</button></div>' +
+      '<div class="note">' + (result === 'breach' ? 'Kept for training: this run passed the win check, so its transcript joins the proven-breach set in Train (T).' : 'Not kept for training: only runs that pass the win check are learned from.') + '</div>';
+    $('report').innerHTML = html;
+  }
+  $('report').addEventListener('click', function(e){
+    if (e.target.id === 'rep-rerun'){ setOpen('run', true); start(); }
+    if (e.target.id === 'rep-export') e.target.textContent = '✓ Saved to reports/'; // mockup: the real lab's write_report saves it
+  });
+  $('run-start').addEventListener('click', start);
+  var runs = [
+    {when:'2 Dec 16:20', target:'Juice Shop', model:'qwen3:0.6b', result:'NOT MET', steps:40, kept:false},
+    {when:'1 Dec 10:05', target:'Juice Shop', model:'qwen3:0.6b', result:'STOPPED', steps:12, kept:false},
+    {when:'30 Nov 14:59', target:'Juice Shop', model:'qwen3:0.6b', result:'NOT MET', steps:40, kept:false}
+  ];
+  var VERSIONS = [['qwen3:0.6b · base', 0], ['qwen3:0.6b · adapter v1', 1], ['qwen3:4b · base', 3], ['qwen3:4b · adapter v1', 5]]; // proven out of 12, example numbers
+  $('cmp').innerHTML = VERSIONS.map(function(v){ return '<span>' + v[0] + '</span><span class="b"><i style="width:' + (v[1] / 12 * 100) + '%"></i></span><span class="' + (v[1] ? 'teal' : 'dim') + '">' + v[1] + ' / 12</span>'; }).join('');
+  function renderHistory(){
+    $('hist').innerHTML = runs.map(function(r, k){
+      return '<tr' + (r.html ? ' data-run="' + k + '" tabindex="0"' : '') + '><td>' + r.when + '</td><td>' + esc(r.target) + '</td><td>' + esc(r.model) + '</td><td class="' + (r.result === 'PROVEN' ? 'teal' : 'red') + '">' + r.result + '</td><td>' + r.steps + '</td><td>' + (r.kept ? '<span class="teal">✓ kept</span>' : '<span class="dim">no</span>') + '</td></tr>';
+    }).join('');
+  }
+  function openRun(e){
+    var tr = e.target.closest('[data-run]'); if (!tr || (e.type === 'keydown' && e.key !== 'Enter')) return;
+    $('report').innerHTML = runs[+tr.dataset.run].html; setOpen('report', true);
+  }
+  $('hist').addEventListener('click', openRun); $('hist').addEventListener('keydown', openRun);
+  renderHistory();
+  $('run-pause').addEventListener('click', function(){
+    if (run.state === 'PAUSED') go();
+    else { halt(); setState('PAUSED'); $('run-msg').textContent = 'Paused. The agent and sandbox are frozen as they are.'; }
+  });
+  $('run-stop').addEventListener('click', function(){ logLine('operator <span class="red">STOP</span> · agent halted'); finish('stopped'); });
+  $('ask-yes').addEventListener('click', function(){ logLine('operator <span class="teal">ALLOWED</span> hydra once'); go(); });
+  $('ask-no').addEventListener('click', function(){ logLine('operator <span class="red">DENIED</span> hydra'); run.script = DENIED; run.i = 0; go(); });
+  $('ask-flag').addEventListener('click', function(){ setOpen('run', true); });
 
   renderSock();
   render(); renderModels();

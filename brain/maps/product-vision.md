@@ -156,8 +156,8 @@ layout from [[2026-11-30-agent-lab-ui-mockup]].
   (sandbox online or offline, scope guard, socket, model). Everything else hides in a **menu that
   slides out from the left edge** on hover.
 - **Windows:** each menu item opens a solid, draggable, closable window layered over the arena,
-  with game-style keys (C, B, F, S, L, M, T, K; Esc closes). Character, Bag, Forge, Socket,
-  Transcript, Metrics, Train, Comms.
+  with game-style keys (C, B, F, S, R, P, H, L, M, T, K; Esc closes). Character, Bag, Forge, Socket,
+  Run, Report, History, Transcript, Metrics, Train, Comms.
 - **Character:** a game character sheet. The model in the middle (a "thinking orb", click it to
   change its animation), named gear slots around it (Recon, Exploit, Shell, Browser, Proof,
   Instructions), and an info panel with the model, a layered network picture of its weights and
@@ -168,6 +168,18 @@ layout from [[2026-11-30-agent-lab-ui-mockup]].
   hairline icon automatically, picked from what the tool does.
 - **Socket:** the arena starts with an empty socket. A drop-in appears only once it's dragged in;
   each carries a **win check**, which I can type myself for my own drop-ins.
+- **Scope fence:** the Socket shows the fence (what the agent may reach and which kinds of tests
+  are allowed, from `scope.yaml` and `scope.d/`) read-only, and the arena draws it around the
+  drop-in. A new drop-in of my own only gets in after I type "I own this"; the screen never widens
+  the fence any other way.
+- **Run:** Start, Pause and a red Stop (the kill switch), with run status in the top bar. When the
+  agent wants to do something risky it stops and asks; a card says what, why and the risk, and I
+  allow it once or deny it.
+- **Report:** opens when a run ends. The verdict, the proof, the steps that got it in, and what to
+  fix in my project. Things it only flagged are listed apart as "does not count". A button reruns
+  the attack to check my fix.
+- **History:** every past run with its result and whether it became training data, plus bars of
+  proven breaches per model version, to answer "did training make it better?".
 - **Libraries:** [hairline](https://github.com/lucasmarkes/hairline) line drawings for every icon
   (the menu, the tools in the Bag and the gear slots), [thinking-orbs](https://github.com/Jakubantalik/thinking-orbs) for the agent. Both free.
 - **When it becomes real:** functional text at least 11px.
