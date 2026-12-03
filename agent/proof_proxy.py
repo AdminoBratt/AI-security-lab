@@ -7,7 +7,7 @@ apply at once). Whatever trick a script uses inside Python, the packets have now
     python -m agent.proof_proxy [scope.yaml] [port]
 
 Plain http goes through as a forwarded request; https through CONNECT. Both are scope-checked.
-shortcut: no rate limit and no chunked request bodies; add them if proof scripts need them.
+shortcut: no rate limit and no chunked request bodies, add them if proof scripts need them.
 """
 
 from __future__ import annotations

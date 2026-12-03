@@ -28,7 +28,7 @@ current ones? See [docs/ADD_A_PROJECT.md](docs/ADD_A_PROJECT.md).
 | `code/` | Put read-only copies of your own projects here for code scanning |
 | `eval/` | Benchmark: scores a run against known bugs, so you can tell if training helped |
 | `training/` | Dataset builder and QLoRA fine-tuning script (runs on the GPU PC) |
-| `.github/workflows/` | Free scanners on every push (copy `security-scans.yml` into your other projects) |
+| `.github/workflows/` | Free scanners and tests on every push, plus a PR description check; together the merge gate (copy `security-scans.yml` into your other projects) |
 | `scripts/check_hardware.py` | Looks at your PC and suggests a model that will run on it |
 | `scripts/check_isolation.py` | Proves the sandbox cannot reach the internet, and that proof scripts can only go through the scope proxy |
 | `tests/` | Tests for the safety layer (run anywhere) |

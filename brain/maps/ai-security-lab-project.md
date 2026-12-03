@@ -41,6 +41,9 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-03: **CI is the merge gate for the project rules.** Every PR runs the tests (incl. the
+  brain check and a leftover scan) and a PR-description check for the ponytail and cleanup lines;
+  judgment calls such as "is this code dead" stay with the threads ([[2026-12-03-ci-merge-gate]])
 - 2026-12-03: **Dated logs are history and stay as written; pages about the present get
   corrected** when a decision changes ([[2026-12-03-cleanup-dead-code]])
 - 2026-12-03: **Proof scripts are locked by the network, not by Python.** `run_python` scripts run
@@ -159,6 +162,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-03-ci-merge-gate]]
 - [[2026-12-03-cleanup-dead-code]]
 - [[2026-12-03-run-python-network-lock]]
 - [[2026-12-03-m8-training-data-plumbing]]
