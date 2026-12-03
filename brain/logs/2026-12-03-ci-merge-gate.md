@@ -35,11 +35,14 @@ check blocks the merge, instead of relying on each thread remembering the rules.
   the GPU PC, so they are not a cloud check.
 - **Leftover scan is a test, not a new workflow**, so it also runs with `python -m pytest -q`.
 - **Blocking needs branch protection.** GitHub shows red checks but only blocks the merge button
-  when `main` has a rule requiring them (a repo setting the owner switches on once).
+  when `main` has a rule requiring them. For a private repo on the free plan GitHub doesn't offer
+  that rule (it needs GitHub Pro or a public repo), so until then the gate is a visible red X
+  that says "don't merge", not a locked button.
 
 ## Open questions / next steps
 
-- Owner: turn on the branch rule for `main` that requires the `pytest` and `pr-description` checks.
+- Owner: decide whether the red X is enough, or whether to get the hard block (GitHub Pro, or
+  making the repo public) and then require the `pytest` and `pr-description` checks on `main`.
 
 ## Connections
 
