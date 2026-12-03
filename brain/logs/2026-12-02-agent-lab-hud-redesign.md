@@ -55,6 +55,16 @@ everything else hides in a menu. It ended with a new design baseline.
   "sql" a server cabinet) and falls back to its slot's drawing. In the real app the model could
   draw a brand-new figure instead, with hairline's own drawing skill.
 
+- **Follow-up 2026-12-03, the run itself:** I asked what the design was missing big picture. The
+  answer: it showed how to build an agent but not what happens during and after a run. Four
+  windows and pieces were added. **Run** (R): Start, Pause, a red Stop as the kill switch, and a
+  card when the agent asks permission for something risky (allow once or deny). **Report** (P):
+  the verdict, the proof, how it got in, what to fix, flags that don't count, and a rerun button
+  to check the fix. **History** (H): past runs and proven breaches per model version. **Scope
+  fence**: shown read-only in the Socket and drawn around the drop-in in the arena; a new drop-in
+  of my own needs me to type "I own this" first. The mockup plays a pretend run so it can be
+  clicked through.
+
 ## Decisions (and why)
 
 - **This screen (published version 12) is the new design baseline**, replacing the 2026-11-30
@@ -73,6 +83,11 @@ everything else hides in a menu. It ended with a new design baseline.
   runs become training data in [[expert-iteration]].
 - **Libraries I asked for:** hairline for the menu icons, thinking-orbs for the agent. Both are
   free (MIT licence) and load from a CDN.
+- **The screen never widens the scope.** It shows the fence and adds exactly one confirmed
+  drop-in at a time, mirroring `scripts/add_target.py`'s "I own this" prompt, because the scope
+  guard is the lab's main safety line.
+- **Risky steps ask first, inside the run.** The agent already pauses for approval in the terminal;
+  the UI turns that into a card so a run can't quietly do something I'd regret.
 
 ## Open questions / next steps
 
