@@ -41,7 +41,7 @@ on 2026-11-26; always re-check the current version and license before downloadin
 
 | Source | What it is | Why it fits "breach the system" |
 | --- | --- | --- |
-| **Your own lab transcripts** | The agent's runs against Juice Shop, DVWA, crAPI and your staging apps, the good ones marked `GOOD` | Teaches your exact tools, your format, and real multi-step exploit chains. Nothing public beats it |
+| **Your own lab transcripts** | The agent's runs against Juice Shop, DVWA, crAPI and your staging apps, only the ones the scoreboard proved a breach in | Teaches your exact tools, your format, and real multi-step exploit chains. Nothing public beats it |
 | **CTF / exploit writeups** | Step-by-step accounts of breaking web apps (e.g. curated from CTF archives, HackTricks) | Multi-step attacker reasoning in prose. Check each source's license before training on it |
 | **Juice Shop challenge solutions** | The official list of what each challenge is and how it's solved | Turns the practice app into labeled "here's the breach" examples; also your benchmark |
 

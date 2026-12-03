@@ -58,11 +58,11 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Tool runner and tools | `agent/tools.py`, `toolbox/` | Runs http requests and a cookie-keeping browse session, port scans, nuclei, a hidden-path finder, sqlmap, semgrep and a scoreboard check inside the toolbox container, with rate limits | Targets |
 | Loadouts and MCP plug | `loadouts/*.yaml`, `--loadout`, `agent/mcp.py` | The agent's bag of tools for one job (e.g. web breach, code review); delete a line to take a tool out. Without one it carries every tool. A bag can also borrow tools from an MCP server started inside the sandbox; each such call asks me first. Only decides what the agent sees, never what it may touch | Tool runner |
 | Proof sandbox | `agent/proof_guard.py` | Runs the model's Python proof scripts after my `y`; checks every connection in the script against scope and blocks other programs; keeps each script in `runs/<run-id>/proofs/` | Targets |
-| Audit log | `agent/audit.py` → `runs/<run-id>/` | Records every model message and tool call | Training (good runs become examples) |
+| Audit log | `agent/audit.py` → `runs/<run-id>/` | Records every model message and tool call; saves the transcript, the tool list the model saw, and the scoreboard proof | Training (only runs with a proof become examples) |
 | Targets | `juice-shop`, `dvwa`, `targets/`, `code/` | Practice apps, plus copies of my own projects added with `scripts/add_target.py` | Attacked by tools |
 | Reports | `reports/` | Proven breaches (challenges newly solved on the Juice Shop scoreboard), then the model's unverified summary and findings | Me, benchmark |
 | Benchmark | `eval/` | Scores a run against known bugs, so training is measured | Reports |
-| Training | `training/` | Builds a dataset and fine-tunes with QLoRA on the GPU PC | Produces a model for Ollama |
+| Training | `training/` | Keeps only proven-breach runs, writes them as chat rows with tool calls, and fine-tunes with QLoRA on the GPU PC | Produces a model for Ollama |
 | CI scanners | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push | GitHub |
 | Second brain | `brain/`, `CLAUDE.md`, `.claude/commands/` | Knowledge and project memory, so every Claude session starts with the full picture | Claude sessions, me in Obsidian |
 
@@ -86,7 +86,8 @@ and the **network** is the room's walls. Everything the tester does is written d
 3. The model asks for a tool; the scope guard checks it; the tool runs; the result goes back.
 4. The agent reads the Juice Shop scoreboard before and after (through the scope guard); only newly
    solved breach challenges count as proven. The report goes to `reports/`, every step to `runs/`.
-5. `eval/score.py` grades the run; good runs feed `training/`.
+5. `eval/score.py` grades the run. `training/prepare_dataset.py` turns only the runs with a scoreboard
+   proof into `training/data/*.jsonl`, which `training/train_qlora.py` trains on (GPU PC).
 
 ## Logs
 

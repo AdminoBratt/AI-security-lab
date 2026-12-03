@@ -111,6 +111,7 @@ class Agent:
                                       "content": result})
         self.audit.event("run_end", summary=summary, findings=len(self.runner.findings))
         self.audit.save_json("transcript.json", self.messages)
+        self.audit.save_json("tools.json", self.runner.schemas())  # training needs the tool list the model saw
         self.audit.save_json("findings.json", self.runner.findings)
         return summary
 

@@ -4,7 +4,7 @@ type: wiki
 tags: [framework, ai, security]
 aliases: [self-improvement loop, keep the wins, breach gym loop]
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-03
 source: own thinking
 status: seed
 ---
@@ -38,6 +38,9 @@ more often, which gives the loop more to learn from, so they come before any tra
 - In this project the loop is roadmap milestone M8: the agent attacks Juice Shop, its
   scoreboard is the checker, and only proven-breach transcripts go to `training/train_qlora.py`
   ([[roadmap]], decided in [[2026-11-28-agent-first-training-route]]).
+- The filter is code, not judgment: a run is kept only if its saved scoreboard proof lists a newly
+  solved challenge. A run where the model *claimed* a critical bug but the scoreboard shows
+  nothing is dropped ([[2026-12-03-m8-training-data-plumbing]]).
 
 ## Connections
 

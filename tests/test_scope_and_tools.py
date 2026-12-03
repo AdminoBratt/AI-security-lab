@@ -132,6 +132,7 @@ def test_agent_loop_cannot_escape_scope(scope, tmp_path):
     agent = Agent(scope, FakeLLM(), ToolRunner(scope, audit), audit)
     assert agent.run("test") == "Done."
     assert (audit.dir / "transcript.json").exists()
+    assert json.loads((audit.dir / "tools.json").read_text())[0]["type"] == "function"
 
 
 # ---- scope.d merge and add_target --------------------------------------------
