@@ -41,7 +41,7 @@ flowchart LR
   audit --> training["Training<br/>training/"]
   training -->|better model| model
   hwcheck["Hardware check<br/>scripts/check_hardware.py"] -. suggests a size .-> modelcfg
-  ci["CI scanners<br/>.github/workflows/"] -. checks every push .-> code[("Your code")]
+  ci["CI scanners + merge gate<br/>.github/workflows/"] -. checks every push and PR .-> code[("Your code")]
   brain["Second brain<br/>brain/ + CLAUDE.md"] -. context for every Claude session .-> you
 ```
 
@@ -68,7 +68,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Reports | `reports/` | Proven breaches (challenges newly solved on the Juice Shop scoreboard), then the model's unverified summary and findings | Me, benchmark |
 | Benchmark | `eval/` | Scores a run against known bugs, so training is measured | Reports |
 | Training | `training/` | Keeps only proven-breach runs, writes them as chat rows with tool calls, and fine-tunes with QLoRA on the GPU PC | Produces a model for Ollama |
-| CI scanners | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push | GitHub |
+| CI scanners + merge gate | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push; on every PR, also checks the description has the ponytail and cleanup lines. Tests include the brain check and a leftover scan (stray to-do markers, malformed `shortcut:` comments). Red checks would lock the merge button only with a branch rule, which a free private repo doesn't get | GitHub |
 | Second brain | `brain/`, `CLAUDE.md`, `.claude/commands/` | Knowledge and project memory, so every Claude session starts with the full picture | Claude sessions, me in Obsidian |
 
 ## Boundaries that matter

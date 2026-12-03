@@ -83,6 +83,13 @@ verdict, and tell them the verdict and why. Judge it by the questions at the top
 catalog. Raw data goes in `training/data/raw/<slug>/`, never in the brain or on GitHub. If you learn
 a lasting fact about the project, put it in the brain, not only in chat.
 
+## Pull requests
+
+CI is the merge gate (`.github/workflows/`). Every PR description needs a `Ponytail applied: ...`
+line and a `Cleanup: ...` line (what the change made obsolete and removed, or "nothing made
+obsolete"); the `pr-rules` check fails without them. Tests also fail on stray TODO/FIXME/XXX/HACK
+markers in code and on `shortcut:` comments not in the form `shortcut: <the limit>, <when to upgrade>`.
+
 ## Commands
 
 ```bash
