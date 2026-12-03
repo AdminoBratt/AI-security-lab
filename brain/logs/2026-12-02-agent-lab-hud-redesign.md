@@ -50,7 +50,10 @@ everything else hides in a menu. It ended with a new design baseline.
 
 - **Follow-up 2026-12-03:** every tool icon is now a hairline drawing too (Bag items and gear
   slots), so all icons in the interface are hairline. Each tool has its own drawing, for example
-  nmap a radar dish, sqlmap a server cabinet, hydra a padlock.
+  nmap a radar dish, sqlmap a server cabinet, hydra a padlock. A tool made in the Forge gets its
+  icon automatically: the Forge matches words in its name and description ("jwt" gives a padlock,
+  "sql" a server cabinet) and falls back to its slot's drawing. In the real app the model could
+  draw a brand-new figure instead, with hairline's own drawing skill.
 
 ## Decisions (and why)
 
