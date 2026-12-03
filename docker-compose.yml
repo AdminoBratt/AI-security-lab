@@ -4,6 +4,9 @@
 #   lab     -> internal: true, meaning NO route to the internet. The agent lives only here.
 #   egress  -> normal network, used only by the model server to download models.
 #   viewer  -> lets YOU open Juice Shop in a browser at http://localhost:3000
+#   proof   -> internal: true, and holds only the prover and the scope proxy. The agent's Python
+#              proof scripts run in the prover, so their only way out is the proxy, which
+#              forwards a request only if scope.yaml allows it.
 #
 # So even if the AI is tricked into attacking some other website, the network
 # itself has no path to it. The scope guard in agent/scope.py is the second lock.
@@ -13,11 +16,14 @@ name: ai-security-lab
 networks:
   lab:
     internal: true
+  proof:
+    internal: true
   egress: {}
   viewer: {}
 
 volumes:
   ollama-models: {}
+  proof-queue: {}     # the toolbox drops proof scripts here; the prover runs them
 
 services:
   # ---- practice targets (deliberately vulnerable apps) -----------------------
@@ -56,8 +62,41 @@ services:
     volumes:
       - ./:/workspace/lab               # this repo (agent code, scope.yaml, reports)
       - ./code:/workspace/code:ro       # copies of YOUR projects to scan, read-only
+      - proof-queue:/workspace/proof-queue
     security_opt:
       - no-new-privileges:true
     cap_drop: [ALL]
     stdin_open: true
     tty: true
+
+  # ---- where the agent's Python proof scripts run ----------------------------
+  # The prover sits ALONE on the "proof" network with the scope proxy. A script can try any
+  # trick inside Python; the packets still have nowhere to go but the proxy.
+  prover:
+    build: ./toolbox
+    command: ["python", "/opt/prover.py", "/workspace/proof-queue"]
+    networks: [proof]                   # no lab, no internet: only the proxy
+    environment:
+      HTTP_PROXY: http://proof-proxy:8888
+      HTTPS_PROXY: http://proof-proxy:8888
+      http_proxy: http://proof-proxy:8888
+      https_proxy: http://proof-proxy:8888
+    volumes:
+      - ./agent/prover.py:/opt/prover.py:ro   # only the runner, not the repo
+      - proof-queue:/workspace/proof-queue
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  # The only door out of the proof network: forwards a request only if scope.yaml allows it.
+  proof-proxy:
+    build: ./toolbox
+    command: ["python", "-m", "agent.proof_proxy", "scope.yaml", "8888"]
+    networks: [proof, lab]
+    volumes:
+      - ./:/workspace/lab:ro            # reads scope.yaml and scope.d/ fresh on every request
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    restart: unless-stopped

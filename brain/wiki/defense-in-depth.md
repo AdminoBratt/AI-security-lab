@@ -36,7 +36,10 @@ harder than beating one. It's the castle with a moat, a wall and a locked keep.
   success. The locks held even though the model was wrong, and the audit log showed the truth.
 - The Python proof tool (2026-12-03, [[2026-12-03-agent-tool-layer]]): a guard inside Python
   refuses out-of-scope connections, but a clever script could slip it, so the operator also
-  approves every script and the sandbox network still has no internet.
+  approves every script and the sandbox network still has no internet. A one-line `_socket` call
+  did slip it, so the same day the lock moved into the network ([[2026-12-03-run-python-network-lock]]): scripts run in a container
+  whose only neighbour is a scope-checking proxy. A lock the attacker's own code runs beside is
+  weaker than a wall it can't touch.
 
 ## Connections
 
