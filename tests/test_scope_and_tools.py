@@ -277,38 +277,101 @@ def test_check_scoreboard(site, monkeypatch):
     assert "Nothing is proven" in runner.run("check_scoreboard", {})
 
 
-# ---- run_python: proof scripts with the scope guard inside Python ----------------------
+# ---- run_python: proof scripts run in the prover, whose only way out is the scope proxy ---------
 
-def _proof_runner(site, approve):
+@pytest.fixture
+def prover(tmp_path, monkeypatch):
+    """The prover loop on a temp queue, in a thread (in Docker it's its own container)."""
+    import threading
+
+    from agent import prover as prover_mod
+    from agent import tools as tools_mod
+    queue = tmp_path / "queue"
+    queue.mkdir()
+    monkeypatch.setattr(tools_mod, "PROOF_QUEUE", queue)
+    threading.Thread(target=prover_mod.main, args=(str(queue),), daemon=True).start()
+    return queue
+
+
+def _proof_runner(site, approve=lambda n, a: True, ask=False):
     runner, base = site
     runner.scope.allowed_tests.add("proof")
-    runner.scope.needs_approval.add("proof")
+    if ask:
+        runner.scope.needs_approval.add("proof")
     runner.approve = approve
     return runner, base
 
 
-def test_run_python_needs_approval(site):
-    runner, _ = _proof_runner(site, lambda n, a: False)
+def test_run_python_can_still_ask_first(site):
+    runner, _ = _proof_runner(site, lambda n, a: False, ask=True)
     assert runner.run("run_python", {"code": "print('hi')"}).startswith("DENIED")
 
 
-def test_run_python_reaches_in_scope_target(site):
-    runner, base = _proof_runner(site, lambda n, a: True)
-    out = runner.run("run_python", {"code": f"import requests\nprint(requests.get('{base}/whoami').text)"})
-    assert "no cookie" in out
+def test_run_python_runs_in_the_prover(site, prover):
+    runner, _ = _proof_runner(site)
+    assert runner.run("run_python", {"code": "print(6 * 7)"}).strip() == "42"
     assert (runner.audit.dir / "proofs" / "proof-1.py").exists()  # the script is kept as evidence
+    assert not list(prover.iterdir())  # the queue is left clean
 
 
-@pytest.mark.parametrize("code", [
-    "import socket\nsocket.create_connection(('127.0.0.1', 1))",          # in-scope host, wrong port
-    "import requests\nrequests.get('http://bank.example/')",               # name not in scope
-    "import socket\ns = socket.socket()\ns.connect(('10.1.2.3', 80))",    # raw IP, not in scope
-    "import subprocess\nsubprocess.run(['curl', 'http://bank.example/'])", # other programs blocked
-    "import os\nos.system('id')",
+def test_run_python_without_prover_runs_nothing(site, tmp_path, monkeypatch):
+    from agent import tools as tools_mod
+    monkeypatch.setattr(tools_mod, "PROOF_QUEUE", tmp_path / "missing")
+    runner, _ = _proof_runner(site)
+    assert "prover is not running" in runner.run("run_python", {"code": "print('hi')"})
+
+
+@pytest.fixture
+def proxy(site, tmp_path):
+    from agent.proof_proxy import serve
+    import threading
+    _, base = site
+    port = int(base.rsplit(":", 1)[1])
+    scope_file = tmp_path / "scope.yaml"
+    scope_file.write_text(f"project: t\ntargets:\n  - host: 127.0.0.1\n    ports: [{port}]\nallowed_tests: [proof]\n")
+    server = serve(str(scope_file), 0, "127.0.0.1")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}", base
+    server.shutdown()
+
+
+def test_proxy_forwards_in_scope(proxy):
+    import requests
+    url, base = proxy
+    assert requests.get(base + "/whoami", proxies={"http": url}, headers={"Cookie": "sid=1"}, timeout=10).text == "sid=1"
+
+
+@pytest.mark.parametrize("target", [
+    "http://bank.example/",            # name not in scope
+    "http://127.0.0.1:1/",             # in-scope host, wrong port
+    "http://10.1.2.3/",                # raw IP, not in scope
+    "http://user@127.0.0.1/",          # user-info trick
 ])
-def test_run_python_cannot_escape_scope(site, code):
-    runner, _ = _proof_runner(site, lambda n, a: True)
-    assert "REFUSED" in runner.run("run_python", {"code": code})
+def test_proxy_refuses_out_of_scope(proxy, target):
+    import requests
+    url, _ = proxy
+    resp = requests.get(target, proxies={"http": url}, timeout=10)
+    assert resp.status_code == 403 and "REFUSED" in resp.text
+
+
+def test_proxy_refuses_connect_out_of_scope(proxy):
+    import socket
+    url, _ = proxy
+    with socket.create_connection(("127.0.0.1", int(url.rsplit(":", 1)[1])), timeout=10) as s:
+        s.sendall(b"CONNECT bank.example:443 HTTP/1.1\r\nHost: bank.example:443\r\n\r\n")
+        assert b" 403 " in s.recv(4096).split(b"\r\n")[0] + b" "
+
+
+def test_compose_prover_only_reaches_the_proxy():
+    """The lock is the network: the prover shares an internal network with the proxy and nothing else."""
+    import yaml
+    compose = yaml.safe_load(open("docker-compose.yml", encoding="utf-8"))
+    services = compose["services"]
+    assert compose["networks"]["proof"]["internal"] is True
+    assert services["prover"]["networks"] == ["proof"]
+    assert {n for n, svc in services.items() if "proof" in svc.get("networks", [])} == {"prover", "proof-proxy"}
+    assert "ports" not in services["prover"] and services["prover"]["cap_drop"] == ["ALL"]
+    assert not any(v.startswith("./:") for v in services["prover"]["volumes"])  # no repo, so no scope.yaml to edit
 
 
 # ---- loadouts: the bag of tools per purpose ---------------------------------------------
@@ -375,4 +438,5 @@ def test_mcp_unknown_tool_or_server_rejected(tmp_path):
 
 def test_repo_scope_asks_before_mcp():
     s = Scope.load("scope.yaml")
-    assert {"mcp", "proof"} <= s.needs_approval
+    assert "mcp" in s.needs_approval
+    assert "proof" in s.allowed_tests and "proof" not in s.needs_approval  # the prover network is the lock

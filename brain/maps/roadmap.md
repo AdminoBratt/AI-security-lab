@@ -196,7 +196,7 @@ session (rule in the repo's `CLAUDE.md`).
 | M5 Fine-tune on the loop's wins | Script built (`training/train_qlora.py`) | Runs inside the M8 loop, on kept proven-breach transcripts |
 | M6 Attack tools (pulled forward) and fix loop | Tools mostly built: http, nmap, nuclei, sqlmap, code scan, file read, plus (2026-12-03) a browser session, hidden-path finder, scoreboard check and a Python proof tool that asks first ([[2026-12-03-agent-tool-layer]]); not yet run live | Run them on Juice Shop on the GPU PC and score against M3; then the scaffolding (recon, hypothesise, exploit, verify) and playbooks; ZAP and a headless browser only if runs show the need |
 | M7 Interface and scheduling | Design baseline set (2026-12-02): full-screen sandbox, slide-out menu of windows, drop-in socket with win checks, tool budget; Run (kill switch, permission prompts), Report, History and scope fence added 2026-12-03; mockup in `docs/design/agent-lab-hud.html`, see [[product-vision]] and [[2026-12-02-agent-lab-hud-redesign]]; no UI code yet | After the loop works: build the real UI starting from `docs/design/agent-lab-hud.html` (keep its look and layout), using the frontend design skills (frontend-design, impeccable, interface-design, ui-ux-pro-max) plus ponytail; wire each window to the real lab |
-| M8 Expert-iteration loop (the core engine) | Plumbing built (2026-12-03, [[2026-12-03-m8-training-data-plumbing]]): each run saves its transcript and tool list, `training/prepare_dataset.py` keeps only runs whose scoreboard proof shows a newly solved challenge, and writes them as Hugging Face chat rows with tool calls that `train_qlora.py` reads; not run live | Before running unattended: replace `run_python`'s per-script approval with a network-level lock (a Python one-liner gets past today's guard). Then on the GPU PC: many runs, build the dataset, fine-tune, score |
+| M8 Expert-iteration loop (the core engine) | Plumbing built (2026-12-03, [[2026-12-03-m8-training-data-plumbing]]): each run saves its transcript and tool list, `training/prepare_dataset.py` keeps only runs whose scoreboard proof shows a newly solved challenge, and writes them as Hugging Face chat rows with tool calls that `train_qlora.py` reads; not run live | The proof scripts' network lock is built too ([[2026-12-03-run-python-network-lock]]), so runs no longer need my `y` per script. Next on the GPU PC: many runs, build the dataset, fine-tune, score |
 
 **Work order (2026-11-28):** M3 → M6 tools → M8 loop (with M5 inside it) → M6 fixes → M7.
 M4 is optional. Why: see the strategy section above.
@@ -211,7 +211,8 @@ went to the M7 interface design instead ([[2026-11-30-agent-lab-ui-mockup]],
 On 2026-12-03, again without model hardware, the M6 tools were built and unit-tested in the cloud
 ([[2026-12-03-agent-tool-layer]]), so the GPU PC run can use them straight away. The same day the
 M8 training-data plumbing was built too ([[2026-12-03-m8-training-data-plumbing]]): proven-breach runs turn into a training file
-automatically, no `GOOD` marking by hand.
+automatically, no `GOOD` marking by hand. Then the Python proof tool got a network-level lock
+([[2026-12-03-run-python-network-lock]]), so the loop can run without anyone approving each script.
 **Blocked on:** nothing for the laptop step; the real baseline waits for the GPU PC to be set up
 (as of 2026-11-30). The hardware check replaces "tell Claude your GPU": it reads the card and
 suggests the size.
