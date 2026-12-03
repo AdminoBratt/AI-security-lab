@@ -35,7 +35,11 @@ for the GPU PC.
 - **Loadouts** (Admino asked for it): a loadout is the agent's bag of tools for one purpose,
   a short list in `loadouts/<name>.yaml` picked with `--loadout`. Deleting a line takes a tool
   out. Two examples: `web-breach` and `code-review`. Without a loadout it carries every tool.
-- 16 new tests against a tiny local fake site: 67 pass.
+- **MCP plug** (Admino's choice, a separate PR): a bag can borrow tools from an MCP server, a
+  program that offers tools like a power strip offers sockets. List them as
+  `mcp:<server>/<tool>` with the command that starts the server. New test kind `mcp`, in
+  `needs_approval`, so every call asks first. Tested with a tiny fake server.
+- 19 new tests against a tiny local fake site: 67 pass.
 
 ## Decisions (and why)
 
@@ -54,12 +58,16 @@ for the GPU PC.
   scope.yaml still decides what any tool may *touch*. Removing a tool can only make the agent
   safer, so the scope guard stays the one lock.
 
+- **MCP tools ask on every call.** The scope guard can't see inside someone else's program, so
+  the server runs inside the sandbox and the operator approves each call ([[defense-in-depth]]).
+
 ## Open questions / next steps
 
 - Run the agent with these tools against Juice Shop on the GPU PC and compare with the M3
   baseline.
 - For the unattended M8 loop, the per-script approval needs a replacement (a network namespace
   or a proxy-only container) before `run_python` can run without a human.
+- A way to mark one MCP server as trusted so its calls stop asking, once real ones are in use.
 - Still to come in M6: the scaffolding (recon, hypothesise, exploit, verify), retrieval and
   playbooks.
 

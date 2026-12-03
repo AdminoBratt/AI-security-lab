@@ -357,8 +357,21 @@ def load_loadout(path: str) -> list[Tool]:
     """Read a loadout file (a list of tool names) and return those tools. Unknown names stop the run."""
     import yaml
     with open(path, encoding="utf-8") as fh:
-        names = (yaml.safe_load(fh) or {}).get("tools") or []
+        raw = yaml.safe_load(fh) or {}
+    names = raw.get("tools") or []
     by_name = {t.name: t for t in TOOLS}
+    plugged: dict[str, list[str]] = {}  # MCP server -> tools wanted from it
+    for n in names:
+        if n.startswith("mcp:"):
+            server, _, tool = n[4:].partition("/")
+            plugged.setdefault(server, []).append(tool)
+    for server, wanted in plugged.items():
+        spec = (raw.get("mcp_servers") or {}).get(server)
+        if not spec or not spec.get("command"):
+            raise ValueError(f"{path}: no command given for MCP server '{server}' under mcp_servers")
+        from .mcp import mcp_tools
+        borrowed = mcp_tools(server, [str(c) for c in spec["command"]], wanted)
+        by_name.update({f"mcp:{server}/{w}": t for w, t in zip(wanted, borrowed)})
     unknown = [n for n in names if n not in by_name]
     if unknown:
         raise ValueError(f"unknown tools in {path}: {', '.join(unknown)}. Known: {', '.join(by_name)}")
@@ -415,3 +428,6 @@ class ToolRunner:
         except requests.RequestException as exc:
             self.audit.event("tool_error", tool=name, args=args, error=repr(exc))
             return f"ERROR: request failed: {exc}"
+        except (RuntimeError, OSError) as exc:  # e.g. an MCP server that crashed or hung
+            self.audit.event("tool_error", tool=name, args=args, error=repr(exc))
+            return f"ERROR: {name} failed: {exc}"

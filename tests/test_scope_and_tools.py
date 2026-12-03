@@ -336,3 +336,42 @@ def test_loadout_rejects_unknown_or_empty(tmp_path):
 def test_repo_loadouts_load(path):
     from agent.tools import load_loadout
     assert load_loadout(path)
+
+
+# ---- MCP plug: tools borrowed from an MCP server, listed in a loadout ----------------------
+
+def _mcp_bag(tmp_path, tools):
+    import sys
+    from pathlib import Path
+    server = Path(__file__).with_name("fake_mcp_server.py")
+    bag = tmp_path / "bag.yaml"
+    bag.write_text(json.dumps({"mcp_servers": {"fake": {"command": [sys.executable, str(server)]}},
+                               "tools": tools}))  # JSON is valid YAML
+    return str(bag)
+
+
+def test_mcp_tool_in_bag_asks_then_runs(scope, tmp_path):
+    from agent.tools import load_loadout
+    bag = load_loadout(_mcp_bag(tmp_path, ["report_finding", "mcp:fake/echo", "mcp:fake/fail"]))
+    r = ToolRunner(scope, AuditLog(tmp_path / "runs"), tools=bag)
+    assert {s["function"]["name"] for s in r.schemas()} == {"report_finding"}  # 'mcp' not allowed yet
+    scope.allowed_tests.add("mcp")
+    scope.needs_approval.add("mcp")
+    assert "mcp_fake_echo" in {s["function"]["name"] for s in r.schemas()}
+    assert r.run("mcp_fake_echo", {"text": "hi"}).startswith("DENIED")
+    r.approve = lambda n, a: True
+    assert r.run("mcp_fake_echo", {"text": "hi"}) == "echo: hi"
+    assert r.run("mcp_fake_fail", {}) == "ERROR: it broke"
+
+
+def test_mcp_unknown_tool_or_server_rejected(tmp_path):
+    from agent.tools import load_loadout
+    with pytest.raises(ValueError, match="nope"):
+        load_loadout(_mcp_bag(tmp_path, ["mcp:fake/nope"]))
+    with pytest.raises(ValueError, match="other"):
+        load_loadout(_mcp_bag(tmp_path, ["mcp:other/echo"]))
+
+
+def test_repo_scope_asks_before_mcp():
+    s = Scope.load("scope.yaml")
+    assert {"mcp", "proof"} <= s.needs_approval
