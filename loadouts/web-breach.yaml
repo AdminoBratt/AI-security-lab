@@ -1,0 +1,13 @@
+# A loadout is the agent's bag of tools for one purpose. Pick it with:
+#   python -m agent --loadout loadouts/web-breach.yaml
+# Delete a line (or put # in front) to take a tool out of the bag.
+# Without --loadout the agent carries every tool. Either way the scope guard still decides
+# what each tool may touch: the bag only decides which tools the agent can see.
+tools:
+  - browse
+  - http_request
+  - find_paths
+  - sqli_test
+  - run_python
+  - check_scoreboard
+  - report_finding

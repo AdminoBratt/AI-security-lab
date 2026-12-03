@@ -14,7 +14,7 @@ from .audit import AuditLog
 from .llm import LLMClient
 from .model_config import load as load_model_config
 from .scope import Scope
-from .tools import ToolRunner
+from .tools import ToolRunner, load_loadout
 
 DEFAULT_TASK = ("Assess every target in scope. Map each web app, look for the OWASP Top 10 "
                 "(injection, broken access control, auth flaws, exposed data, misconfiguration), "
@@ -36,6 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--model-config", default=None, help="settings file that picks the model (default model.yaml)")
     p.add_argument("--model", default=None, help="one-off override of the model name, e.g. qwen3:4b")
     p.add_argument("--base-url", default=None, help="one-off override of the model server URL")
+    p.add_argument("--loadout", default=None,
+                   help="the agent's bag of tools for this job, e.g. loadouts/web-breach.yaml (default: every tool)")
     p.add_argument("--auto-deny", action="store_true", help="deny every action that needs approval")
     p.add_argument("--auto-approve", action="store_true",
                    help="approve risky actions without asking (only in a throwaway lab)")
@@ -49,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
         approve = lambda n, x: False  # noqa: E731
     else:
         approve = ask_operator
-    runner = ToolRunner(scope, audit, approve=approve)
+    runner = ToolRunner(scope, audit, approve=approve, tools=load_loadout(a.loadout) if a.loadout else None)
     model_cfg = load_model_config(a.model_config, name=a.model, base_url=a.base_url)
     agent = Agent(scope, LLMClient(model_cfg), runner, audit)
 

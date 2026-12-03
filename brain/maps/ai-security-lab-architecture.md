@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [architecture, system design, how the lab fits together]
 created: 2026-11-27
-updated: 2026-11-29
+updated: 2026-12-03
 status: growing
 ---
 
@@ -55,7 +55,9 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Hardware check | `scripts/check_hardware.py` | Reads RAM, CPU and GPU/VRAM and suggests a model that fits; `--write` puts it in `model.yaml` | Me, `model.yaml` |
 | Agent loop | `agent/agent.py`, `agent/llm.py` | Think → call a tool → read result → repeat, until done or `max_agent_steps` | Model, tool runner |
 | Scope guard | `agent/scope.py`, `scope.yaml`, `scope.d/` | The second lock: every tool call is checked against the list of what I own; risky test kinds wait for my `y` | Tool runner |
-| Tool runner and tools | `agent/tools.py`, `toolbox/` | Runs http requests, port scans, nuclei, sqlmap, semgrep inside the toolbox container, with rate limits | Targets |
+| Tool runner and tools | `agent/tools.py`, `toolbox/` | Runs http requests and a cookie-keeping browse session, port scans, nuclei, a hidden-path finder, sqlmap, semgrep and a scoreboard check inside the toolbox container, with rate limits | Targets |
+| Loadouts | `loadouts/*.yaml`, `--loadout` | The agent's bag of tools for one job (e.g. web breach, code review); delete a line to take a tool out. Without one it carries every tool. Only decides what the agent sees, never what it may touch | Tool runner |
+| Proof sandbox | `agent/proof_guard.py` | Runs the model's Python proof scripts after my `y`; checks every connection in the script against scope and blocks other programs; keeps each script in `runs/<run-id>/proofs/` | Targets |
 | Audit log | `agent/audit.py` → `runs/<run-id>/` | Records every model message and tool call | Training (good runs become examples) |
 | Targets | `juice-shop`, `dvwa`, `targets/`, `code/` | Practice apps, plus copies of my own projects added with `scripts/add_target.py` | Attacked by tools |
 | Reports | `reports/` | Proven breaches (challenges newly solved on the Juice Shop scoreboard), then the model's unverified summary and findings | Me, benchmark |
@@ -68,7 +70,8 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 - **Two independent locks** ([[defense-in-depth]]): the network blocks the internet even if
   the scope guard has a bug, and the scope guard blocks out-of-scope targets *inside* the
-  network. Never weaken either.
+  network. Never weaken either. Python proof scripts get a third: the guard inside Python plus
+  my approval of each script.
 - **Target content is data, not instructions.** Pages and code the agent reads can try to trick
   the model, which is why the locks live outside the model.
 - **Private stays local.** `runs/`, `reports/`, `code/`, `scope.d/*.yaml`, `targets/*.compose.yml`,
