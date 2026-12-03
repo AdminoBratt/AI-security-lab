@@ -819,7 +819,7 @@
 
   /* ---- forge: add a tool to the bag ---- */
   // auto icon: match words in the name and description to a hairline figure, else the slot's figure.
-  // shortcut: keyword match only; the real app could have the model draw a new figure (hairline-create)
+  // shortcut: keyword match only, the real app could have the model draw a new figure (hairline-create)
   var ICONWORDS = [
     ['cabinet', /sql|database|\bdb\b|query|postgres|mysql|mongo/],
     ['padlock', /jwt|token|auth|login|password|passw|credential|session|cookie|brute/],
@@ -956,7 +956,7 @@
     var t = e.dataTransfer.getData('text/plain'), f = e.dataTransfer.files[0];
     if (t.indexOf('drop:') === 0) plug(+t.slice(5)); else if (f) custom(f.name);
   });
-  // shortcut: a dropped file only becomes a named "Custom" drop-in; real import comes with the backend
+  // shortcut: a dropped file only becomes a named "Custom" drop-in, real import comes with the backend
   function custom(name){ drops.push({k:'Custom', n:name, short:name, scope:'/drop-ins/' + name, win:'set a win check', owned:false}); plug(drops.length - 1); }
   // practice targets ship inside scope.yaml; anything new needs the owner's word before it enters the fence
   var pending = -1;
