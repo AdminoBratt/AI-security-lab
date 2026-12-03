@@ -1,11 +1,14 @@
 """Build a fine-tuning dataset (chat format JSONL) from three kinds of sources.
 
-  1. Agent transcripts you marked as good:   runs/<run-id>/transcript.json + an empty file runs/<run-id>/GOOD
+  1. Agent runs that PROVED a breach:         runs/<run-id>/transcript.json (+ tools.json), kept only when the
+                                              run's audit.jsonl "proof" event lists a newly solved challenge.
+                                              Findings the model only flagged never count (the M8 filter).
   2. Simple task examples:                    JSONL lines {"instruction": ..., "input": ..., "output": ...}
   3. Vulnerable/fixed code pairs:             JSONL lines {"language", "cwe", "code_before", "code_after"}
      (convert CVEfixes / PrimeVul / BigVul into this shape first)
 
-Output: training/data/train.jsonl and training/data/test.jsonl, one {"messages": [...]} per line.
+Output: training/data/train.jsonl and training/data/test.jsonl, one {"messages": [...], "tools": [...]} per line
+(the Hugging Face chat format with tool calls; "tools" only on agent runs). train_qlora.py reads it.
 Runs on any PC (no GPU needed).
 
 Example:
@@ -48,16 +51,54 @@ def scrub_messages(messages: list[dict]) -> list[dict]:
         m = dict(m)
         if isinstance(m.get("content"), str):
             m["content"] = scrub(m["content"])
+        if m.get("tool_calls"):  # arguments can carry secrets too (e.g. a run_python script)
+            m["tool_calls"] = [{**c, "function": {**c["function"], "arguments": {
+                k: scrub(v) if isinstance(v, str) else v for k, v in c["function"]["arguments"].items()}}}
+                for c in m["tool_calls"]]
         out.append(m)
     return out
 
 
+def proven(run_dir: Path) -> list[str]:
+    """What the run's win check proved (challenges newly solved on the scoreboard). Empty = not a breach."""
+    newly: list[str] = []
+    audit = run_dir / "audit.jsonl"
+    if audit.exists():
+        for line in audit.read_text(encoding="utf-8").splitlines():
+            event = json.loads(line) if line.strip() else {}
+            if event.get("kind") == "proof":
+                newly = event.get("newly_solved") or []
+    return newly
+
+
+def _hf_tool_calls(m: dict) -> dict:
+    """Tool-call arguments as a dict, the shape Hugging Face chat templates expect (OpenAI servers send a string)."""
+    if not m.get("tool_calls"):
+        return m
+    calls = []
+    for c in m["tool_calls"]:
+        fn = dict(c.get("function", {}))
+        if isinstance(fn.get("arguments"), str):
+            try:
+                fn["arguments"] = json.loads(fn["arguments"] or "{}")
+            except json.JSONDecodeError:
+                fn["arguments"] = {"_unparsed": fn["arguments"]}
+        calls.append({**c, "type": "function", "function": fn})
+    return {**m, "tool_calls": calls}
+
+
 def from_transcripts(runs_dir: Path) -> list[dict]:
+    """Only runs whose win check proved a breach become training data: the expert-iteration filter."""
     examples = []
-    for marker in sorted(runs_dir.glob("*/GOOD")):
-        path = marker.parent / "transcript.json"
-        if path.exists():
-            examples.append({"messages": json.loads(path.read_text(encoding="utf-8")), "source": "transcript"})
+    for path in sorted(runs_dir.glob("*/transcript.json")):
+        if not proven(path.parent):
+            continue
+        ex = {"messages": [_hf_tool_calls(m) for m in json.loads(path.read_text(encoding="utf-8"))],
+              "source": "transcript"}
+        tools = path.parent / "tools.json"
+        if tools.exists():
+            ex["tools"] = json.loads(tools.read_text(encoding="utf-8"))
+        examples.append(ex)
     return examples
 
 
@@ -116,7 +157,7 @@ def dedupe(examples: list[dict]) -> list[dict]:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--runs", type=Path, help="runs/ folder with transcripts marked GOOD")
+    p.add_argument("--runs", type=Path, help="runs/ folder; only runs that proved a breach are used")
     p.add_argument("--tasks", type=Path, action="append", default=[], help="task JSONL (repeatable)")
     p.add_argument("--pairs", type=Path, action="append", default=[], help="code pair JSONL (repeatable)")
     p.add_argument("--out", type=Path, default=Path("training/data"))
@@ -143,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     for name, rows in (("train.jsonl", train), ("test.jsonl", test)):
         with (a.out / name).open("w", encoding="utf-8") as fh:
             for ex in rows:
-                fh.write(json.dumps({"messages": ex["messages"]}) + "\n")
+                fh.write(json.dumps({k: ex[k] for k in ("messages", "tools") if k in ex}) + "\n")
     counts: dict[str, int] = {}
     for ex in examples:
         counts[ex["source"]] = counts.get(ex["source"], 0) + 1
