@@ -164,7 +164,8 @@ layout from [[2026-11-30-agent-lab-ui-mockup]].
   the swap-model list.
 - **Gear:** each slot holds several tools. A **tool budget** sized to the model caps the total and
   turns red when a small model is carrying too many.
-- **Bag** holds every tool and the MCP connectors; **Forge** makes a new tool.
+- **Bag** holds every tool and the MCP connectors; **Forge** makes a new tool and gives it a
+  hairline icon automatically, picked from what the tool does.
 - **Socket:** the arena starts with an empty socket. A drop-in appears only once it's dragged in;
   each carries a **win check**, which I can type myself for my own drop-ins.
 - **Libraries:** [hairline](https://github.com/lucasmarkes/hairline) line drawings for every icon

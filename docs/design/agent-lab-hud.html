@@ -196,6 +196,9 @@
   #unplug{position:absolute;top:8px;right:8px}
   .plugged b{font-size:15px;letter-spacing:.14em;color:var(--cyan)}
   .plugged span{font-size:11px;letter-spacing:.14em}
+  .forgeicon{width:140px;border:1px solid var(--cyan-dim);background:var(--bg);--hairline-plate:#061018;margin-bottom:6px}
+  .forgeicon .hlf{display:block;width:100%}
+  .forgewhy{font-size:11px;line-height:1.5;margin:0 0 10px}
   .wc{display:flex;flex-direction:column;gap:5px;margin-top:10px}
   .wc label{font-size:11px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase}
   .wcrow{display:flex;gap:7px}
@@ -462,7 +465,11 @@
         <div class="note">Every call still goes through the scope guard. A forged tool can only touch targets in scope.yaml.</div>
         <div><button class="btn hot" type="submit">⚒ Forge tool into bag</button> <span class="dim" id="forge-msg" role="status"></span></div>
       </form>
-      <div><p class="dim" style="font-size:11px;line-height:1.6;margin:0">A tool is a function the model may call: a name, a description and inputs. The sandbox runs it and feeds the result back.</p></div>
+      <div>
+        <h3>▚ Icon · made for you</h3>
+        <div class="forgeicon"><span class="hlf" id="forge-fig" data-fig="padlock"></span></div>
+        <p class="dim forgewhy" id="forge-why">Picked from what the tool does.</p>
+        <p class="dim" style="font-size:11px;line-height:1.6;margin:0">A tool is a function the model may call: a name, a description and inputs. The sandbox runs it and feeds the result back.</p></div>
     </div>
   </div>
 </section>
@@ -670,7 +677,7 @@
       return hlLib[el.dataset.fig](el, {theme:'dark', intensity:0.8, label:(el.parentNode.textContent || 'tool') + ' icon'});
     });
   }
-  window.useHairline = function(lib){ hlLib = lib; mountFigs(); };
+  window.useHairline = function(lib){ hlLib = lib; pickIcon(); mountFigs(); };
   document.addEventListener('click', function(e){
     if (e.target.closest('[data-slot]')){ setOpen('bag', true); return; }
     var it = e.target.closest('[data-tool]');
@@ -705,10 +712,39 @@
   });
 
   /* ---- forge: add a tool to the bag ---- */
+  // auto icon: match words in the name and description to a hairline figure, else the slot's figure.
+  // shortcut: keyword match only; the real app could have the model draw a new figure (hairline-create)
+  var ICONWORDS = [
+    ['cabinet', /sql|database|\bdb\b|query|postgres|mysql|mongo/],
+    ['padlock', /jwt|token|auth|login|password|passw|credential|session|cookie|brute/],
+    ['dish', /scan|port|recon|discover|enumerat|ping/],
+    ['drawer', /\bdir|path|file|fuzz|folder|upload/],
+    ['patch', /proxy|intercept|mitm|traffic/],
+    ['router', /\bapi\b|endpoint|request|graphql|rest\b|webhook/],
+    ['laptop', /browser|page|click|dom|xss|screenshot/],
+    ['terminal', /shell|command|exec|bash|script|cli/],
+    ['branches', /git|commit|repo|branch/],
+    ['plot', /report|score|metric|count|diff|proof/],
+    ['loupe', /search|inspect|find|grep|look/],
+    ['vault', /secret|vault|encrypt|decrypt|hash|crypto/],
+    ['sieve', /filter|sort|clean|dedup/],
+    ['stack', /debug|trace|stack|log/],
+    ['rebuild', /build|dependen|package|npm|pip/]
+  ];
+  function pickIcon(){
+    var text = (document.getElementById('f-name').value + ' ' + document.getElementById('f-desc').value).toLowerCase();
+    var hit = ICONWORDS.find(function(r){ return r[1].test(text); });
+    var fig = hit ? hit[0] : SLOTFIG[document.getElementById('f-slot').value];
+    var el = document.getElementById('forge-fig');
+    document.getElementById('forge-why').textContent = hit ? 'Matched "' + text.match(hit[1])[0] + '" in what you typed.' : 'Nothing matched, so it uses the ' + document.getElementById('f-slot').value + ' slot icon.';
+    if (el.dataset.fig === fig && el.hasAttribute('data-hairline')) return;
+    el.dataset.fig = fig; mountFigs();
+  }
+  ['f-name', 'f-desc', 'f-slot'].forEach(function(id){ document.getElementById(id).addEventListener('input', pickIcon); });
   document.getElementById('forge-form').addEventListener('submit', function(e){
     e.preventDefault();
     var n = document.getElementById('f-name').value.trim(); if (!n) return;
-    tools.push({n:n, c:document.getElementById('f-slot').value, i:'i-custom', f:'stack'});
+    tools.push({n:n, c:document.getElementById('f-slot').value, i:'i-custom', f:document.getElementById('forge-fig').dataset.fig});
     render();
     document.getElementById('forge-msg').textContent = n + ' added to the bag';
     setOpen('bag', true);
