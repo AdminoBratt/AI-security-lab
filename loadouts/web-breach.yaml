@@ -11,3 +11,9 @@ tools:
   - run_python
   - check_scoreboard
   - report_finding
+  # Tools from an MCP server (a program that offers tools) go in the same list as
+  # mcp:<server>/<tool>, with the command that starts the server below. The server must run
+  # inside the sandbox, and every call asks you first ("mcp" is in needs_approval).
+  # - mcp:notes/search
+# mcp_servers:
+#   notes: {command: [python, /workspace/lab/my_mcp_server.py]}
