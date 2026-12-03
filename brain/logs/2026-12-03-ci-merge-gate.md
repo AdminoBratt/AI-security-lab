@@ -41,8 +41,9 @@ check blocks the merge, instead of relying on each thread remembering the rules.
 
 ## Open questions / next steps
 
-- Owner: decide whether the red X is enough, or whether to get the hard block (GitHub Pro, or
-  making the repo public) and then require the `pytest` and `pr-description` checks on `main`.
+- Decided: the red X stays a warning (free, repo stays private). Never merge a PR with a red
+  `pytest` or `pr-description` check. If the repo ever gets GitHub Pro or goes public, add a
+  ruleset on `main` requiring those two checks.
 
 ## Connections
 
