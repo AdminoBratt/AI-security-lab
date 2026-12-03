@@ -194,7 +194,7 @@ session (rule in the repo's `CLAUDE.md`).
 | M3 Benchmark before training | Scorer built (`eval/score.py`); report proves breaches with the Juice Shop scoreboard; laptop run done and merged, 0 proven (2026-11-30) | Record the baseline score (about three runs) |
 | M4 Warm-up datasets (optional) | Builder built (`training/prepare_dataset.py`); 4 datasets judged, none fit for training | Only if a warm-up helps; not a prerequisite |
 | M5 Fine-tune on the loop's wins | Script built (`training/train_qlora.py`) | Runs inside the M8 loop, on kept proven-breach transcripts |
-| M6 Attack tools (pulled forward) and fix loop | Partly built: http, nmap, nuclei, sqlmap, code scan and file read tools exist | Right after M3: add shell, browser, proxy and a proof sandbox, plus scaffolding; score again |
+| M6 Attack tools (pulled forward) and fix loop | Tools mostly built: http, nmap, nuclei, sqlmap, code scan, file read, plus (2026-12-03) a browser session, hidden-path finder, scoreboard check and a Python proof tool that asks first ([[2026-12-03-agent-tool-layer]]); not yet run live | Run them on Juice Shop on the GPU PC and score against M3; then the scaffolding (recon, hypothesise, exploit, verify) and playbooks; ZAP and a headless browser only if runs show the need |
 | M7 Interface and scheduling | Design baseline set (2026-12-02): full-screen sandbox, slide-out menu of windows, drop-in socket with win checks, tool budget; Run (kill switch, permission prompts), Report, History and scope fence added 2026-12-03; mockup in `docs/design/agent-lab-hud.html`, see [[product-vision]] and [[2026-12-02-agent-lab-hud-redesign]]; no UI code yet | After the loop works: build the real UI starting from `docs/design/agent-lab-hud.html` (keep its look and layout), using the frontend design skills (frontend-design, impeccable, interface-design, ui-ux-pro-max) plus ponytail; wire each window to the real lab |
 | M8 Expert-iteration loop (the core engine) | Not started; targets and the loop are listed on [[data-sources]] | After the M6 tools: Juice Shop scoreboard as the first win-checker |
 
@@ -208,6 +208,8 @@ start the sandbox, run `scripts/check_hardware.py --write` to pick the model, an
 first baseline score. On 2026-11-30 and 2026-12-02 there was no model hardware, so those sessions
 went to the M7 interface design instead ([[2026-11-30-agent-lab-ui-mockup]],
 [[2026-12-02-agent-lab-hud-redesign]]).
+On 2026-12-03, again without model hardware, the M6 tools were built and unit-tested in the cloud
+([[2026-12-03-agent-tool-layer]]), so the GPU PC run can use them straight away.
 **Blocked on:** nothing for the laptop step; the real baseline waits for the GPU PC to be set up
 (as of 2026-11-30). The hardware check replaces "tell Claude your GPU": it reads the card and
 suggests the size.

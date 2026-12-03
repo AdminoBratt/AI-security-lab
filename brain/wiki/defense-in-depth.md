@@ -4,7 +4,7 @@ type: wiki
 tags: [framework, security]
 aliases: [layered security]
 created: 2026-11-27
-updated: 2026-11-29
+updated: 2026-12-03
 source: own thinking
 status: seed
 ---
@@ -34,6 +34,9 @@ harder than beating one. It's the castle with a moat, a wall and a locked keep.
 - The lab's first real run (2026-11-29, [[2026-11-29-laptop-sandbox-proven]]): the tiny model
   asked to fetch example.com, the scope guard refused it, and the model then wrongly reported
   success. The locks held even though the model was wrong, and the audit log showed the truth.
+- The Python proof tool (2026-12-03, [[2026-12-03-agent-tool-layer]]): a guard inside Python
+  refuses out-of-scope connections, but a clever script could slip it, so the operator also
+  approves every script and the sandbox network still has no internet.
 
 ## Connections
 
