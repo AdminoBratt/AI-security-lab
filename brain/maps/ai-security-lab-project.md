@@ -25,13 +25,14 @@ Security is the first vertical that gives it substance, not the ceiling.
 
 ## Status
 
-**Current focus:** the agent reached Juice Shop on my laptop with `qwen3:0.6b` and the report
-now counts only scoreboard-proven breaches (2026-11-30, [[2026-11-30-juice-shop-baseline-run]]; none proven). Next: M3, the first
-baseline score on the GPU PC. **Blocked on** nothing for the laptop step; the
-real baseline waits for the GPU PC to be set up. On 2026-12-03 the M6 tools were built and unit-tested without hardware ([[2026-12-03-agent-tool-layer]]), ready for that run, and so was the M8 training-data plumbing ([[2026-12-03-m8-training-data-plumbing]]). On 2026-11-30 and 2026-12-02 the interface was
-designed instead (mockup only); the 2026-12-02 HUD screen is the design baseline. Status checked at the end of 2026-12-02. After the
-baseline the route is agent first: better attack tools, then the expert-iteration loop, and
-training only on its proven breaches.
+**Current focus:** the first real run on the GPU PC. Everything that doesn't need a model or a
+graphics card is built and merged: the M6 tools and loadouts ([[2026-12-03-agent-tool-layer]]),
+the M8 training-data plumbing ([[2026-12-03-m8-training-data-plumbing]]) and the network lock
+for proof scripts ([[2026-12-03-run-python-network-lock]]). The interface is a finished mockup,
+`docs/design/agent-lab-hud.html` ([[2026-12-02-agent-lab-hud-redesign]]), with no UI code yet.
+**Blocked on** the GPU PC: pull, rebuild, run the isolation check, then record the first
+baseline with the new tools (the laptop baseline proved 0 breaches with `qwen3:0.6b` and no
+tools, [[2026-11-30-juice-shop-baseline-run]]). Status checked 2026-12-03.
 
 The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
 This page doesn't repeat them.
@@ -40,6 +41,8 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-03: **Dated logs are history and stay as written; pages about the present get
+  corrected** when a decision changes ([[2026-12-03-cleanup-dead-code]])
 - 2026-12-03: **Proof scripts are locked by the network, not by Python.** `run_python` scripts run
   in their own `prover` container whose only network holds a scope-checking proxy; the in-Python
   guard is deleted, and `proof` no longer waits for my `y`, so the M8 loop can run unattended
@@ -50,9 +53,9 @@ Newest first. Each links to the log where it was made.
   so any model's own template renders them ([[2026-12-03-m8-training-data-plumbing]])
 
 - 2026-12-03: **M6 tools built without hardware:** a cookie-keeping `browse`, `find_paths`,
-  `check_scoreboard` and a `run_python` proof tool that asks the operator every time and checks
-  network calls inside the script against scope; ZAP and a headless browser left out until runs
-  show the need ([[2026-12-03-agent-tool-layer]])
+  `check_scoreboard` and a `run_python` proof tool (its first in-Python guard was replaced the
+  same day by the network lock above); ZAP and a headless browser left out until runs show the
+  need ([[2026-12-03-agent-tool-layer]])
 - 2026-12-03: **Tools come in loadouts per purpose:** `loadouts/<name>.yaml` lists the tools the
   agent carries for one job; deleting a line removes a tool. The scope guard still decides what
   each tool may touch ([[2026-12-03-agent-tool-layer]])
@@ -79,8 +82,8 @@ Newest first. Each links to the log where it was made.
 - 2026-11-30: **Only the scoreboard proves a breach.** The report lists Juice Shop challenges
   newly solved during the run (breach categories, difficulty 2+); the model's summary and
   findings are marked unverified and `<think>` notes are stripped ([[2026-11-30-juice-shop-baseline-run]])
-- 2026-11-30: **The interface's look is picked: v4 blueprint**, a full command-center screen
-  where tools are equipped into named slots like game gear. Mockup only, no UI code. The
+- 2026-11-30: **The interface's look is picked: the v4 blueprint palette**, with tools equipped
+  into named slots like game gear (the first layout was replaced by the 2026-12-02 baseline). The
   interface stays general-purpose, and the agent-first route is reaffirmed unchanged
   ([[2026-11-30-agent-lab-ui-mockup]])
 - 2026-11-29: **The plumbing is proven on the laptop.** The laptop runs `qwen3:0.6b` (kept in
@@ -156,6 +159,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-03-cleanup-dead-code]]
 - [[2026-12-03-run-python-network-lock]]
 - [[2026-12-03-m8-training-data-plumbing]]
 - [[2026-12-03-agent-tool-layer]]

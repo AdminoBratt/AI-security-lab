@@ -42,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-03-cleanup-dead-code]]: removed a dead shim script and corrected status lines that still described replaced decisions
 - [[2026-12-03-run-python-network-lock]]: proof scripts run in their own container that can only reach a scope proxy; no more yes per script
 - [[2026-12-03-m8-training-data-plumbing]]: M8 plumbing: only proven-breach runs become a training file in chat-with-tools format
 - [[2026-12-03-agent-tool-layer]]: M6 tools: browser session, hidden-path finder, scoreboard check and an approved Python proof tool
