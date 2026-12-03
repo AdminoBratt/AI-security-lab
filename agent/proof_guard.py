@@ -5,9 +5,9 @@
 
 Before the script starts, every network lookup and connection is checked against the scope,
 and starting other programs (curl, a shell) is blocked, so the script can't go around the guard.
-shortcut: a script using ctypes can still bypass these Python-level checks; the operator's
-approval of each script and the sandbox network are the locks behind it. Move to a network
-namespace or a proxy-only container if scripts ever run without approval.
+shortcut: a script can still bypass these Python-level checks (one line: _socket.socket.connect(s, addr),
+or ctypes); the operator's approval of each script and the sandbox network are the locks behind it.
+Move to a network namespace or a proxy-only container before scripts ever run without approval (M8).
 """
 
 import ipaddress

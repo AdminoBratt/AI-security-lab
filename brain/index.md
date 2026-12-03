@@ -42,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-03-m8-training-data-plumbing]]: M8 plumbing: only proven-breach runs become a training file in chat-with-tools format
 - [[2026-12-03-agent-tool-layer]]: M6 tools: browser session, hidden-path finder, scoreboard check and an approved Python proof tool
 - [[2026-12-02-agent-lab-hud-redesign]]: the interface redesigned as a full-screen sandbox with a slide-out menu; new design baseline
 - [[2026-11-30-juice-shop-baseline-run]]: M3 laptop run hit (0 proven breaches); two tool bugs fixed; the drop-in socket and MCP tool sources added to the vision

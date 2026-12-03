@@ -28,7 +28,7 @@ Security is the first vertical that gives it substance, not the ceiling.
 **Current focus:** the agent reached Juice Shop on my laptop with `qwen3:0.6b` and the report
 now counts only scoreboard-proven breaches (2026-11-30, [[2026-11-30-juice-shop-baseline-run]]; none proven). Next: M3, the first
 baseline score on the GPU PC. **Blocked on** nothing for the laptop step; the
-real baseline waits for the GPU PC to be set up. On 2026-12-03 the M6 tools were built and unit-tested without hardware ([[2026-12-03-agent-tool-layer]]), ready for that run. On 2026-11-30 and 2026-12-02 the interface was
+real baseline waits for the GPU PC to be set up. On 2026-12-03 the M6 tools were built and unit-tested without hardware ([[2026-12-03-agent-tool-layer]]), ready for that run, and so was the M8 training-data plumbing ([[2026-12-03-m8-training-data-plumbing]]). On 2026-11-30 and 2026-12-02 the interface was
 designed instead (mockup only); the 2026-12-02 HUD screen is the design baseline. Status checked at the end of 2026-12-02. After the
 baseline the route is agent first: better attack tools, then the expert-iteration loop, and
 training only on its proven breaches.
@@ -38,6 +38,10 @@ This page doesn't repeat them.
 
 ## Key decisions
 
+- 2026-12-03: **Training data is picked by the proof, not by hand.** A run becomes a training
+  example only if its scoreboard proof lists a newly solved challenge; the old `GOOD` marker is
+  gone, and flagged findings never count. Rows use the Hugging Face chat format with tool calls,
+  so any model's own template renders them ([[2026-12-03-m8-training-data-plumbing]])
 Newest first. Each links to the log where it was made.
 
 - 2026-12-03: **M6 tools built without hardware:** a cookie-keeping `browse`, `find_paths`,
@@ -138,7 +142,8 @@ Newest first. Each links to the log where it was made.
   the scope guard (capability 4 on [[product-vision]])
 - Which other vertical to try second once security works, to prove the lab is general-purpose
 - How `run_python` can run without a human approving each script, for the unattended M8 loop
-  (a network namespace or a proxy-only container)
+  (a network namespace or a proxy-only container). Urgent before M8 runs unattended: a one-line
+  `_socket` call gets past today's in-Python guard ([[2026-12-03-m8-training-data-plumbing]])
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
 - Which of my projects to test first (the pilot)
 - What web stack to build the real interface in when M7 starts (the mockup is plain HTML)
@@ -149,6 +154,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-03-m8-training-data-plumbing]]
 - [[2026-12-03-agent-tool-layer]]
 - [[2026-12-02-agent-lab-hud-redesign]]
 - [[2026-11-30-juice-shop-baseline-run]]
