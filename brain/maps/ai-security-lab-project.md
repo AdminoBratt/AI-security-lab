@@ -38,11 +38,16 @@ This page doesn't repeat them.
 
 ## Key decisions
 
+Newest first. Each links to the log where it was made.
+
+- 2026-12-03: **Proof scripts are locked by the network, not by Python.** `run_python` scripts run
+  in their own `prover` container whose only network holds a scope-checking proxy; the in-Python
+  guard is deleted, and `proof` no longer waits for my `y`, so the M8 loop can run unattended
+  ([[2026-12-03-run-python-network-lock]])
 - 2026-12-03: **Training data is picked by the proof, not by hand.** A run becomes a training
   example only if its scoreboard proof lists a newly solved challenge; the old `GOOD` marker is
   gone, and flagged findings never count. Rows use the Hugging Face chat format with tool calls,
   so any model's own template renders them ([[2026-12-03-m8-training-data-plumbing]])
-Newest first. Each links to the log where it was made.
 
 - 2026-12-03: **M6 tools built without hardware:** a cookie-keeping `browse`, `find_paths`,
   `check_scoreboard` and a `run_python` proof tool that asks the operator every time and checks
@@ -141,9 +146,6 @@ Newest first. Each links to the log where it was made.
 - What format a custom tool should take so anyone can add one and it still can't get around
   the scope guard (capability 4 on [[product-vision]])
 - Which other vertical to try second once security works, to prove the lab is general-purpose
-- How `run_python` can run without a human approving each script, for the unattended M8 loop
-  (a network namespace or a proxy-only container). Urgent before M8 runs unattended: a one-line
-  `_socket` call gets past today's in-Python guard ([[2026-12-03-m8-training-data-plumbing]])
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
 - Which of my projects to test first (the pilot)
 - What web stack to build the real interface in when M7 starts (the mockup is plain HTML)
@@ -154,6 +156,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-03-run-python-network-lock]]
 - [[2026-12-03-m8-training-data-plumbing]]
 - [[2026-12-03-agent-tool-layer]]
 - [[2026-12-02-agent-lab-hud-redesign]]

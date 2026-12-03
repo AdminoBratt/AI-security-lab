@@ -37,5 +37,10 @@ RUN git clone --depth 1 https://github.com/semgrep/semgrep-rules /tmp/rules \
  && rm -rf /tmp/rules
 USER tester
 
+# The proof-queue volume takes this folder's owner, so the tester user can write to it.
+USER root
+RUN mkdir -p /workspace/proof-queue && chown tester /workspace/proof-queue
+USER tester
+
 WORKDIR /workspace/lab
 CMD ["sleep", "infinity"]
