@@ -27,10 +27,12 @@ allowed_tests:
   - code_scan   # static analysis of source code (semgrep)
   - sqli        # SQL injection testing (sqlmap)
   - report      # record a finding
+  - proof       # run a short Python proof script (network limited to these targets)
 
 # Test kinds that pause and ask you before running.
 needs_approval:
   - sqli
+  - proof       # you read and approve every script before it runs
 
 # Safety limits.
 max_requests_per_second: 5

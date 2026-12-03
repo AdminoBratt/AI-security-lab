@@ -193,3 +193,118 @@ def test_slow_tool_returns_partial_output_instead_of_hanging():
     from agent.tools import _run
     out = _run([sys.executable, "-c", "import time; print('found-1', flush=True); time.sleep(30)"], timeout=2)
     assert out.startswith("STOPPED") and "found-1" in out
+
+
+# ---- M6 tools: browse, find_paths, check_scoreboard (local fake site, no internet) ----------
+
+@pytest.fixture
+def site(tmp_path):
+    """A tiny local web app: a login form, a cookie, redirects in and out of scope, an SPA fallback."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            pages = {
+                "/": (200, {"Content-Type": "text/html", "Set-Cookie": "sid=abc"},
+                      '<title>Shop</title><a href="/ftp">files</a><form action="/login" method="post">'
+                      '<input name="email"><input name="password"></form><script>x()</script>Welcome'),
+                "/go": (302, {"Location": "/whoami"}, ""),
+                "/away": (302, {"Location": "http://bank.example/"}, ""),
+                "/whoami": (200, {"Content-Type": "text/plain"}, self.headers.get("Cookie", "no cookie")),
+                "/ftp": (200, {"Content-Type": "text/html"}, "<a href='acquisitions.md'>acquisitions.md</a>"),
+            }
+            status, headers, body = pages.get(self.path, (200, {"Content-Type": "text/html"}, "<app-root/>"))
+            self.send_response(status)
+            for k, v in headers.items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body.encode())
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    port = server.server_address[1]
+    scope = Scope.from_dict({"project": "t", "targets": [{"host": "127.0.0.1", "ports": [port]}],
+                             "allowed_tests": ["http", "web_scan"], "max_requests_per_second": 1000})
+    runner = ToolRunner(scope, AuditLog(tmp_path / "runs"))
+    yield runner, f"http://127.0.0.1:{port}"
+    server.shutdown()
+
+
+def test_browse_lists_links_forms_and_keeps_cookies(site):
+    runner, base = site
+    out = runner.run("browse", {"url": base + "/"})
+    assert "Title: Shop" in out and f"{base}/ftp" in out and f"{base}/login" in out
+    assert "email=" in out and "x()" not in out and "Welcome" in out and "Cookies held: sid" in out
+    # the cookie set by the first page is sent on later calls, through either tool
+    assert "sid=abc" in runner.run("browse", {"url": base + "/go"})
+    assert "sid=abc" in runner.run("http_request", {"url": base + "/whoami"})
+
+
+def test_browse_refuses_redirect_out_of_scope(site):
+    runner, base = site
+    assert runner.run("browse", {"url": base + "/away"}).startswith("REFUSED")
+
+
+def test_http_request_keep_headers(site):
+    runner, base = site
+    runner.run("http_request", {"url": base + "/whoami", "headers": {"Authorization": "Bearer t"},
+                                "keep_headers": True})
+    assert runner.session.headers["Authorization"] == "Bearer t"
+
+
+def test_find_paths_skips_spa_fallback(site):
+    runner, base = site
+    out = runner.run("find_paths", {"url": base, "words": ["ftp", "admin", ".git/HEAD"]})
+    assert out.strip().endswith(f"{base}/ftp") and "admin" not in out
+
+
+def test_find_paths_out_of_scope_refused(site):
+    runner, _ = site
+    assert runner.run("find_paths", {"url": "http://bank.example/"}).startswith("REFUSED")
+
+
+def test_check_scoreboard(site, monkeypatch):
+    from agent import agent as agent_mod
+    runner, _ = site
+    monkeypatch.setattr(agent_mod, "juice_shop_solved", lambda scope, url: {"Login Admin"})
+    assert "Login Admin" in runner.run("check_scoreboard", {})
+    monkeypatch.setattr(agent_mod, "juice_shop_solved", lambda scope, url: None)
+    assert "Nothing is proven" in runner.run("check_scoreboard", {})
+
+
+# ---- run_python: proof scripts with the scope guard inside Python ----------------------
+
+def _proof_runner(site, approve):
+    runner, base = site
+    runner.scope.allowed_tests.add("proof")
+    runner.scope.needs_approval.add("proof")
+    runner.approve = approve
+    return runner, base
+
+
+def test_run_python_needs_approval(site):
+    runner, _ = _proof_runner(site, lambda n, a: False)
+    assert runner.run("run_python", {"code": "print('hi')"}).startswith("DENIED")
+
+
+def test_run_python_reaches_in_scope_target(site):
+    runner, base = _proof_runner(site, lambda n, a: True)
+    out = runner.run("run_python", {"code": f"import requests\nprint(requests.get('{base}/whoami').text)"})
+    assert "no cookie" in out
+    assert (runner.audit.dir / "proofs" / "proof-1.py").exists()  # the script is kept as evidence
+
+
+@pytest.mark.parametrize("code", [
+    "import socket\nsocket.create_connection(('127.0.0.1', 1))",          # in-scope host, wrong port
+    "import requests\nrequests.get('http://bank.example/')",               # name not in scope
+    "import socket\ns = socket.socket()\ns.connect(('10.1.2.3', 80))",    # raw IP, not in scope
+    "import subprocess\nsubprocess.run(['curl', 'http://bank.example/'])", # other programs blocked
+    "import os\nos.system('id')",
+])
+def test_run_python_cannot_escape_scope(site, code):
+    runner, _ = _proof_runner(site, lambda n, a: True)
+    assert "REFUSED" in runner.run("run_python", {"code": code})

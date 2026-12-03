@@ -15,9 +15,14 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 import time
+import uuid
 from dataclasses import dataclass
+from html.parser import HTMLParser
+from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import urljoin
 
 import requests
 
@@ -76,8 +81,10 @@ def http_request(runner: "ToolRunner", args: dict) -> str:
     if method not in {"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}:
         raise ScopeError(f"HTTP method {method} not allowed")
     headers = args.get("headers") or {}
+    if args.get("keep_headers"):  # e.g. an Authorization token from a login, reused on every later call
+        runner.session.headers.update(headers)
     body = args.get("body")
-    resp = requests.request(
+    resp = runner.session.request(  # the shared session keeps cookies, so a login sticks
         method,
         url,
         headers=headers,
@@ -88,6 +95,117 @@ def http_request(runner: "ToolRunner", args: dict) -> str:
     )
     head = "\n".join(f"{k}: {v}" for k, v in resp.headers.items())
     return _truncate(f"HTTP {resp.status_code}\n{head}\n\n{resp.text}")
+
+
+class _PageParser(HTMLParser):
+    """Pulls the title, links and forms out of a page so a small model does not have to read raw HTML."""
+
+    def __init__(self):
+        super().__init__()
+        self.title, self.links, self.forms, self.text = "", [], [], []
+        self._in = ""
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ("a", "link", "script", "iframe") and (a.get("href") or a.get("src")):
+            self.links.append(a.get("href") or a.get("src"))
+        elif tag == "form":
+            self.forms.append({"action": a.get("action", ""), "method": (a.get("method") or "GET").upper(),
+                               "inputs": []})
+        elif tag in ("input", "textarea", "select") and self.forms and a.get("name"):
+            self.forms[-1]["inputs"].append(f"{a['name']}={a.get('value', '')}")
+        self._in = tag
+
+    def handle_endtag(self, tag):
+        self._in = ""
+
+    def handle_data(self, data):
+        if self._in == "title":
+            self.title += data.strip()
+        elif self._in not in ("script", "style") and data.strip():
+            self.text.append(data.strip())
+
+
+def browse(runner: "ToolRunner", args: dict) -> str:
+    """GET a page like a browser: keeps cookies, follows redirects only while they stay in scope."""
+    url = args["url"]
+    for _ in range(6):
+        runner.scope.check_url(url)
+        resp = runner.session.get(url, timeout=20, allow_redirects=False)
+        if resp.status_code not in (301, 302, 303, 307, 308) or "location" not in resp.headers:
+            break
+        url = urljoin(url, resp.headers["location"])  # checked against scope at the top of the next pass
+    else:
+        return f"STOPPED: too many redirects, last one pointed to {url}"
+    head = f"HTTP {resp.status_code} {url}\nCookies held: {', '.join(runner.session.cookies.keys()) or 'none'}"
+    if "html" not in resp.headers.get("content-type", ""):
+        return _truncate(f"{head}\n\n{resp.text}")
+    page = _PageParser()
+    page.feed(resp.text)
+    links = sorted({urljoin(url, link) for link in page.links})
+    forms = [{**f, "action": urljoin(url, f["action"])} for f in page.forms]
+    return _truncate(f"{head}\nTitle: {page.title}\n\nLinks:\n" + "\n".join(links) +
+                     f"\n\nForms:\n{json.dumps(forms, indent=1)}\n\nText:\n" + " ".join(page.text))
+
+
+# Common hidden paths. Generic on purpose: a list of answers for one app would teach nothing.
+COMMON_PATHS = ["admin", "administrator", "api", "api-docs", "swagger.json", "swagger-ui", "graphql", "rest",
+                "login", "register", "user", "users", "account", "profile", "dashboard", "config", "settings",
+                "debug", "console", "status", "health", "metrics", "server-status", "backup", "backups",
+                "old", "test", "tmp", "uploads", "files", "ftp", "download", "logs", "log", "private", "secret",
+                ".git/HEAD", ".env", ".htaccess", "robots.txt", "sitemap.xml", "security.txt",
+                ".well-known/security.txt", "phpinfo.php", "web.config", "package.json"]
+
+
+def find_paths(runner: "ToolRunner", args: dict) -> str:
+    """Try common paths on an in-scope site and list the ones that really exist."""
+    base = args["url"].rstrip("/") + "/"
+    runner.scope.check_url(base)
+    words = [str(w).lstrip("/") for w in args.get("words") or COMMON_PATHS][:200]
+    gap = 1.0 / max(runner.scope.max_requests_per_second, 0.1)
+
+    def probe(path: str) -> tuple[int, int]:
+        time.sleep(gap)
+        r = runner.session.get(base + path, timeout=10, allow_redirects=False)
+        return r.status_code, len(r.content)
+
+    # Single-page apps answer every unknown path with the same page; learn that answer and skip it.
+    fallback = probe(f"no-such-page-{uuid.uuid4().hex[:8]}")
+    hits = []
+    for w in words:
+        runner.scope.check_url(base + w)
+        status, size = probe(w)
+        if status != 404 and (status, size) != fallback:
+            hits.append(f"{status}  {size:>7} bytes  {base}{w}")
+    return "\n".join(hits) or f"No paths found among {len(words)} tried."
+
+
+def check_scoreboard(runner: "ToolRunner", args: dict) -> str:
+    """Ask Juice Shop which breach challenges are solved: the agent's way to see if its exploit really worked."""
+    from .agent import juice_shop_solved  # agent.py imports this module, so import late
+    solved = juice_shop_solved(runner.scope, args.get("base_url") or "http://juice-shop:3000")
+    if solved is None:
+        return "Could not read the scoreboard (Juice Shop not in scope or not running). Nothing is proven."
+    return ("Proven breaches solved so far:\n" + "\n".join(sorted(solved))) if solved else \
+        "No breach challenge is solved yet. Nothing is proven."
+
+
+PROOF_TIMEOUT = 60
+PROOF_GUARD = Path(__file__).with_name("proof_guard.py")
+
+
+def run_python(runner: "ToolRunner", args: dict) -> str:
+    """Run a short Python proof script. Its network calls are scope-checked inside the script (proof_guard.py).
+    shortcut: no rate limit inside the script, only the 60 s cap; add one if scripts start hammering targets."""
+    code = str(args["code"])
+    proofs = runner.audit.dir / "proofs"
+    proofs.mkdir(parents=True, exist_ok=True)
+    script = proofs / f"proof-{len(list(proofs.glob('proof-*.py'))) + 1}.py"  # kept as evidence
+    script.write_text(code, encoding="utf-8")
+    rules = proofs / "scope.json"
+    rules.write_text(json.dumps([{"host": t.host, "ports": t.ports} if t.host else
+                                 {"cidr": str(t.cidr), "ports": t.ports} for t in runner.scope.targets]))
+    return _run([sys.executable, "-I", PROOF_GUARD, str(rules), str(script)], timeout=PROOF_TIMEOUT)
 
 
 def _split_host_port(host: str) -> tuple[str, int | None]:
@@ -182,8 +300,22 @@ TOOLS: list[Tool] = [
              "url": {"type": "string"},
              "method": {"type": "string", "description": "GET, POST, PUT, ..."},
              "headers": {"type": "object"},
-             "body": {"description": "string or JSON object"}},
+             "body": {"description": "string or JSON object"},
+             "keep_headers": {"type": "boolean",
+                              "description": "true = send these headers on every later request too (e.g. a token)"}},
           "required": ["url"]}, http_request),
+    Tool("browse", "http", "Open an in-scope page like a browser: keeps cookies, follows in-scope redirects, "
+         "and lists the page's links, forms and text.",
+         {"type": "object", "properties": {"url": {"type": "string"}}, "required": ["url"]}, browse),
+    Tool("find_paths", "web_scan", "Look for hidden pages and files (admin, backup, ftp, .git, ...) on an "
+         "in-scope site. Lists only paths that really exist.",
+         {"type": "object", "properties": {
+             "url": {"type": "string", "description": "site root, e.g. http://juice-shop:3000"},
+             "words": {"type": "array", "items": {"type": "string"}, "description": "optional own list of paths"}},
+          "required": ["url"]}, find_paths),
+    Tool("check_scoreboard", "http", "Check which breach challenges the Juice Shop scoreboard counts as solved. "
+         "Use it after an exploit: only a solved challenge proves a breach.",
+         {"type": "object", "properties": {"base_url": {"type": "string"}}}, check_scoreboard),
     Tool("port_scan", "recon", "Scan given ports on an in-scope host with nmap service detection.",
          {"type": "object", "properties": {
              "host": {"type": "string"},
@@ -200,6 +332,11 @@ TOOLS: list[Tool] = [
              "param": {"type": "string"},
              "data": {"type": "string", "description": "POST body, e.g. email=a&password=b"}},
           "required": ["url"]}, sqli_test),
+    Tool("run_python", "proof", "Run a short Python 3 script to prove an exploit (e.g. log in with stolen data, "
+         "chain several requests). The requests library is available. Network access works only for in-scope "
+         "targets; starting other programs is blocked. Print the evidence. Each script waits for the operator's OK.",
+         {"type": "object", "properties": {"code": {"type": "string", "description": "the full Python script"}},
+          "required": ["code"]}, run_python),
     Tool("code_scan", "code_scan", "Run semgrep static analysis on an in-scope source folder.",
          {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}, code_scan),
     Tool("read_file", "code_scan", "Read a file or list a folder inside the allowed code paths.",
@@ -226,6 +363,7 @@ class ToolRunner:
         self.approve = approve or (lambda name, args: False)  # default: deny anything needing approval
         self.tools = {t.name: t for t in (tools or TOOLS)}
         self.findings: list[dict] = []
+        self.session = requests.Session()  # one "browser" per run, shared by http_request and browse
         self._last_call = 0.0
 
     def schemas(self) -> list[dict]:
