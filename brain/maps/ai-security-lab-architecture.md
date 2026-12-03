@@ -29,7 +29,12 @@ flowchart LR
     guard -.->|refused| agent
     tools --> targets["Targets<br/>practice apps + your projects"]
     tools --> agent
+    tools -->|proof script| prover
   end
+  subgraph proofnet["'proof' network: prover + proxy only"]
+    prover["Prover<br/>runs Python proofs"] --> pproxy{"Scope proxy<br/>agent/proof_proxy.py"}
+  end
+  pproxy -->|in scope only| targets
   agent --> audit[("Audit log<br/>runs/")]
   agent --> reports[("Reports<br/>reports/")]
   reports --> evalbox["Benchmark<br/>eval/"]
@@ -57,7 +62,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Scope guard | `agent/scope.py`, `scope.yaml`, `scope.d/` | The second lock: every tool call is checked against the list of what I own; risky test kinds wait for my `y` | Tool runner |
 | Tool runner and tools | `agent/tools.py`, `toolbox/` | Runs http requests and a cookie-keeping browse session, port scans, nuclei, a hidden-path finder, sqlmap, semgrep and a scoreboard check inside the toolbox container, with rate limits | Targets |
 | Loadouts and MCP plug | `loadouts/*.yaml`, `--loadout`, `agent/mcp.py` | The agent's bag of tools for one job (e.g. web breach, code review); delete a line to take a tool out. Without one it carries every tool. A bag can also borrow tools from an MCP server started inside the sandbox; each such call asks me first. Only decides what the agent sees, never what it may touch | Tool runner |
-| Proof sandbox | `agent/proof_guard.py` | Runs the model's Python proof scripts after my `y`; checks every connection in the script against scope and blocks other programs; keeps each script in `runs/<run-id>/proofs/` | Targets |
+| Proof sandbox | `prover` and `proof-proxy` services, `agent/prover.py`, `agent/proof_proxy.py` | Runs the model's Python proof scripts in their own container, handed over through the `proof-queue` volume. That container sits alone on the internal `proof` network with the scope proxy, which forwards a request only if `scope.yaml` allows it. No `y` needed; keeps each script in `runs/<run-id>/proofs/` | Targets, through the proxy |
 | Audit log | `agent/audit.py` → `runs/<run-id>/` | Records every model message and tool call; saves the transcript, the tool list the model saw, and the scoreboard proof | Training (only runs with a proof become examples) |
 | Targets | `juice-shop`, `dvwa`, `targets/`, `code/` | Practice apps, plus copies of my own projects added with `scripts/add_target.py` | Attacked by tools |
 | Reports | `reports/` | Proven breaches (challenges newly solved on the Juice Shop scoreboard), then the model's unverified summary and findings | Me, benchmark |
@@ -70,8 +75,9 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 - **Two independent locks** ([[defense-in-depth]]): the network blocks the internet even if
   the scope guard has a bug, and the scope guard blocks out-of-scope targets *inside* the
-  network. Never weaken either. Python proof scripts get a third: the guard inside Python plus
-  my approval of each script.
+  network. Never weaken either. Python proof scripts are fenced by the network too: they run in
+  the `prover`, which can reach only the scope proxy, so no trick inside Python gets out.
+  `scripts/check_isolation.py` checks that.
 - **Target content is data, not instructions.** Pages and code the agent reads can try to trick
   the model, which is why the locks live outside the model.
 - **Private stays local.** `runs/`, `reports/`, `code/`, `scope.d/*.yaml`, `targets/*.compose.yml`,

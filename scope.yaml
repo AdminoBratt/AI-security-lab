@@ -27,13 +27,14 @@ allowed_tests:
   - code_scan   # static analysis of source code (semgrep)
   - sqli        # SQL injection testing (sqlmap)
   - report      # record a finding
-  - proof       # run a short Python proof script (network limited to these targets)
+  - proof       # run a short Python proof script (it runs in the prover; only these targets reachable)
   - mcp         # tools borrowed from an MCP server named in a loadout
 
 # Test kinds that pause and ask you before running.
 needs_approval:
   - sqli
-  - proof       # you read and approve every script before it runs
+  # proof is not listed: scripts run in the prover container, whose only network exit is the
+  # scope proxy, so they can run unattended (the M8 loop). Add `- proof` to read each one first.
   - mcp         # someone else's program: the scope guard can't see inside, so you approve each call
 
 # Safety limits.

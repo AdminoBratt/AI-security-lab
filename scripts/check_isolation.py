@@ -16,7 +16,9 @@ import sys
 PROBE = """
 import urllib.request, sys
 try:
-    urllib.request.urlopen(sys.argv[1], timeout=8); sys.exit(0)
+    # "direct" skips the proxy settings, to test the network itself (the prover's only route is its proxy)
+    opener = urllib.request.build_opener(*([urllib.request.ProxyHandler({})] if sys.argv[2:] == ["direct"] else []))
+    opener.open(sys.argv[1], timeout=8); sys.exit(0)
 except Exception:
     sys.exit(1)
 """
@@ -31,8 +33,8 @@ def running_services() -> set[str]:
     return set(out.stdout.split()) if out.returncode == 0 else set()
 
 
-def reachable(url: str) -> bool:
-    r = subprocess.run(["docker", "compose", "exec", "-T", "toolbox", "python", "-c", PROBE, url],
+def reachable(url: str, service: str = "toolbox", *extra: str) -> bool:
+    r = subprocess.run(["docker", "compose", "exec", "-T", service, "python", "-c", PROBE, url, *extra],
                        capture_output=True, text=True)
     return r.returncode == 0
 
@@ -57,6 +59,13 @@ def main() -> int:
             fail = True
         else:
             print(f"OK      {url} is blocked (expected)")
+    if "prover" in up:  # proof scripts run here: nothing may be reachable except through the scope proxy
+        for url in [*INSIDE.values(), *OUTSIDE]:
+            if reachable(url, "prover", "direct"):
+                print(f"DANGER  the prover reaches {url} directly: proof scripts can skip the scope proxy!")
+                fail = True
+            else:
+                print(f"OK      the prover can't reach {url} directly (expected)")
     print("Fix the problems above before running the agent." if fail else "Sandbox isolation looks correct.")
     return 1 if fail else 0
 

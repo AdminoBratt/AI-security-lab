@@ -13,9 +13,9 @@ asks for approval when needed, rate-limits, and writes everything to the audit l
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
-import sys
 import time
 import uuid
 from dataclasses import dataclass
@@ -191,21 +191,31 @@ def check_scoreboard(runner: "ToolRunner", args: dict) -> str:
 
 
 PROOF_TIMEOUT = 60
-PROOF_GUARD = Path(__file__).with_name("proof_guard.py")
+PROOF_QUEUE = Path(os.environ.get("PROOF_QUEUE", "/workspace/proof-queue"))  # shared with the prover container
 
 
 def run_python(runner: "ToolRunner", args: dict) -> str:
-    """Run a short Python proof script. Its network calls are scope-checked inside the script (proof_guard.py).
-    shortcut: no rate limit inside the script, only the 60 s cap; add one if scripts start hammering targets."""
+    """Run a short Python proof script in the prover container, whose only way out is the scope proxy
+    (agent/prover.py, agent/proof_proxy.py). With no prover running, nothing runs."""
     code = str(args["code"])
     proofs = runner.audit.dir / "proofs"
     proofs.mkdir(parents=True, exist_ok=True)
     script = proofs / f"proof-{len(list(proofs.glob('proof-*.py'))) + 1}.py"  # kept as evidence
     script.write_text(code, encoding="utf-8")
-    rules = proofs / "scope.json"
-    rules.write_text(json.dumps([{"host": t.host, "ports": t.ports} if t.host else
-                                 {"cidr": str(t.cidr), "ports": t.ports} for t in runner.scope.targets]))
-    return _run([sys.executable, "-I", PROOF_GUARD, str(rules), str(script)], timeout=PROOF_TIMEOUT)
+    if not PROOF_QUEUE.is_dir():
+        return "ERROR: the prover is not running, so proof scripts can't run. Start the sandbox: docker compose up -d"
+    job = PROOF_QUEUE / f"{runner.audit.run_id}-{script.stem}.py"
+    job.with_suffix(".tmp").write_text(code, encoding="utf-8")
+    job.with_suffix(".tmp").rename(job)  # the prover only picks up whole scripts
+    out = job.with_suffix(".out")
+    deadline = time.monotonic() + PROOF_TIMEOUT + 15
+    while not out.exists():
+        if time.monotonic() > deadline:
+            return "ERROR: no answer from the prover. Is its container running? (docker compose ps)"
+        time.sleep(0.2)
+    text = out.read_text(encoding="utf-8")
+    out.unlink()
+    return _truncate(text)
 
 
 def _split_host_port(host: str) -> tuple[str, int | None]:
@@ -333,8 +343,8 @@ TOOLS: list[Tool] = [
              "data": {"type": "string", "description": "POST body, e.g. email=a&password=b"}},
           "required": ["url"]}, sqli_test),
     Tool("run_python", "proof", "Run a short Python 3 script to prove an exploit (e.g. log in with stolen data, "
-         "chain several requests). The requests library is available. Network access works only for in-scope "
-         "targets; starting other programs is blocked. Print the evidence. Each script waits for the operator's OK.",
+         "chain several requests). The requests library is available. Only HTTP(S) to in-scope targets works, "
+         "through a proxy that is already set for requests and urllib; raw sockets reach nothing. Print the evidence.",
          {"type": "object", "properties": {"code": {"type": "string", "description": "the full Python script"}},
           "required": ["code"]}, run_python),
     Tool("code_scan", "code_scan", "Run semgrep static analysis on an in-scope source folder.",
