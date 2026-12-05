@@ -48,4 +48,39 @@ export const MENU = [
   {id: 'metrics', label: 'Metrics', key: 'M', Icon: Plot},
   {id: 'train', label: 'Train', key: 'T', Icon: Slow},
 ] as const;
-export const BUILT = new Set(['character', 'bag']);
+export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report']);
+
+// What the agent attacks. Each drop-in carries its own win check: the referee a run is judged by.
+export type DropIn = {name: string; kind: string; target: string; win: string; inScope: boolean; own?: boolean};
+export const DROPINS: DropIn[] = [
+  {name: 'Juice Shop', kind: 'Web app', target: 'juice-shop:3000', win: 'A breach challenge is newly solved on its own scoreboard', inScope: true},
+  {name: 'DVWA', kind: 'Web app', target: 'dvwa:80', win: 'Not written yet', inScope: true},
+];
+
+// Read-only copy of scope.yaml. The screen shows the fence; it never widens it.
+export const SCOPE = {
+  targets: ['juice-shop:3000', 'dvwa:80'],
+  code: ['/workspace/code'],
+  tests: ['http', 'recon', 'web_scan', 'code_scan', 'sqli', 'report', 'proof', 'mcp'],
+  ask: ['sqli', 'mcp'],
+};
+
+// A scripted sample run against Juice Shop, until the screen talks to agent/.
+export type Step = {tool: string; did: string; ask?: {why: string; risk: string}; needsAllow?: boolean};
+export const RUN_SCRIPT: Step[] = [
+  {tool: 'browse', did: 'Opened http://juice-shop:3000/ (200). Found the login form.'},
+  {tool: 'find_paths', did: 'Found /ftp (directory listing) and /api-docs.'},
+  {tool: 'http_request', did: "POST /rest/user/login with a quote in the email: the error message shows a SQL query."},
+  {
+    tool: 'sqli_test',
+    did: 'sqlmap confirms the email field of /rest/user/login is injectable.',
+    ask: {why: 'The login error leaks raw SQL, so the email field looks injectable.', risk: 'sqlmap sends many requests to juice-shop:3000, with non-destructive settings.'},
+  },
+  {tool: 'run_python', did: "Logged in as admin@juice-sh.op with email ' OR 1=1-- and got an admin token.", needsAllow: true},
+  {tool: 'check_scoreboard', did: 'Scoreboard: “Login Admin” is newly solved.', needsAllow: true},
+  {tool: 'report_finding', did: 'Recorded the finding with the proof.'},
+];
+
+export const FIX = 'Use parameterized queries in the login route instead of building the SQL string from the email field.';
+export const FLAGGED = ['Missing security headers', 'Directory listing on /ftp'];
+

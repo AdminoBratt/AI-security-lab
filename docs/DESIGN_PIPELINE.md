@@ -32,7 +32,7 @@ so fetch only the picks.
 ## How a design thread runs
 
 1. **Read the picks.** Admino saves what they like on 21st.dev (components, themes, templates)
-   into a bookmark list named **`agent-lab`**. The thread reads it with the 21st connector
+   into a bookmark list named **`AI-LAB`**. The thread reads it with the 21st connector
    (`list_bookmark_lists`, then `get_bookmark_list`). No picks yet: show options with
    `search_picker` and let Admino choose; never pick the look alone.
 2. **Lay out from the reference.** Rebuild the layout and windows of `design/agent-lab-hud.html`.
@@ -60,6 +60,13 @@ npm run build    # type check + bundle; CI runs this on every push
   shadows with vivid glow). Change colours or fonts there, then run
   `npx astryx theme build src/themes/arcane/arcaneTheme.ts`; never in page code.
 - **The picks** in use: Particle Galaxy (arena) and Gradient Orb (the agent), in `ui/src/`.
+  Admino's bookmark list is now called **`AI-LAB`** (it replaced `agent-lab`).
+- **Waiting to be fetched** (the free plan's 2 fetches a day ran out). A placeholder stands in until
+  the next thread fetches it with `get_component`:
+
+  | Pick | 21st id | Where it goes | Placeholder now |
+  | --- | --- | --- | --- |
+  | [R3F Blob](https://21st.dev/@uilayout.contact/components/r3f-blob) | 4331 | The Socket drop-in in the arena, beside the agent orb and joined to it by a beam (`.dropin-orb` in `ui/src/App.tsx`). Needs `@react-three/drei` | A teal Gradient Orb |
 - `astryx init` wrote its guide to `ui/AGENTS.md`; it points agents at the Astryx CLI.
 - Window frames, the bag grid and the menu are custom-built around Astryx components, because
   Astryx has no game window. `astryx doctor` warns about those raw elements; that is expected.

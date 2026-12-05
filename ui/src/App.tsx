@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useState, type ReactNode} from 'react';
 import {Text} from '@astryxdesign/core/Text';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Badge} from '@astryxdesign/core/Badge';
@@ -6,22 +6,33 @@ import {StatusDot} from '@astryxdesign/core/StatusDot';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {Selector} from '@astryxdesign/core/Selector';
 import {Kbd} from '@astryxdesign/core/Kbd';
+import {Button} from '@astryxdesign/core/Button';
+import {TextInput} from '@astryxdesign/core/TextInput';
+import {Banner} from '@astryxdesign/core/Banner';
 import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
 import {Window} from './Window';
-import {BUILT, MENU, MODELS, SLOTS, TOOLS, type Slot} from './data';
+import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SCOPE, SLOTS, TOOLS, type DropIn, type Slot} from './data';
 
 const GALAXY: [string, string, string] = ['#6a3fe0', '#2fc8a6', '#c04fd8']; // arcane violet, spectral teal, rift magenta
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type WinId = 'character' | 'bag';
-const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}};
+type WinId = 'character' | 'bag' | 'socket' | 'run' | 'report';
+const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}};
+type RunState = 'idle' | 'running' | 'paused' | 'asking' | 'done' | 'stopped';
+const RUN_LABEL: Record<RunState, string> = {idle: 'idle', running: 'running', paused: 'paused', asking: 'waiting for you', done: 'finished', stopped: 'stopped'};
 
 export default function App() {
   const [open, setOpen] = useState<WinId[]>([]); // last = in front
   const [pos, setPos] = useState(START);
   const [equipped, setEquipped] = useState(() => new Set(['find_paths', 'sqli_test', 'browse', 'run_python', 'check_scoreboard', 'report_finding', 'web-breach brief']));
   const [model, setModel] = useState('qwen3:4b');
+  const [dropins, setDropins] = useState(DROPINS);
+  const [socket, setSocket] = useState<DropIn | null>(null);
+  const [draft, setDraft] = useState({name: '', target: '', win: '', own: ''});
+  const [run, setRun] = useState<RunState>('idle');
+  const [step, setStep] = useState(0); // steps finished
+  const [allowed, setAllowed] = useState<boolean | null>(null); // the answer to the risky-step card
 
   const toggle = (id: WinId) => setOpen((o) => (o.at(-1) === id ? o.filter((w) => w !== id) : [...o.filter((w) => w !== id), id]));
   const front = (id: WinId) => setOpen((o) => [...o.filter((w) => w !== id), id]);
@@ -37,6 +48,52 @@ export default function App() {
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
   }, []);
+
+  // Sample run: one scripted step at a time; a step that needs approval stops and asks.
+  useEffect(() => {
+    if (run !== 'running') return;
+    const t = setTimeout(() => {
+      const next = RUN_SCRIPT[step];
+      if (!next) {
+        setRun('done');
+        front('report');
+      } else if (next.ask && allowed === null) setRun('asking');
+      else setStep(step + 1);
+    }, still ? 300 : 1100);
+    return () => clearTimeout(t);
+  }, [run, step, allowed]);
+
+  const blocker = !socket
+    ? 'Plug a drop-in into the Socket first.'
+    : !socket.inScope
+      ? `${socket.target} is not in scope.yaml. Add it with scripts/add_target.py first; this screen can't widen the fence.`
+      : socket.win === 'Not written yet'
+        ? `${socket.name} has no win check yet, so a run couldn't be judged.`
+        : socket.name !== 'Juice Shop'
+          ? 'Only the Juice Shop sample run exists until the screen is wired to the lab.'
+          : null;
+  const start = () => {
+    setStep(0);
+    setAllowed(null);
+    setRun('running');
+  };
+  const answer = (yes: boolean) => {
+    setAllowed(yes);
+    setStep((n) => n + 1);
+    setRun('running');
+  };
+  const skipped = (i: number) => allowed === false && (RUN_SCRIPT[i].ask || RUN_SCRIPT[i].needsAllow);
+  const proven = run === 'done' && allowed === true;
+  const addOwn = () => {
+    const d = {name: draft.name.trim(), kind: 'My project', target: draft.target.trim(), win: draft.win.trim(), inScope: SCOPE.targets.includes(draft.target.trim()), own: true};
+    setDropins((l) => [...l, d]);
+    setDraft({name: '', target: '', win: '', own: ''});
+  };
+  const plug = (d: DropIn | null) => {
+    setSocket(d);
+    setRun('idle');
+    setStep(0);
+  };
 
   const budget = MODELS.find((m) => m.name === model)!.budget;
   const over = equipped.size > budget;
@@ -62,10 +119,15 @@ export default function App() {
     );
   };
 
-  const windows = {
-    character: (
-      <Window key="character" title="Character" hotkey="C" width={640} pos={pos.character} z={10 + open.indexOf('character')}
-        onMove={(p) => setPos((o) => ({...o, character: p}))} onFocus={() => front('character')} onClose={() => close('character')}>
+  const win = (id: WinId, title: string, hotkey: string, width: number, body: ReactNode) => (
+    <Window key={id} title={title} hotkey={hotkey} width={width} pos={pos[id]} z={10 + open.indexOf(id)}
+      onMove={(p) => setPos((o) => ({...o, [id]: p}))} onFocus={() => front(id)} onClose={() => close(id)}>
+      {body}
+    </Window>
+  );
+
+  const windows: Record<WinId, ReactNode> = {
+    character: win('character', 'Character', 'C', 640, <>
         <div className="sheet">
           <div className="slots">{(['Recon', 'Exploit', 'Shell'] as Slot[]).map(slot)}</div>
           <div className="sheet-core">
@@ -78,13 +140,10 @@ export default function App() {
         </div>
         <div className="sheet-foot">
           <Selector label="Model" value={model} onChange={(v: string) => setModel(v)} options={MODELS.map((m) => ({value: m.name, label: `${m.name} · budget ${m.budget}`}))} />
-          <Text type="supporting" color="secondary">Weights: base model, no adapter yet. Temperature 0.2.</Text>
+          <Text type="supporting" color="secondary">Weights: base model, no adapter yet. Temperature 0.2. Plugged in: {socket?.name ?? "nothing"}.</Text>
         </div>
-      </Window>
-    ),
-    bag: (
-      <Window key="bag" title="Bag" hotkey="B" width={460} pos={pos.bag} z={10 + open.indexOf('bag')}
-        onMove={(p) => setPos((o) => ({...o, bag: p}))} onFocus={() => front('bag')} onClose={() => close('bag')}>
+      </>),
+    bag: win('bag', 'Bag', 'B', 460, <>
         <Text type="supporting" color="secondary">Click a tool to equip or unequip it.</Text>
         <ul className="bag-grid">
           {TOOLS.map((t) => {
@@ -104,26 +163,106 @@ export default function App() {
           <Text type="supporting" color="secondary">None yet. A tool from an MCP server asks you before every call.</Text>
           <Text type="supporting" color={over ? 'accent' : 'secondary'}>{equipped.size} equipped, budget {budget}</Text>
         </div>
-      </Window>
-    ),
+      </>),
+    socket: win('socket', 'Socket', 'S', 520, <>
+      <Text type="supporting" color="secondary">What the agent attacks. Each drop-in carries its own win check, the referee that decides if a run proved a breach.</Text>
+      <ul className="rows">
+        {dropins.map((d) => (
+          <li key={d.name} className="row" data-live={socket?.name === d.name}>
+            <span className="row-text">
+              <Text type="label">{d.name}</Text>
+              <Text type="supporting" color="secondary">{d.kind}, {d.target}{d.inScope ? '' : ', not in scope'}</Text>
+              <Text type="supporting" color="secondary">Win check: {d.win}</Text>
+            </span>
+            {socket?.name === d.name
+              ? <Button label="Unplug" variant="secondary" size="sm" onClick={() => plug(null)} />
+              : <Button label="Plug in" variant="secondary" size="sm" isDisabled={run === 'running' || run === 'asking'} onClick={() => plug(d)} />}
+          </li>
+        ))}
+      </ul>
+      {socket?.own && (
+        <TextInput label={`Win check for ${socket.name}`} value={socket.win} onChange={(v) => {
+          setSocket({...socket, win: v});
+          setDropins((l) => l.map((d) => (d.name === socket.name ? {...d, win: v} : d)));
+        }} />
+      )}
+      <div className="group">
+        <Text type="label">Add one of my own projects</Text>
+        <TextInput label="Name" value={draft.name} onChange={(v) => setDraft({...draft, name: v})} />
+        <TextInput label="Target (host:port)" value={draft.target} onChange={(v) => setDraft({...draft, target: v})} />
+        <TextInput label="Win check" description="How the lab can tell the agent got in, e.g. it read the admin page" value={draft.win} onChange={(v) => setDraft({...draft, win: v})} />
+        <TextInput label='Type "I own this"' value={draft.own} onChange={(v) => setDraft({...draft, own: v})} />
+        <Button label="Add drop-in" variant="secondary" isDisabled={!draft.name.trim() || !draft.target.trim() || !draft.win.trim() || draft.own.trim().toLowerCase() !== 'i own this' || dropins.some((d) => d.name === draft.name.trim())} onClick={addOwn} />
+      </div>
+      <div className="group">
+        <Text type="label">Scope fence (read-only, from scope.yaml)</Text>
+        <Text type="supporting" color="secondary">Targets: {SCOPE.targets.join(', ')}. Code: {SCOPE.code.join(', ')}.</Text>
+        <Text type="supporting" color="secondary">Allowed tests: {SCOPE.tests.join(', ')}. Asks you first: {SCOPE.ask.join(', ')}.</Text>
+      </div>
+    </>),
+    run: win('run', 'Run', 'R', 440, <>
+      <Text type="supporting" color="secondary">{socket ? `Target: ${socket.name}. Win check: ${socket.win}` : 'No drop-in plugged in.'}</Text>
+      <div className="actions">
+        {run === 'running' || run === 'asking'
+          ? <Button label="Pause" variant="secondary" isDisabled={run === 'asking'} onClick={() => setRun('paused')} />
+          : run === 'paused'
+            ? <Button label="Resume" variant="primary" onClick={() => setRun('running')} />
+            : <Button label={run === 'idle' ? 'Start' : 'Run again'} variant="primary" isDisabled={!!blocker} onClick={start} />}
+        <Button label="Stop" variant="destructive" isDisabled={!['running', 'paused', 'asking'].includes(run)} onClick={() => { setRun('stopped'); front('report'); }} />
+      </div>
+      {blocker && run === 'idle' && <Text type="supporting" color="secondary">{blocker}</Text>}
+      {run === 'asking' && (
+        <Banner status="warning" title={`The agent wants to run ${RUN_SCRIPT[step].tool}`} description={<>{RUN_SCRIPT[step].ask!.why} Risk: {RUN_SCRIPT[step].ask!.risk}</>}
+          endContent={<div className="actions"><Button label="Allow once" variant="primary" size="sm" onClick={() => answer(true)} /><Button label="Deny" variant="secondary" size="sm" onClick={() => answer(false)} /></div>} />
+      )}
+      <ol className="log">
+        {RUN_SCRIPT.slice(0, step).map((s, i) => (
+          <li key={i}><Text type="label">{s.tool}</Text> <Text type="supporting" color="secondary">{skipped(i) ? 'Skipped: you denied it.' : s.did}</Text></li>
+        ))}
+      </ol>
+    </>),
+    report: win('report', 'Report', 'P', 520, run === 'done' || run === 'stopped' ? <>
+      <Heading level={3}>{proven ? 'Breach proven' : run === 'stopped' ? 'Stopped by you: nothing proven' : 'No breach proven'}</Heading>
+      <Text type="supporting" color="secondary">{socket?.name}. Win check: {socket?.win}</Text>
+      {proven && <>
+        <div className="group"><Text type="label">Proof</Text><Text>“Login Admin” went from unsolved to solved on the Juice Shop scoreboard during this run.</Text></div>
+        <div className="group">
+          <Text type="label">How it got in</Text>
+          <ol className="log">{RUN_SCRIPT.map((s, i) => <li key={i}><Text type="label">{s.tool}</Text> <Text type="supporting" color="secondary">{s.did}</Text></li>)}</ol>
+        </div>
+        <div className="group"><Text type="label">What to fix</Text><Text>{FIX}</Text></div>
+      </>}
+      <div className="group">
+        <Text type="label">Flagged only (does not count)</Text>
+        <ul className="log">{[...FLAGGED, ...(proven ? [] : ['SQL error message on /rest/user/login, not followed up'])].map((f) => <li key={f}><Text type="supporting" color="secondary">{f}</Text></li>)}</ul>
+      </div>
+      <div className="actions"><Button label="Rerun to check my fix" variant="secondary" isDisabled={!!blocker} onClick={() => { start(); front('run'); }} /></div>
+    </> : <Text type="supporting" color="secondary">No finished run yet. The report opens here when a run ends.</Text>),
   };
 
   return (
     <main className="hud">
       <ParticleGalaxy colors={GALAXY} still={still} />
       <div className="arena" aria-label="Arena">
-        <div className="arena-orb"><GradientOrb hue={-30} still={still} /></div>
-        <Text type="label" color="secondary">Socket empty</Text>
-        <Text type="supporting" color="secondary">Plug in a drop-in to give the agent something to attack.</Text>
+        <div className="arena-pair" data-live={!!socket} data-run={run}>
+          <div className="arena-orb"><GradientOrb hue={-30} still={still} /></div>
+          {socket && <>
+            <span className="beam" aria-hidden="true" />
+            {/* shortcut: placeholder for the R3F Blob pick (21st id 4331), swap it in once it can be fetched */}
+            <div className="dropin-orb"><GradientOrb hue={140} still={still} /></div>
+          </>}
+        </div>
+        <Text type="label" color="secondary">{socket ? `${socket.name} plugged in` : 'Socket empty'}</Text>
+        <Text type="supporting" color="secondary">{socket ? `Win check: ${socket.win}` : 'Plug in a drop-in to give the agent something to attack.'}</Text>
       </div>
 
       <header className="topbar">
         <Heading level={1}>Agent Lab</Heading>
         <span className="chip"><StatusDot variant="neutral" label="Sandbox offline" /><Text type="label">Sandbox offline</Text></span>
         <span className="chip"><StatusDot variant="success" label="Scope guard on" /><Text type="label">Scope guard on</Text></span>
-        <span className="chip"><Text type="label" color="secondary">Socket</Text><Text type="label">empty</Text></span>
+        <span className="chip"><Text type="label" color="secondary">Socket</Text><Text type="label">{socket?.name ?? 'empty'}</Text></span>
         <span className="chip"><Text type="label" color="secondary">Model</Text><Text type="label">{model}</Text></span>
-        <span className="chip"><Text type="label" color="secondary">Run</Text><Text type="label">idle</Text></span>
+        <span className="chip"><Text type="label" color="secondary">Run</Text><Text type="label">{RUN_LABEL[run]}</Text></span>
         <Badge variant="warning" label="Sample data" />
       </header>
 
