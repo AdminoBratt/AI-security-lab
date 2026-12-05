@@ -83,6 +83,14 @@ verdict, and tell them the verdict and why. Judge it by the questions at the top
 catalog. Raw data goes in `training/data/raw/<slug>/`, never in the brain or on GitHub. If you learn
 a lasting fact about the project, put it in the brain, not only in chat.
 
+## Design pipeline (interface work)
+
+Any interface or design work (M7) follows [docs/DESIGN_PIPELINE.md](docs/DESIGN_PIPELINE.md):
+the owner's 21st.dev picks set the look, Astryx gives the components, hairline the icons, Hallmark
+and unslop check the result, ponytail keeps it small. The plugins are switched on in
+`.claude/settings.json`. `docs/design/agent-lab-hud.html` is a **layout reference only**: copy its
+layout and windows, never its colours, fonts or effects. Don't pick the look for the owner.
+
 ## Pull requests
 
 CI is the merge gate (`.github/workflows/`). Every PR description needs a `Ponytail applied: ...`

@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [plan, milestones, roadmap ai security tester]
 created: 2026-11-27
-updated: 2026-12-03
+updated: 2026-12-05
 status: growing
 ---
 
@@ -195,11 +195,12 @@ session (rule in the repo's `CLAUDE.md`).
 | M4 Warm-up datasets (optional) | Builder built (`training/prepare_dataset.py`); 4 datasets judged, none fit for training | Only if a warm-up helps; not a prerequisite |
 | M5 Fine-tune on the loop's wins | Script built (`training/train_qlora.py`) | Runs inside the M8 loop, on kept proven-breach transcripts |
 | M6 Attack tools (pulled forward) and fix loop | Tools mostly built: http, nmap, nuclei, sqlmap, code scan, file read, plus (2026-12-03) a browser session, hidden-path finder, scoreboard check and a Python proof tool locked in its own network ([[2026-12-03-run-python-network-lock]]) ([[2026-12-03-agent-tool-layer]]); not yet run live | Run them on Juice Shop on the GPU PC and score against M3; then the scaffolding (recon, hypothesise, exploit, verify) and playbooks; ZAP and a headless browser only if runs show the need |
-| M7 Interface and scheduling | Design baseline set (2026-12-02): full-screen sandbox, slide-out menu of windows, drop-in socket with win checks, tool budget; Run (kill switch, permission prompts), Report, History and scope fence added 2026-12-03; mockup in `docs/design/agent-lab-hud.html`, see [[product-vision]] and [[2026-12-02-agent-lab-hud-redesign]]; no UI code yet | After the loop works: build the real UI starting from `docs/design/agent-lab-hud.html` (keep its look and layout), using the frontend design skills (frontend-design, impeccable, interface-design, ui-ux-pro-max) plus ponytail; wire each window to the real lab |
+| M7 Interface and scheduling | Design baseline set (2026-12-02): full-screen sandbox, slide-out menu of windows, drop-in socket with win checks, tool budget; Run (kill switch, permission prompts), Report, History and scope fence added 2026-12-03; mockup in `docs/design/agent-lab-hud.html`, see [[product-vision]] and [[2026-12-02-agent-lab-hud-redesign]]; 2026-12-05: the mockup is a layout reference only (its look is dropped) and the design pipeline is set up (`docs/DESIGN_PIPELINE.md`, [[2026-12-05-design-pipeline]]); no UI code yet | Now, in parallel with the backend runs on the GPU PC: I save my 21st.dev picks in the `agent-lab` bookmark list, then the first M7 thread creates the React app and builds the HUD layout through the pipeline; wire each window to the real lab |
 | M8 Expert-iteration loop (the core engine) | Plumbing built (2026-12-03, [[2026-12-03-m8-training-data-plumbing]]): each run saves its transcript and tool list, `training/prepare_dataset.py` keeps only runs whose scoreboard proof shows a newly solved challenge, and writes them as Hugging Face chat rows with tool calls that `train_qlora.py` reads; not run live | The proof scripts' network lock is built too ([[2026-12-03-run-python-network-lock]]), so runs no longer need my `y` per script. Next on the GPU PC: many runs, build the dataset, fine-tune, score |
 
 **Work order (2026-11-28):** M3 → M6 tools → M8 loop (with M5 inside it) → M6 fixes → M7.
-M4 is optional. Why: see the strategy section above.
+M4 is optional. Why: see the strategy section above. Since 2026-12-05 the M7 interface is built in
+parallel in the cloud, while the backend runs happen on the GPU PC ([[2026-12-05-design-pipeline]]).
 
 **Current focus:** M3. The laptop run against Juice Shop is done ([[2026-11-30-juice-shop-baseline-run]]): the scope guard allowed
 it, the report now counts only breaches the scoreboard proves and hides `<think>` notes, and
