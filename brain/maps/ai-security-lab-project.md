@@ -30,7 +30,8 @@ graphics card is built and merged: the M6 tools and loadouts ([[2026-12-03-agent
 the M8 training-data plumbing ([[2026-12-03-m8-training-data-plumbing]]) and the network lock
 for proof scripts ([[2026-12-03-run-python-network-lock]]). The interface has a layout mockup,
 `docs/design/agent-lab-hud.html` ([[2026-12-02-agent-lab-hud-redesign]]), and since 2026-12-05 a
-design pipeline for the real build ([[2026-12-05-design-pipeline]]); no UI code yet.
+design pipeline for the real build ([[2026-12-05-design-pipeline]]). The first real interface is
+built in `ui/`: arena, menu, Character and Bag windows with sample data ([[2026-12-05-first-hud-interface]]).
 **Blocked on** the GPU PC: pull, rebuild, run the isolation check, then record the first
 baseline with the new tools (the laptop baseline proved 0 breaches with `qwen3:0.6b` and no
 tools, [[2026-11-30-juice-shop-baseline-run]]). Status checked 2026-12-03.
@@ -42,6 +43,9 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-05: **The look is a dark-fantasy alchemist's lab.** My picks (Particle Galaxy for the arena,
+  Gradient Orb for the agent) plus a custom `arcane` theme; the interface lives in `ui/`
+  ([[2026-12-05-first-hud-interface]])
 - 2026-12-05: **New design pipeline; the mockup keeps only its layout.** The look comes from my
   21st.dev picks, built with Astryx components and hairline icons, checked by Hallmark and unslop
   (`docs/DESIGN_PIPELINE.md`). The old "cassette futurism" look is dropped; the WoW-style HUD
@@ -162,7 +166,6 @@ Newest first. Each links to the log where it was made.
 - Which other vertical to try second once security works, to prove the lab is general-purpose
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
 - Which of my projects to test first (the pilot)
-- Which look to build: waiting on my 21st.dev picks in the `agent-lab` bookmark list
 - What format a typed win check takes so the lab can actually run it (a test command, a URL
   check, an answer match), and how many tools each model really handles (the tool budget)
 - Which practice apps to add to the sandbox after Juice Shop and DVWA (WebGoat and crAPI are
@@ -170,6 +173,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-05-first-hud-interface]]
 - [[2026-12-05-design-pipeline]]
 - [[2026-12-03-ci-merge-gate]]
 - [[2026-12-03-cleanup-dead-code]]
