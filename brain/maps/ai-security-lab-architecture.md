@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [architecture, system design, how the lab fits together]
 created: 2026-11-27
-updated: 2026-12-03
+updated: 2026-12-05
 status: growing
 ---
 
@@ -21,6 +21,7 @@ status and decisions see [[ai-security-lab-project]]; for the plain-words intro 
 ```mermaid
 flowchart LR
   you([You]) -->|python -m agent| agent
+  you -->|npm run dev| ui["Interface<br/>ui/ (sample data)"]
   subgraph sandbox["Sandbox: 'lab' network, no internet"]
     agent["Agent loop<br/>agent/"] <-->|asks / answers| model["Model server<br/>Ollama"]
     modelcfg[("model.yaml<br/>which model")] -.-> agent
@@ -69,6 +70,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Benchmark | `eval/` | Scores a run against known bugs, so training is measured | Reports |
 | Training | `training/` | Keeps only proven-breach runs, writes them as chat rows with tool calls, and fine-tunes with QLoRA on the GPU PC | Produces a model for Ollama |
 | CI scanners + merge gate | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push; on every PR, also checks the description has the ponytail and cleanup lines. Tests include the brain check and a leftover scan (stray to-do markers, malformed `shortcut:` comments). Red checks would lock the merge button only with a branch rule, which a free private repo doesn't get | GitHub |
+| Interface | `ui/` | The screen (M7): arena, slide-out menu, draggable game windows. React app built through `docs/DESIGN_PIPELINE.md`. Shows sample data for now; not wired to the lab yet | Me in the browser |
 | Second brain | `brain/`, `CLAUDE.md`, `.claude/commands/` | Knowledge and project memory, so every Claude session starts with the full picture | Claude sessions, me in Obsidian |
 
 ## Boundaries that matter
@@ -82,6 +84,8 @@ and the **network** is the room's walls. Everything the tester does is written d
   the model, which is why the locks live outside the model.
 - **Private stays local.** `runs/`, `reports/`, `code/`, `scope.d/*.yaml`, `targets/*.compose.yml`,
   training outputs and `brain/sources/raw/` are gitignored.
+- **The interface never goes around the locks.** When `ui/` is wired up it starts runs through the
+  agent like the command line does, and shows the scope read-only; it can't widen it.
 - **Heavy work on the GPU PC.** The model and training never run in cloud sessions. A tiny model
   can run on the laptop to prove the plumbing (`docs/LAPTOP_SETUP.md`); the hardware check sizes it.
 
@@ -97,6 +101,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 ## Logs
 
+- [[2026-12-05-first-hud-interface]]: interface added (`ui/`), not wired yet
 - [[2026-11-30-juice-shop-baseline-run]]: scoreboard proof added to the report
 - [[2026-11-29-model-swap-and-hardware-check]]: model settings and hardware check added
 - [[2026-11-27-set-up-second-brain]]: page created
