@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-12-03
+updated: 2026-12-05
 status: growing
 ---
 
@@ -28,8 +28,9 @@ Security is the first vertical that gives it substance, not the ceiling.
 **Current focus:** the first real run on the GPU PC. Everything that doesn't need a model or a
 graphics card is built and merged: the M6 tools and loadouts ([[2026-12-03-agent-tool-layer]]),
 the M8 training-data plumbing ([[2026-12-03-m8-training-data-plumbing]]) and the network lock
-for proof scripts ([[2026-12-03-run-python-network-lock]]). The interface is a finished mockup,
-`docs/design/agent-lab-hud.html` ([[2026-12-02-agent-lab-hud-redesign]]), with no UI code yet.
+for proof scripts ([[2026-12-03-run-python-network-lock]]). The interface has a layout mockup,
+`docs/design/agent-lab-hud.html` ([[2026-12-02-agent-lab-hud-redesign]]), and since 2026-12-05 a
+design pipeline for the real build ([[2026-12-05-design-pipeline]]); no UI code yet.
 **Blocked on** the GPU PC: pull, rebuild, run the isolation check, then record the first
 baseline with the new tools (the laptop baseline proved 0 breaches with `qwen3:0.6b` and no
 tools, [[2026-11-30-juice-shop-baseline-run]]). Status checked 2026-12-03.
@@ -41,6 +42,11 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-05: **New design pipeline; the mockup keeps only its layout.** The look comes from my
+  21st.dev picks, built with Astryx components and hairline icons, checked by Hallmark and unslop
+  (`docs/DESIGN_PIPELINE.md`). The old "cassette futurism" look is dropped; the WoW-style HUD
+  layout stays. The interface is built in parallel with the backend runs
+  ([[2026-12-05-design-pipeline]])
 - 2026-12-03: **CI is the merge gate for the project rules.** Every PR runs the tests (incl. the
   brain check and a leftover scan) and a PR-description check for the ponytail and cleanup lines;
   judgment calls such as "is this code dead" stay with the threads. A red check is a warning,
@@ -87,7 +93,7 @@ Newest first. Each links to the log where it was made.
 - 2026-11-30: **Only the scoreboard proves a breach.** The report lists Juice Shop challenges
   newly solved during the run (breach categories, difficulty 2+); the model's summary and
   findings are marked unverified and `<think>` notes are stripped ([[2026-11-30-juice-shop-baseline-run]])
-- 2026-11-30: **The interface's look is picked: the v4 blueprint palette**, with tools equipped
+- 2026-11-30: **The interface's look is picked: the v4 blueprint palette** (look dropped 2026-12-05, see above), with tools equipped
   into named slots like game gear (the first layout was replaced by the 2026-12-02 baseline). The
   interface stays general-purpose, and the agent-first route is reaffirmed unchanged
   ([[2026-11-30-agent-lab-ui-mockup]])
@@ -156,7 +162,7 @@ Newest first. Each links to the log where it was made.
 - Which other vertical to try second once security works, to prove the lab is general-purpose
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
 - Which of my projects to test first (the pilot)
-- What web stack to build the real interface in when M7 starts (the mockup is plain HTML)
+- Which look to build: waiting on my 21st.dev picks in the `agent-lab` bookmark list
 - What format a typed win check takes so the lab can actually run it (a test command, a URL
   check, an answer match), and how many tools each model really handles (the tool budget)
 - Which practice apps to add to the sandbox after Juice Shop and DVWA (WebGoat and crAPI are
@@ -164,6 +170,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-05-design-pipeline]]
 - [[2026-12-03-ci-merge-gate]]
 - [[2026-12-03-cleanup-dead-code]]
 - [[2026-12-03-run-python-network-lock]]

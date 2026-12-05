@@ -4,7 +4,7 @@ type: map
 tags: [note, ai, security]
 aliases: [north star, vision, agent lab, end product]
 created: 2026-11-28
-updated: 2026-12-03
+updated: 2026-12-05
 status: growing
 ---
 
@@ -144,14 +144,15 @@ with the levers that move many of them in a meaningful way:
 7. Get the result, scored: a proven breach or not ([[working-preferences]], breach focus).
 8. Later: feed the wins into training, compare the new model to the old one, keep the better.
 
-## The look (baseline 2026-12-02)
+## The layout
 
-A static mockup is the design baseline: [docs/design/agent-lab-hud.html](../../docs/design/agent-lab-hud.html)
-([[2026-12-02-agent-lab-hud-redesign]]). No UI code yet. It replaced the first command-center
-layout from [[2026-11-30-agent-lab-ui-mockup]].
+A static mockup is the **layout reference**: [docs/design/agent-lab-hud.html](../../docs/design/agent-lab-hud.html)
+([[2026-12-02-agent-lab-hud-redesign]]). No UI code yet. Since 2026-12-05 only its layout and
+interaction model count: a full-screen HUD with a World of Warcraft feel. Its look (the old
+"cassette futurism" blueprint style) is dropped; the new look comes from my 21st.dev picks
+through the design pipeline in [docs/DESIGN_PIPELINE.md](../../docs/DESIGN_PIPELINE.md)
+([[2026-12-05-design-pipeline]]).
 
-- **Style:** retro-futurist "cassette futurism" in the **v4 blueprint** palette: steel-blue
-  schematic lines on navy, bright cyan for what's active. CRT grid, scanlines, monospace type.
 - **Layout:** the sandbox (the "arena") fills the screen as a grid; a top bar shows status
   (sandbox online or offline, scope guard, socket, model). Everything else hides in a **menu that
   slides out from the left edge** on hover.
@@ -164,8 +165,8 @@ layout from [[2026-11-30-agent-lab-ui-mockup]].
   the swap-model list.
 - **Gear:** each slot holds several tools. A **tool budget** sized to the model caps the total and
   turns red when a small model is carrying too many.
-- **Bag** holds every tool and the MCP connectors; **Forge** makes a new tool and gives it a
-  hairline icon automatically, picked from what the tool does.
+- **Bag** holds every tool and the MCP connectors; **Forge** makes a new tool and gives it an
+  icon automatically, picked from what the tool does.
 - **Socket:** the arena starts with an empty socket. A drop-in appears only once it's dragged in;
   each carries a **win check**, which I can type myself for my own drop-ins.
 - **Scope fence:** the Socket shows the fence (what the agent may reach and which kinds of tests
@@ -180,8 +181,6 @@ layout from [[2026-11-30-agent-lab-ui-mockup]].
   the attack to check my fix.
 - **History:** every past run with its result and whether it became training data, plus bars of
   proven breaches per model version, to answer "did training make it better?".
-- **Libraries:** [hairline](https://github.com/lucasmarkes/hairline) line drawings for every icon
-  (the menu, the tools in the Bag and the gear slots), [thinking-orbs](https://github.com/Jakubantalik/thinking-orbs) for the agent. Both free.
 - **When it becomes real:** functional text at least 11px.
 
 ## What doesn't change
