@@ -12,7 +12,6 @@ import {Window} from './Window';
 import {BUILT, MENU, MODELS, SLOTS, TOOLS, type Slot} from './data';
 
 const GALAXY: [string, string, string] = ['#6a3fe0', '#2fc8a6', '#c04fd8']; // arcane violet, spectral teal, rift magenta
-const RUNES = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 type WinId = 'character' | 'bag';
@@ -113,13 +112,7 @@ export default function App() {
     <main className="hud">
       <ParticleGalaxy colors={GALAXY} still={still} />
       <div className="arena" aria-label="Arena">
-        <div className="arena-agent">
-          <svg className="runes" viewBox="0 0 200 200" aria-hidden="true">
-            <path id="ring" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0" fill="none" />
-            <text><textPath href="#ring" textLength="550" lengthAdjust="spacing">{RUNES.repeat(2)}</textPath></text>
-          </svg>
-          <div className="arena-orb"><GradientOrb hue={-30} still={still} /></div>
-        </div>
+        <div className="arena-orb"><GradientOrb hue={-30} still={still} /></div>
         <Text type="label" color="secondary">Socket empty</Text>
         <Text type="supporting" color="secondary">Plug in a drop-in to give the agent something to attack.</Text>
       </div>
