@@ -1,5 +1,5 @@
-/* Hallmark: custom direction (Admino's dark-fantasy alchemist's lab), genre atmospheric, app scope. Signature: the agent orb in its rune ring.
-   critique: quiet stone chrome, the orb and the runes carry the glow; the galaxy is the other dimension behind them.
+/* Hallmark: custom direction (Admino's dark-fantasy alchemist's lab), genre atmospheric, app scope. Signature: the agent orb.
+   critique: quiet stone chrome, the orb carries the glow; the galaxy is the other dimension behind them.
    The windows are the product's own game panels (layout spec in docs/DESIGN_PIPELINE.md), not a drawn OS window. */
 /* The HUD frame: layout from docs/design/agent-lab-hud.html, look from the arcane theme tokens.
    Window frames, the bag grid and the menu are custom; everything inside them is Astryx. */
@@ -26,12 +26,7 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
   display: grid; place-content: center; justify-items: center; gap: var(--spacing-1);
   background: radial-gradient(ellipse at center, transparent 50%, var(--veil) 100%);
 }
-.arena-agent { position: relative; width: 300px; height: 300px; margin-bottom: var(--spacing-3); }
-.arena-orb { position: absolute; inset: 60px; }
-.runes { position: absolute; inset: 0; animation: turn 120s linear infinite; }
-.runes text { fill: var(--glow); font-size: 15px; opacity: 0.75; filter: drop-shadow(0 0 4px var(--glow)); }
-@keyframes turn { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .runes { animation: none; } }
+.arena-orb { width: 180px; height: 180px; margin-bottom: var(--spacing-8); }
 
 /* Top bar */
 .topbar {
@@ -44,7 +39,7 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
 .chip { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--spacing-1-5); padding: var(--spacing-1) var(--spacing-2);
   border: 1px solid var(--color-border); background: var(--color-background-card); }
 
-/* Left slide-out menu: a thin rune strip that opens on hover or keyboard focus. */
+/* Left slide-out menu: a thin glowing strip that opens on hover or keyboard focus. */
 .menu {
   position: absolute; top: 48px; bottom: 0; left: 0; z-index: 40; width: 232px;
   display: flex; flex-direction: column; gap: var(--spacing-0-5); padding: var(--spacing-2);
@@ -53,6 +48,7 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
 }
 .menu::after { content: ''; position: absolute; top: 0; bottom: 0; right: 3px; width: 2px; background: var(--glow); opacity: 0.5; box-shadow: 0 0 8px var(--glow); }
 .menu:hover, .menu:focus-within { transform: none; }
+@media (prefers-reduced-motion: reduce) { .menu { transition: none; } }
 .menu:hover::after, .menu:focus-within::after { opacity: 0; }
 .menu-item {
   display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: var(--spacing-2);
@@ -63,7 +59,7 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
 .menu-item[aria-disabled='true'] { opacity: 0.55; cursor: default; }
 .menu-figure { width: 44px; }
 
-/* Windows: solid rune-cut stone panels, a lit corner on each side, the front one glows faintly. */
+/* Windows: solid stone panels, a lit corner on each side, the front one glows faintly. */
 .panel {
   position: absolute; display: flex; flex-direction: column; max-height: calc(100vh - 64px);
   background: var(--color-background-surface);

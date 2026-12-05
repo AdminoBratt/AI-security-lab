@@ -26,18 +26,19 @@ app shell and the Character and Bag windows, with sample data, in the look I pic
   alchemist's lab in another dimension, WoW-painterly, glowing runes, deep shadows with vivid glow.
   Stone-dark surfaces, parchment text, one spectral-teal accent; Cinzel for headings, Alegreya Sans
   for text (both free, self-hosted through `@fontsource`).
-- The shell from the layout reference: full-screen arena with a turning rune ring round the orb,
+- The shell from the layout reference: full-screen arena with the orb in the middle,
   top bar with status chips, a left-edge slide-out menu (hairline figures as icons), draggable,
   layered windows with hotkeys (C, B, Esc).
 - Character: six gear slots round the orb, tool budget per model (turns red when overloaded),
   model picker. Bag: a grid of the real tool names from `agent/tools.py`, click to equip, and an
   empty MCP section. All sample data, marked so in the top bar.
 - Checked with Hallmark's `sloplint` (0 fails) and the unslop rules (colored glows taken off the
-  chrome, so the orb and runes carry the light), `astryx doctor` (0 fails), and screenshots at
+  chrome, so the orb carries the light), `astryx doctor` (0 fails), and screenshots at
   desktop and phone size. CI now also builds the interface.
 
 ## Decisions (and why)
 
+- A turning ring of glowing runes round the arena orb was tried and removed at my request.
 - The other windows (Forge, Socket, Run, Report, History, ...) show in the menu as "later", so the
   layout is visible without placeholder screens.
 - Window frames, the bag grid and the menu are custom; what sits inside them is Astryx. Astryx's
