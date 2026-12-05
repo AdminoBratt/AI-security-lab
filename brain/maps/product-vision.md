@@ -147,7 +147,7 @@ with the levers that move many of them in a meaningful way:
 ## The layout
 
 A static mockup is the **layout reference**: [docs/design/agent-lab-hud.html](../../docs/design/agent-lab-hud.html)
-([[2026-12-02-agent-lab-hud-redesign]]). No UI code yet. Since 2026-12-05 only its layout and
+([[2026-12-02-agent-lab-hud-redesign]]). The real build lives in `ui/` ([[2026-12-05-first-hud-interface]]). Since 2026-12-05 only its layout and
 interaction model count: a full-screen HUD with a World of Warcraft feel. Its look (the old
 "cassette futurism" blueprint style) is dropped; the new look comes from my 21st.dev picks
 through the design pipeline in [docs/DESIGN_PIPELINE.md](../../docs/DESIGN_PIPELINE.md)
