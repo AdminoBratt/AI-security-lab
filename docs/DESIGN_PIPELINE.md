@@ -43,15 +43,23 @@ so fetch only the picks.
 6. Functional text at least 11px. Wire each window to the real lab (`agent/`, `loadouts/`,
    `scope.yaml`, `eval/`), never around the scope guard.
 
-## When the app is created
+## The app
 
-The real interface doesn't exist yet. The first M7 thread creates it (React 19, the stack Astryx
-needs) and adds the packages in the same PR:
+The interface lives in [`ui/`](../ui/) (React 19, Vite, TypeScript), created 2026-12-05 with the
+packages above plus `three` and `@react-three/fiber` for the two picked 21st components. Run it:
 
 ```bash
-npm install @astryxdesign/core @astryxdesign/theme-neutral @stylexjs/stylex @lucasmarkes/hairline
-npm install -D @astryxdesign/cli
-npx @astryxdesign/cli init
+cd ui
+npm install
+npm run dev      # opens on http://localhost:5173
+npm run build    # type check + bundle; CI runs this on every push
 ```
 
-`astryx init` writes its own guide into `CLAUDE.md`; keep it short and link back here.
+- **The look** is the `arcane` theme in `ui/src/themes/arcane/arcaneTheme.ts`: Admino's direction of
+  a dark-fantasy alchemist's lab (glowing runes, arcane orbs, rifts to other dimensions, deep
+  shadows with vivid glow). Change colours or fonts there, then run
+  `npx astryx theme build src/themes/arcane/arcaneTheme.ts`; never in page code.
+- **The picks** in use: Particle Galaxy (arena) and Gradient Orb (the agent), in `ui/src/`.
+- `astryx init` wrote its guide to `ui/AGENTS.md`; it points agents at the Astryx CLI.
+- Window frames, the bag grid and the menu are custom-built around Astryx components, because
+  Astryx has no game window. `astryx doctor` warns about those raw elements; that is expected.
