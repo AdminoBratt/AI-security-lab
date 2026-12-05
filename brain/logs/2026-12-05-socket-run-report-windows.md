@@ -29,8 +29,8 @@ windows, with the drop-in orb I saved on 21st.dev interacting with the agent orb
 - **Report (P):** opens when a run ends. Allowed: "Breach proven", the scoreboard proof, the steps
   and the fix. Denied: "No breach proven", with the SQL error only in "flagged only (does not
   count)". A button reruns to check a fix.
-- The R3F Blob I saved in the `AI-LAB` list couldn't be fetched (2 fetches a day, used up). A teal
-  Gradient Orb stands in; the pending fetch is noted in `docs/DESIGN_PIPELINE.md`.
+- The R3F Blob I saved in the `AI-LAB` list couldn't be fetched (2 fetches a day, used up), so a teal
+  Gradient Orb stood in. I liked it and kept it: R3F Blob isn't needed.
 
 ## Decisions (and why)
 
@@ -41,7 +41,7 @@ windows, with the drop-in orb I saved on 21st.dev interacting with the agent orb
 
 ## Open questions / next steps
 
-- Next thread: fetch R3F Blob and swap it in. Then wire Run to `agent/` for real runs.
+- Next: wire Run to `agent/` for real runs, then the History window.
 
 ## Connections
 

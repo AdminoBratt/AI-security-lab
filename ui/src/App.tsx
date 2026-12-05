@@ -248,7 +248,7 @@ export default function App() {
           <div className="arena-orb"><GradientOrb hue={-30} still={still} /></div>
           {socket && <>
             <span className="beam" aria-hidden="true" />
-            {/* shortcut: placeholder for the R3F Blob pick (21st id 4331), swap it in once it can be fetched */}
+            {/* The drop-in: a teal Gradient Orb, chosen by Admino over the R3F Blob pick. */}
             <div className="dropin-orb"><GradientOrb hue={140} still={still} /></div>
           </>}
         </div>
