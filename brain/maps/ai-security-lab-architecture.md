@@ -70,7 +70,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Benchmark | `eval/` | Scores a run against known bugs, so training is measured | Reports |
 | Training | `training/` | Keeps only proven-breach runs, writes them as chat rows with tool calls, and fine-tunes with QLoRA on the GPU PC | Produces a model for Ollama |
 | CI scanners + merge gate | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push; on every PR, also checks the description has the ponytail and cleanup lines. Tests include the brain check and a leftover scan (stray to-do markers, malformed `shortcut:` comments). Red checks would lock the merge button only with a branch rule, which a free private repo doesn't get | GitHub |
-| Interface | `ui/` | The screen (M7): arena, slide-out menu, draggable game windows. React app built through `docs/DESIGN_PIPELINE.md`. Shows sample data for now; not wired to the lab yet | Me in the browser |
+| Interface | `ui/` | The screen (M7): arena, slide-out menu, draggable game windows (Character, Bag, Socket, Run, Report). React app built through `docs/DESIGN_PIPELINE.md`. Shows sample data and a scripted sample run for now; not wired to the lab yet | Me in the browser |
 | Second brain | `brain/`, `CLAUDE.md`, `.claude/commands/` | Knowledge and project memory, so every Claude session starts with the full picture | Claude sessions, me in Obsidian |
 
 ## Boundaries that matter
@@ -101,6 +101,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 ## Logs
 
+- [[2026-12-05-socket-run-report-windows]]: Socket, Run and Report windows, still sample data
 - [[2026-12-05-first-hud-interface]]: interface added (`ui/`), not wired yet
 - [[2026-11-30-juice-shop-baseline-run]]: scoreboard proof added to the report
 - [[2026-11-29-model-swap-and-hardware-check]]: model settings and hardware check added
