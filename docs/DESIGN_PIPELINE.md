@@ -61,12 +61,8 @@ npm run build    # type check + bundle; CI runs this on every push
   `npx astryx theme build src/themes/arcane/arcaneTheme.ts`; never in page code.
 - **The picks** in use: Particle Galaxy (arena) and Gradient Orb (the agent), in `ui/src/`.
   Admino's bookmark list is now called **`AI-LAB`** (it replaced `agent-lab`).
-- **Waiting to be fetched** (the free plan's 2 fetches a day ran out). A placeholder stands in until
-  the next thread fetches it with `get_component`:
-
-  | Pick | 21st id | Where it goes | Placeholder now |
-  | --- | --- | --- | --- |
-  | [R3F Blob](https://21st.dev/@uilayout.contact/components/r3f-blob) | 4331 | The Socket drop-in in the arena, beside the agent orb and joined to it by a beam (`.dropin-orb` in `ui/src/App.tsx`). Needs `@react-three/drei` | A teal Gradient Orb |
+- **The drop-in orb** in the arena is a second Gradient Orb tinted teal (`hue={140}`). It stood in for
+  the R3F Blob pick, and Admino chose to keep it (2026-12-05), so R3F Blob is not needed.
 - `astryx init` wrote its guide to `ui/AGENTS.md`; it points agents at the Astryx CLI.
 - Window frames, the bag grid and the menu are custom-built around Astryx components, because
   Astryx has no game window. `astryx doctor` warns about those raw elements; that is expected.
