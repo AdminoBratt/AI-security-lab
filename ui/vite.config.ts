@@ -61,6 +61,10 @@ function transcript(id: string) {
     : []);
 }
 
+// Rows in the training set that training/prepare_dataset.py last wrote; null = not built yet.
+const rows = (name: string) => read(`${LAB}training/data/${name}`)?.split('\n').filter(Boolean).length ?? null;
+const dataset = () => ({train: rows('train.jsonl'), test: rows('test.jsonl')});
+
 function api(req: IncomingMessage, res: ServerResponse) {
   const send = (code: number, body: unknown) => {
     res.statusCode = code;
@@ -69,6 +73,7 @@ function api(req: IncomingMessage, res: ServerResponse) {
   };
   if (req.method === 'GET' && req.url === '/status') return send(200, status());
   if (req.method === 'GET' && req.url === '/runs') return send(200, history());
+  if (req.method === 'GET' && req.url === '/dataset') return send(200, dataset());
   const report = req.method === 'GET' && req.url?.match(/^\/report\?id=([\w-]+)$/); // ids only, never a path
   if (report) return send(200, {report: read(`${LAB}reports/report-${report[1]}.md`)});
   const steps = req.method === 'GET' && req.url?.match(/^\/transcript\?id=([\w-]+)$/);

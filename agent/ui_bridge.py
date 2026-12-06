@@ -30,10 +30,14 @@ BOX = Path("runs/ui")
 KNOWN_TOOLS = {t.name for t in TOOLS}  # MCP tools stay command-line only: each needs its own server
 
 
+_saving = threading.Lock()  # the run's watcher thread saves too; two writers on one status.tmp would collide
+
+
 def save(status: dict) -> None:
-    tmp = BOX / "status.tmp"
-    tmp.write_text(json.dumps(status), encoding="utf-8")
-    tmp.replace(BOX / "status.json")  # atomic, so the screen never reads half a file
+    with _saving:
+        tmp = BOX / "status.tmp"
+        tmp.write_text(json.dumps(status), encoding="utf-8")
+        tmp.replace(BOX / "status.json")  # atomic, so the screen never reads half a file
 
 
 def take(name: str) -> dict | None:
