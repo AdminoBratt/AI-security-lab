@@ -32,7 +32,7 @@ so fetch only the picks.
 ## How a design thread runs
 
 1. **Read the picks.** Admino saves what they like on 21st.dev (components, themes, templates)
-   into a bookmark list named **`agent-lab`**. The thread reads it with the 21st connector
+   into a bookmark list named **`AI-LAB`**. The thread reads it with the 21st connector
    (`list_bookmark_lists`, then `get_bookmark_list`). No picks yet: show options with
    `search_picker` and let Admino choose; never pick the look alone.
 2. **Lay out from the reference.** Rebuild the layout and windows of `design/agent-lab-hud.html`.
@@ -55,11 +55,41 @@ npm run dev      # opens on http://localhost:5173
 npm run build    # type check + bundle; CI runs this on every push
 ```
 
+**Real runs from the screen.** With the lab up (`docker compose up -d`), start the bridge in a
+second terminal, then the screen:
+
+```bash
+docker compose exec toolbox python -m agent.ui_bridge   # leave it running
+cd ui && npm run dev
+```
+
+The top bar then says "Sandbox online" and the "Sample data" badge disappears: Start runs the real
+agent with the tools equipped on the Character and the model picked there, the approval card
+answers the agent's ask-first questions, Stop kills the run, and Report shows the scoreboard proof
+and the full report. The screen and the bridge swap small files in `runs/ui/`, so the sandbox gets
+no new network port. Without the bridge (or in the static preview) the screen plays the scripted
+sample run.
+
 - **The look** is the `arcane` theme in `ui/src/themes/arcane/arcaneTheme.ts`: Admino's direction of
   a dark-fantasy alchemist's lab (glowing runes, arcane orbs, rifts to other dimensions, deep
   shadows with vivid glow). Change colours or fonts there, then run
   `npx astryx theme build src/themes/arcane/arcaneTheme.ts`; never in page code.
 - **The picks** in use: Particle Galaxy (arena) and Gradient Orb (the agent), in `ui/src/`.
+  Admino's bookmark list is now called **`AI-LAB`** (it replaced `agent-lab`).
+- **The drop-in orb** in the arena is a second Gradient Orb tinted teal (`hue={140}`). It stood in for
+  the R3F Blob pick, and Admino chose to keep it (2026-12-05), so R3F Blob is not needed.
+- **Window frames** use the pick [Spotlight Card](https://21st.dev/@jahed/components/spotlight-card)
+  (21st id 2487): the edge glow follows the pointer, teal on the left of the screen to violet on
+  the right (`.panel` in `ui/src/hud.css`, pointer position set in `ui/src/App.tsx`).
+- **Waiting to be fetched** (2 fetches a day; each thread fetches what the quota allows, then
+  removes its row here):
+
+  | Pick | 21st id | Where it goes |
+  | --- | --- | --- |
+  | [Circular Navigation Bar](https://21st.dev/@kaif-ui/components/cicular-navigation-bar) | 2901 | Replaces the left slide-out menu (`.menu` in `ui/src/App.tsx`). Admino's first pick for 2026-12-07 |
+  | [Dark Grid](https://21st.dev/@lyanchouss/components/dark-grid) | 8712 | The Bag's inventory grid (`.bag-grid`) |
+  | [Tooltip](https://21st.dev/@originui/components/tooltip) | 206 | Hover cards for Bag items and gear slots (replaces the plain `title` text) |
+  | [Induction Button](https://21st.dev/@mengto/components/induction-button) | 25592 | Start and Stop in the Run window |
 - `astryx init` wrote its guide to `ui/AGENTS.md`; it points agents at the Astryx CLI.
 - Window frames, the bag grid and the menu are custom-built around Astryx components, because
   Astryx has no game window. `astryx doctor` warns about those raw elements; that is expected.
