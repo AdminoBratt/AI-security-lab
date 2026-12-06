@@ -49,6 +49,18 @@ export default function App() {
     return () => removeEventListener('keydown', onKey);
   }, []);
 
+  // The window glow (Spotlight Card) follows the pointer: publish its position as CSS variables.
+  useEffect(() => {
+    const root = document.documentElement.style;
+    const onMove = (e: PointerEvent) => {
+      root.setProperty('--x', String(e.clientX));
+      root.setProperty('--y', String(e.clientY));
+      root.setProperty('--xp', (e.clientX / innerWidth).toFixed(2));
+    };
+    addEventListener('pointermove', onMove);
+    return () => removeEventListener('pointermove', onMove);
+  }, []);
+
   // Sample run: one scripted step at a time; a step that needs approval stops and asks.
   useEffect(() => {
     if (run !== 'running') return;
