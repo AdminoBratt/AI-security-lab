@@ -1,0 +1,137 @@
+"""Bridge between the screen (ui/) and the agent. Run it inside the toolbox, next to the agent:
+
+    docker compose exec toolbox python -m agent.ui_bridge
+
+It opens no network port. The screen and the bridge talk through small files in runs/ui/ (the
+repo folder is shared with the container), so the sandbox stays sealed. All the screen can do is
+start an ordinary `python -m agent` run with the tools it picked, answer the run's approval
+questions, and stop it. The scope guard inside the agent checks every action, as always.
+
+Files in runs/ui/: status.json (written here), start.json, answer.json and stop (written by the screen).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import yaml
+
+from .model_config import load as load_model_config
+from .scope import Scope
+from .tools import TOOLS
+
+BOX = Path("runs/ui")
+KNOWN_TOOLS = {t.name for t in TOOLS}  # MCP tools stay command-line only: each needs its own server
+
+
+def save(status: dict) -> None:
+    tmp = BOX / "status.tmp"
+    tmp.write_text(json.dumps(status), encoding="utf-8")
+    tmp.replace(BOX / "status.json")  # atomic, so the screen never reads half a file
+
+
+def take(name: str) -> dict | None:
+    """Read and remove one message from the screen, or None if there is none."""
+    path = BOX / name
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return None
+    path.unlink(missing_ok=True)
+    try:
+        return json.loads(text or "{}")
+    except json.JSONDecodeError:
+        return {}
+
+
+def lab_info() -> dict:
+    scope = Scope.load("scope.yaml")
+    targets = [f"{t.host or t.cidr}:{','.join(map(str, t.ports))}" if t.ports else str(t.host or t.cidr)
+               for t in scope.targets]
+    return {"model": load_model_config().name, "scope": {
+        "targets": targets, "code": [str(p) for p in scope.code_paths],
+        "tests": sorted(scope.allowed_tests), "ask": sorted(scope.needs_approval)}}
+
+
+def agent_cmd(req: dict) -> list[str]:
+    """The command for one run. Only known built-in tool names get through; the task is one argv item."""
+    tools = [t for t in req.get("tools") or [] if t in KNOWN_TOOLS]
+    if not tools:
+        raise ValueError("no known tools equipped")
+    loadout = BOX / "loadout.yaml"
+    loadout.write_text(yaml.safe_dump({"tools": tools}), encoding="utf-8")
+    cmd = [sys.executable, "-m", "agent", "--loadout", str(loadout)]
+    model = str(req.get("model") or "")
+    if re.fullmatch(r"\w[\w.:/-]{0,79}", model):  # an ollama model name, never a flag
+        cmd += ["--model", model]
+    task = str(req.get("task") or "")[:2000]
+    return cmd + ["--task", task] if task else cmd
+
+
+def run(cmd: list[str], status: dict) -> None:
+    """Run the agent, turning its approval questions into status updates and the screen's answers
+    into y/n on its input. A stop message kills it (the kill switch)."""
+    status.update(state="running", run_id=None, ask=None, error=None)
+    save(status)
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, bufsize=1)
+    stopped = threading.Event()
+
+    def watch() -> None:  # the kill switch and the heartbeat, while the run's output is being read
+        while proc.poll() is None:
+            if take("stop") is not None:
+                stopped.set()
+                proc.kill()
+            status["alive"] = time.time()
+            save(status)
+            time.sleep(0.5)
+
+    threading.Thread(target=watch, daemon=True).start()
+    assert proc.stdout and proc.stdin
+    for line in proc.stdout:
+        print(line, end="")
+        if line.startswith("Run ") and status["run_id"] is None:
+            status["run_id"] = line.split()[1]
+        if line.startswith("*** APPROVAL NEEDED:"):
+            status.update(state="asking", ask=line.split(":", 1)[1].strip())
+            save(status)
+            answer = None
+            while answer is None and proc.poll() is None:
+                answer = take("answer.json")
+                time.sleep(0.3)
+            if answer is not None:
+                proc.stdin.write("y\n" if answer.get("allow") is True else "n\n")
+                proc.stdin.flush()
+            status.update(state="running", ask=None)
+            save(status)
+    code = proc.wait()
+    status.update(state="stopped" if stopped.is_set() else "done" if code == 0 else "error", ask=None)
+    save(status)
+
+
+def main() -> int:
+    BOX.mkdir(parents=True, exist_ok=True)
+    for stale in ("start.json", "answer.json", "stop"):
+        (BOX / stale).unlink(missing_ok=True)
+    status = {"state": "idle", **lab_info()}
+    print("Bridge ready. Start the screen with `npm run dev` in ui/ on the host. Ctrl+C stops the bridge.")
+    while True:
+        status["alive"] = time.time()
+        save(status)
+        req = take("start.json")
+        if req is not None:
+            try:
+                run(agent_cmd(req), status)
+            except ValueError as exc:
+                status.update(state="error", error=str(exc))
+        time.sleep(1)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

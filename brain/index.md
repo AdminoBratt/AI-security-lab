@@ -3,7 +3,7 @@ title: Brain index
 type: map
 tags: [note, knowledge-management]
 created: 2026-11-27
-updated: 2026-12-03
+updated: 2026-12-06
 status: growing
 ---
 
@@ -42,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-06-connect-screen-to-lab]]: the screen starts real agent runs through a bridge in the sandbox, with no new network port
 - [[2026-12-06-spotlight-window-frames]]: windows get the Spotlight Card glow; the navigation bar and three more picks wait for fetches
 - [[2026-12-05-socket-run-report-windows]]: Socket, Run and Report windows; drop-in orb beside the agent; sample run with an ask-first card
 - [[2026-12-05-first-hud-interface]]: first real interface: arena, menu, draggable Character and Bag windows in the arcane look, sample data

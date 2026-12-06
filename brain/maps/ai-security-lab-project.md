@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-12-05
+updated: 2026-12-06
 status: growing
 ---
 
@@ -31,8 +31,10 @@ the M8 training-data plumbing ([[2026-12-03-m8-training-data-plumbing]]) and the
 for proof scripts ([[2026-12-03-run-python-network-lock]]). The interface has a layout mockup,
 `docs/design/agent-lab-hud.html` ([[2026-12-02-agent-lab-hud-redesign]]), and since 2026-12-05 a
 design pipeline for the real build ([[2026-12-05-design-pipeline]]). The first real interface is
-built in `ui/`: arena, menu, Character, Bag, Socket, Run and Report windows with sample data
-([[2026-12-05-first-hud-interface]], [[2026-12-05-socket-run-report-windows]]).
+built in `ui/`: arena, menu, Character, Bag, Socket, Run and Report windows
+([[2026-12-05-first-hud-interface]], [[2026-12-05-socket-run-report-windows]]). Since 2026-12-06 it
+starts real agent runs through the UI bridge, and falls back to sample data without it
+([[2026-12-06-connect-screen-to-lab]]).
 **Blocked on** the GPU PC: pull, rebuild, run the isolation check, then record the first
 baseline with the new tools (the laptop baseline proved 0 breaches with `qwen3:0.6b` and no
 tools, [[2026-11-30-juice-shop-baseline-run]]). Status checked 2026-12-03.
@@ -44,6 +46,9 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-06: **The screen reaches the agent through files, not a network port.** A bridge inside the
+  toolbox runs the normal `python -m agent`, so the scope guard and network locks stay as they are
+  ([[2026-12-06-connect-screen-to-lab]])
 - 2026-12-05: **The screen can't widen the scope fence.** A drop-in outside `scope.yaml` can be plugged
   in but not run until `scripts/add_target.py` adds it ([[2026-12-05-socket-run-report-windows]])
 - 2026-12-05: **The look is a dark-fantasy alchemist's lab.** My picks (Particle Galaxy for the arena,
@@ -176,6 +181,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-06-connect-screen-to-lab]]
 - [[2026-12-06-spotlight-window-frames]]
 - [[2026-12-05-socket-run-report-windows]]
 - [[2026-12-05-first-hud-interface]]

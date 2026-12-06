@@ -1,4 +1,4 @@
-import {useEffect, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Text} from '@astryxdesign/core/Text';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Badge} from '@astryxdesign/core/Badge';
@@ -12,15 +12,24 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
 import {Window} from './Window';
+import {send, useLab, type LabEvent} from './lab';
 import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SCOPE, SLOTS, TOOLS, type DropIn, type Slot} from './data';
+
+// One line in the Run log per audit event the bridge passes on.
+const said = (e: LabEvent) =>
+  e.kind === 'tool_start' ? 'Called.'
+  : e.kind === 'tool_denied_by_user' ? 'Skipped: you denied it.'
+  : e.kind === 'tool_refused_scope' ? `Refused by the scope guard: ${e.reason}`
+  : e.kind === 'proof' ? (e.scoreboard_readable ? `Newly solved: ${e.newly_solved?.join(', ') || 'nothing'}` : 'Scoreboard unreadable, so nothing proven.')
+  : `Failed: ${e.error ?? e.kind}`;
 
 const GALAXY: [string, string, string] = ['#6a3fe0', '#2fc8a6', '#c04fd8']; // arcane violet, spectral teal, rift magenta
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 type WinId = 'character' | 'bag' | 'socket' | 'run' | 'report';
 const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}};
-type RunState = 'idle' | 'running' | 'paused' | 'asking' | 'done' | 'stopped';
-const RUN_LABEL: Record<RunState, string> = {idle: 'idle', running: 'running', paused: 'paused', asking: 'waiting for you', done: 'finished', stopped: 'stopped'};
+type RunState = 'idle' | 'running' | 'paused' | 'asking' | 'done' | 'stopped' | 'error';
+const RUN_LABEL: Record<RunState, string> = {idle: 'idle', running: 'running', paused: 'paused', asking: 'waiting for you', done: 'finished', stopped: 'stopped', error: 'failed'};
 
 export default function App() {
   const [open, setOpen] = useState<WinId[]>([]); // last = in front
@@ -30,7 +39,11 @@ export default function App() {
   const [dropins, setDropins] = useState(DROPINS);
   const [socket, setSocket] = useState<DropIn | null>(null);
   const [draft, setDraft] = useState({name: '', target: '', win: '', own: ''});
-  const [run, setRun] = useState<RunState>('idle');
+  const lab = useLab(); // null: no bridge, so the screen runs the scripted sample
+  const [sampleRun, setRun] = useState<RunState>('idle');
+  const run: RunState = lab ? lab.state : sampleRun;
+  const scope = lab?.scope ?? SCOPE;
+  const inScope = (d: DropIn) => scope.targets.includes(d.target);
   const [step, setStep] = useState(0); // steps finished
   const [allowed, setAllowed] = useState<boolean | null>(null); // the answer to the risky-step card
 
@@ -63,7 +76,7 @@ export default function App() {
 
   // Sample run: one scripted step at a time; a step that needs approval stops and asks.
   useEffect(() => {
-    if (run !== 'running') return;
+    if (sampleRun !== 'running') return;
     const t = setTimeout(() => {
       const next = RUN_SCRIPT[step];
       if (!next) {
@@ -73,31 +86,47 @@ export default function App() {
       else setStep(step + 1);
     }, still ? 300 : 1100);
     return () => clearTimeout(t);
-  }, [run, step, allowed]);
+  }, [sampleRun, step, allowed]);
+
+  // A real run that ends brings the Report to the front.
+  const was = useRef(run);
+  useEffect(() => {
+    if (lab && ['running', 'asking'].includes(was.current) && ['done', 'stopped', 'error'].includes(run)) front('report');
+    was.current = run;
+  }, [run]);
 
   const blocker = !socket
     ? 'Plug a drop-in into the Socket first.'
-    : !socket.inScope
+    : !inScope(socket)
       ? `${socket.target} is not in scope.yaml. Add it with scripts/add_target.py first; this screen can't widen the fence.`
       : socket.win === 'Not written yet'
         ? `${socket.name} has no win check yet, so a run couldn't be judged.`
-        : socket.name !== 'Juice Shop'
-          ? 'Only the Juice Shop sample run exists until the screen is wired to the lab.'
+        : !lab && socket.name !== 'Juice Shop'
+          ? 'Only the Juice Shop sample run exists until the bridge is running (see docs/DESIGN_PIPELINE.md).'
           : null;
+  const task = socket && `Attack ${socket.name} at ${socket.target}. Prove a breach. Win check: ${socket.win}`;
   const start = () => {
+    if (lab) return void send('start', {tools: [...equipped], model, task});
     setStep(0);
     setAllowed(null);
     setRun('running');
   };
   const answer = (yes: boolean) => {
+    if (lab) return void send('answer', {allow: yes});
     setAllowed(yes);
     setStep((n) => n + 1);
     setRun('running');
   };
   const skipped = (i: number) => allowed === false && (RUN_SCRIPT[i].ask || RUN_SCRIPT[i].needsAllow);
-  const proven = run === 'done' && allowed === true;
+  const solved = lab?.events?.find((e) => e.kind === 'proof')?.newly_solved ?? [];
+  const proven = lab ? solved.length > 0 : run === 'done' && allowed === true;
+  const stop = () => {
+    if (lab) return void send('stop');
+    setRun('stopped');
+    front('report');
+  };
   const addOwn = () => {
-    const d = {name: draft.name.trim(), kind: 'My project', target: draft.target.trim(), win: draft.win.trim(), inScope: SCOPE.targets.includes(draft.target.trim()), own: true};
+    const d = {name: draft.name.trim(), kind: 'My project', target: draft.target.trim(), win: draft.win.trim(), own: true};
     setDropins((l) => [...l, d]);
     setDraft({name: '', target: '', win: '', own: ''});
   };
@@ -183,7 +212,7 @@ export default function App() {
           <li key={d.name} className="row" data-live={socket?.name === d.name}>
             <span className="row-text">
               <Text type="label">{d.name}</Text>
-              <Text type="supporting" color="secondary">{d.kind}, {d.target}{d.inScope ? '' : ', not in scope'}</Text>
+              <Text type="supporting" color="secondary">{d.kind}, {d.target}{inScope(d) ? '' : ', not in scope'}</Text>
               <Text type="supporting" color="secondary">Win check: {d.win}</Text>
             </span>
             {socket?.name === d.name
@@ -208,32 +237,50 @@ export default function App() {
       </div>
       <div className="group">
         <Text type="label">Scope fence (read-only, from scope.yaml)</Text>
-        <Text type="supporting" color="secondary">Targets: {SCOPE.targets.join(', ')}. Code: {SCOPE.code.join(', ')}.</Text>
-        <Text type="supporting" color="secondary">Allowed tests: {SCOPE.tests.join(', ')}. Asks you first: {SCOPE.ask.join(', ')}.</Text>
+        <Text type="supporting" color="secondary">Targets: {scope.targets.join(', ')}. Code: {scope.code.join(', ')}.</Text>
+        <Text type="supporting" color="secondary">Allowed tests: {scope.tests.join(', ')}. Asks you first: {scope.ask.join(', ')}.</Text>
       </div>
     </>),
     run: win('run', 'Run', 'R', 440, <>
       <Text type="supporting" color="secondary">{socket ? `Target: ${socket.name}. Win check: ${socket.win}` : 'No drop-in plugged in.'}</Text>
       <div className="actions">
-        {run === 'running' || run === 'asking'
+        {lab && (run === 'running' || run === 'asking')
+          ? null /* a real run can't pause, only stop */
+          : run === 'running' || run === 'asking'
           ? <Button label="Pause" variant="secondary" isDisabled={run === 'asking'} onClick={() => setRun('paused')} />
           : run === 'paused'
             ? <Button label="Resume" variant="primary" onClick={() => setRun('running')} />
             : <Button label={run === 'idle' ? 'Start' : 'Run again'} variant="primary" isDisabled={!!blocker} onClick={start} />}
-        <Button label="Stop" variant="destructive" isDisabled={!['running', 'paused', 'asking'].includes(run)} onClick={() => { setRun('stopped'); front('report'); }} />
+        <Button label="Stop" variant="destructive" isDisabled={!['running', 'paused', 'asking'].includes(run)} onClick={stop} />
       </div>
       {blocker && run === 'idle' && <Text type="supporting" color="secondary">{blocker}</Text>}
-      {run === 'asking' && (
+      {run === 'asking' && lab && (
+        <Banner status="warning" title="The agent asks before a risky step" description={<>{lab.ask} This kind of test is on the ask-first list in scope.yaml.</>}
+          endContent={<div className="actions"><Button label="Allow once" variant="primary" size="sm" onClick={() => answer(true)} /><Button label="Deny" variant="secondary" size="sm" onClick={() => answer(false)} /></div>} />
+      )}
+      {run === 'error' && <Text type="supporting" color="secondary">The run failed{lab?.error ? `: ${lab.error}` : ''}. The bridge window shows the details.</Text>}
+      {run === 'asking' && !lab && (
         <Banner status="warning" title={`The agent wants to run ${RUN_SCRIPT[step].tool}`} description={<>{RUN_SCRIPT[step].ask!.why} Risk: {RUN_SCRIPT[step].ask!.risk}</>}
           endContent={<div className="actions"><Button label="Allow once" variant="primary" size="sm" onClick={() => answer(true)} /><Button label="Deny" variant="secondary" size="sm" onClick={() => answer(false)} /></div>} />
       )}
       <ol className="log">
-        {RUN_SCRIPT.slice(0, step).map((s, i) => (
-          <li key={i}><Text type="label">{s.tool}</Text> <Text type="supporting" color="secondary">{skipped(i) ? 'Skipped: you denied it.' : s.did}</Text></li>
-        ))}
+        {lab
+          ? lab.events?.map((e, i) => <li key={i}><Text type="label">{e.tool ?? 'scoreboard'}</Text> <Text type="supporting" color="secondary">{said(e)}</Text></li>)
+          : RUN_SCRIPT.slice(0, step).map((s, i) => (
+            <li key={i}><Text type="label">{s.tool}</Text> <Text type="supporting" color="secondary">{skipped(i) ? 'Skipped: you denied it.' : s.did}</Text></li>
+          ))}
       </ol>
     </>),
-    report: win('report', 'Report', 'P', 520, run === 'done' || run === 'stopped' ? <>
+    report: win('report', 'Report', 'P', 520, lab && lab.run_id && ['done', 'stopped', 'error'].includes(run) ? <>
+      <Heading level={3}>{proven ? 'Breach proven' : run === 'stopped' ? 'Stopped by you: nothing proven' : 'No breach proven'}</Heading>
+      <Text type="supporting" color="secondary">Run {lab.run_id}. {socket?.name}. Win check: {socket?.win}</Text>
+      {proven && <div className="group"><Text type="label">Proof</Text><Text>Newly solved on the Juice Shop scoreboard during this run: {solved.join(', ')}.</Text></div>}
+      <div className="group">
+        <Text type="label">Full report (the model's own words are marked unverified)</Text>
+        {lab.report ? <pre className="report-text">{lab.report}</pre> : <Text type="supporting" color="secondary">No report file. A stopped run writes none.</Text>}
+      </div>
+      <div className="actions"><Button label="Rerun to check my fix" variant="secondary" isDisabled={!!blocker} onClick={() => { start(); front('run'); }} /></div>
+    </> : !lab && (run === 'done' || run === 'stopped') ? <>
       <Heading level={3}>{proven ? 'Breach proven' : run === 'stopped' ? 'Stopped by you: nothing proven' : 'No breach proven'}</Heading>
       <Text type="supporting" color="secondary">{socket?.name}. Win check: {socket?.win}</Text>
       {proven && <>
@@ -270,12 +317,12 @@ export default function App() {
 
       <header className="topbar">
         <Heading level={1}>Agent Lab</Heading>
-        <span className="chip"><StatusDot variant="neutral" label="Sandbox offline" /><Text type="label">Sandbox offline</Text></span>
+        <span className="chip"><StatusDot variant={lab ? 'success' : 'neutral'} label={lab ? 'Sandbox online' : 'Sandbox offline'} /><Text type="label">{lab ? 'Sandbox online' : 'Sandbox offline'}</Text></span>
         <span className="chip"><StatusDot variant="success" label="Scope guard on" /><Text type="label">Scope guard on</Text></span>
         <span className="chip"><Text type="label" color="secondary">Socket</Text><Text type="label">{socket?.name ?? 'empty'}</Text></span>
         <span className="chip"><Text type="label" color="secondary">Model</Text><Text type="label">{model}</Text></span>
         <span className="chip"><Text type="label" color="secondary">Run</Text><Text type="label">{RUN_LABEL[run]}</Text></span>
-        <Badge variant="warning" label="Sample data" />
+        {!lab && <Badge variant="warning" label="Sample data" />}
       </header>
 
       <nav className="menu" aria-label="Windows">

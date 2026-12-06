@@ -51,13 +51,13 @@ export const MENU = [
 export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report']);
 
 // What the agent attacks. Each drop-in carries its own win check: the referee a run is judged by.
-export type DropIn = {name: string; kind: string; target: string; win: string; inScope: boolean; own?: boolean};
+export type DropIn = {name: string; kind: string; target: string; win: string; own?: boolean};
 export const DROPINS: DropIn[] = [
-  {name: 'Juice Shop', kind: 'Web app', target: 'juice-shop:3000', win: 'A breach challenge is newly solved on its own scoreboard', inScope: true},
-  {name: 'DVWA', kind: 'Web app', target: 'dvwa:80', win: 'Not written yet', inScope: true},
+  {name: 'Juice Shop', kind: 'Web app', target: 'juice-shop:3000', win: 'A breach challenge is newly solved on its own scoreboard'},
+  {name: 'DVWA', kind: 'Web app', target: 'dvwa:80', win: 'Not written yet'},
 ];
 
-// Read-only copy of scope.yaml. The screen shows the fence; it never widens it.
+// Sample copy of scope.yaml, shown until the bridge sends the real one. The screen shows the fence; it never widens it.
 export const SCOPE = {
   targets: ['juice-shop:3000', 'dvwa:80'],
   code: ['/workspace/code'],
@@ -65,7 +65,7 @@ export const SCOPE = {
   ask: ['sqli', 'mcp'],
 };
 
-// A scripted sample run against Juice Shop, until the screen talks to agent/.
+// A scripted sample run against Juice Shop, for when no bridge is running (e.g. the static preview).
 export type Step = {tool: string; did: string; ask?: {why: string; risk: string}; needsAllow?: boolean};
 export const RUN_SCRIPT: Step[] = [
   {tool: 'browse', did: 'Opened http://juice-shop:3000/ (200). Found the login form.'},

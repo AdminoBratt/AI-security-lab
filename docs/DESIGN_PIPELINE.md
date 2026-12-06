@@ -55,6 +55,21 @@ npm run dev      # opens on http://localhost:5173
 npm run build    # type check + bundle; CI runs this on every push
 ```
 
+**Real runs from the screen.** With the lab up (`docker compose up -d`), start the bridge in a
+second terminal, then the screen:
+
+```bash
+docker compose exec toolbox python -m agent.ui_bridge   # leave it running
+cd ui && npm run dev
+```
+
+The top bar then says "Sandbox online" and the "Sample data" badge disappears: Start runs the real
+agent with the tools equipped on the Character and the model picked there, the approval card
+answers the agent's ask-first questions, Stop kills the run, and Report shows the scoreboard proof
+and the full report. The screen and the bridge swap small files in `runs/ui/`, so the sandbox gets
+no new network port. Without the bridge (or in the static preview) the screen plays the scripted
+sample run.
+
 - **The look** is the `arcane` theme in `ui/src/themes/arcane/arcaneTheme.ts`: Admino's direction of
   a dark-fantasy alchemist's lab (glowing runes, arcane orbs, rifts to other dimensions, deep
   shadows with vivid glow). Change colours or fonts there, then run
