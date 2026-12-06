@@ -27,6 +27,7 @@ export function Window({title, hotkey, pos, z, width, onMove, onFocus, onClose, 
       style={{left: pos.x, top: pos.y, zIndex: z, width}}
       onPointerDown={onFocus}
     >
+      <div className="panel-glow" aria-hidden="true" />
       <header
         className="panel-bar"
         onPointerDown={(e) => {

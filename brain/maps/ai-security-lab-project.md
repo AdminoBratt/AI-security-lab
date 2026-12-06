@@ -176,6 +176,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-06-spotlight-window-frames]]
 - [[2026-12-05-socket-run-report-windows]]
 - [[2026-12-05-first-hud-interface]]
 - [[2026-12-05-design-pipeline]]

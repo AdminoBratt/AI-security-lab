@@ -9,6 +9,10 @@
   --veil: rgb(7 6 12 / 0.7);
   --bar: rgb(19 16 28 / 0.9);
   --shade: rgb(0 0 0 / 0.7);
+  --spark: rgb(255 255 255 / 0.9);
+  --hue-base: 165; /* spectral teal */
+  --hue-spread: 110; /* to arcane violet across the screen */
+  --panel-radius: 8px;
   --hairline-plate: var(--color-background-card);
   --hairline-hi: var(--color-text-accent);
   --hairline-edge: var(--color-text-primary);
@@ -68,22 +72,51 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
 .menu-item[aria-disabled='true'] { opacity: 0.55; cursor: default; }
 .menu-figure { width: 44px; }
 
-/* Windows: solid stone panels, a lit corner on each side, the front one glows faintly. */
+/* Windows: Admino's 21st pick "Spotlight Card" (jahed): a glow that follows the pointer along each
+   window's edge, teal on the left of the screen shifting to violet on the right. The front window
+   glows fully, the ones behind it dimly. */
 .panel {
+  --border-size: 2px;
+  --spot: 200px;
+  --hue: calc(var(--hue-base) + var(--xp, 0) * var(--hue-spread));
   position: absolute; display: flex; flex-direction: column; max-height: calc(100vh - 64px);
-  background: var(--color-background-surface);
-  border: 1px solid var(--color-border-emphasized);
-  outline: 1px solid var(--color-border); outline-offset: 3px;
+  border: var(--border-size) solid var(--color-border); border-radius: var(--panel-radius);
+  background-color: var(--color-background-surface);
+  background-image: radial-gradient(var(--spot) var(--spot) at calc(var(--x, 0) * 1px) calc(var(--y, 0) * 1px), hsl(var(--hue) 100% 70% / 0.06), transparent);
+  background-attachment: fixed;
   box-shadow: 0 18px 48px var(--shade);
+  --edge: 0.45;
 }
-.panel:last-of-type { border-color: var(--glow); }
-.panel::before, .panel::after { content: ''; position: absolute; width: 14px; height: 14px; border: 2px solid var(--glow); pointer-events: none; }
-.panel::before { top: -5px; left: -5px; border-right: 0; border-bottom: 0; }
-.panel::after { bottom: -5px; right: -5px; border-left: 0; border-top: 0; }
+.panel:last-of-type { --edge: 1; }
+.panel::before, .panel::before, .panel-glow::before { --ring: radial-gradient(calc(var(--spot) * 0.75) calc(var(--spot) * 0.75) at calc(var(--x, 0) * 1px) calc(var(--y, 0) * 1px), hsl(var(--hue) 100% 50%), transparent 100%); }
+/* The soft bloom outside the edge: a blurred copy of the ring. */
+.panel-glow { position: absolute; inset: 0; border-radius: var(--panel-radius); filter: blur(20px); pointer-events: none; opacity: var(--edge); }
+.panel-glow::before {
+  content: ''; position: absolute; inset: -10px; border: 10px solid transparent; border-radius: var(--panel-radius);
+  background-image: var(--ring); background-attachment: fixed; background-repeat: no-repeat;
+  mask: linear-gradient(transparent, transparent), linear-gradient(white, white);
+  mask-clip: padding-box, border-box; mask-composite: intersect;
+}
+.panel::after {
+  pointer-events: none; content: ''; position: absolute; inset: calc(var(--border-size) * -1);
+  border: var(--border-size) solid transparent; border-radius: var(--panel-radius);
+  background-attachment: fixed; background-repeat: no-repeat;
+  mask: linear-gradient(transparent, transparent), linear-gradient(white, white);
+  mask-clip: padding-box, border-box; mask-composite: intersect;
+  opacity: var(--edge);
+}
+.panel::before {
+  background-image: var(--ring);
+  filter: brightness(2);
+}
+.panel::after {
+  background-image: radial-gradient(calc(var(--spot) * 0.5) calc(var(--spot) * 0.5) at calc(var(--x, 0) * 1px) calc(var(--y, 0) * 1px), var(--spark), transparent 100%);
+}
 .panel-bar {
   display: flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-4);
   border-bottom: 1px solid var(--color-border); cursor: grab; user-select: none; touch-action: none;
   background: linear-gradient(var(--color-background-muted), var(--color-background-surface));
+  border-radius: calc(var(--panel-radius) - var(--border-size)) calc(var(--panel-radius) - var(--border-size)) 0 0;
 }
 .panel-bar:active { cursor: grabbing; }
 .panel-bar h2 { font-size: var(--text-heading-5-size); margin-right: auto; }

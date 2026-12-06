@@ -63,6 +63,18 @@ npm run build    # type check + bundle; CI runs this on every push
   Admino's bookmark list is now called **`AI-LAB`** (it replaced `agent-lab`).
 - **The drop-in orb** in the arena is a second Gradient Orb tinted teal (`hue={140}`). It stood in for
   the R3F Blob pick, and Admino chose to keep it (2026-12-05), so R3F Blob is not needed.
+- **Window frames** use the pick [Spotlight Card](https://21st.dev/@jahed/components/spotlight-card)
+  (21st id 2487): the edge glow follows the pointer, teal on the left of the screen to violet on
+  the right (`.panel` in `ui/src/hud.css`, pointer position set in `ui/src/App.tsx`).
+- **Waiting to be fetched** (2 fetches a day; each thread fetches what the quota allows, then
+  removes its row here):
+
+  | Pick | 21st id | Where it goes |
+  | --- | --- | --- |
+  | [Circular Navigation Bar](https://21st.dev/@kaif-ui/components/cicular-navigation-bar) | 2901 | Replaces the left slide-out menu (`.menu` in `ui/src/App.tsx`). Admino's first pick for 2026-12-07 |
+  | [Dark Grid](https://21st.dev/@lyanchouss/components/dark-grid) | 8712 | The Bag's inventory grid (`.bag-grid`) |
+  | [Tooltip](https://21st.dev/@originui/components/tooltip) | 206 | Hover cards for Bag items and gear slots (replaces the plain `title` text) |
+  | [Induction Button](https://21st.dev/@mengto/components/induction-button) | 25592 | Start and Stop in the Run window |
 - `astryx init` wrote its guide to `ui/AGENTS.md`; it points agents at the Astryx CLI.
 - Window frames, the bag grid and the menu are custom-built around Astryx components, because
   Astryx has no game window. `astryx doctor` warns about those raw elements; that is expected.
