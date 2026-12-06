@@ -42,7 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
-- [[2026-12-06-history-window]]: History window lists past runs, proven breaches per model, and which runs became training data
+- [[2026-12-06-history-window]]: History and Transcript windows: past runs, proven breaches per model, training data, and each step of a run
 - [[2026-12-06-connect-screen-to-lab]]: the screen starts real agent runs through a bridge in the sandbox, with no new network port
 - [[2026-12-06-spotlight-window-frames]]: windows get the Spotlight Card glow; the navigation bar and three more picks wait for fetches
 - [[2026-12-05-socket-run-report-windows]]: Socket, Run and Report windows; drop-in orb beside the agent; sample run with an ask-first card

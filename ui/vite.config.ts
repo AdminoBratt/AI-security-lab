@@ -48,6 +48,19 @@ function history() {
     .sort((a, b) => b.when.localeCompare(a.when));
 }
 
+// One run's steps for the Transcript window, from the audit log, so it also works while the run is going.
+const cut = (v: unknown) => (typeof v === 'string' ? v : JSON.stringify(v ?? '')).slice(0, 1500);
+const THINK = /<think>([\s\S]*?)(?:<\/think>|$)/i; // reasoning models wrap private notes in these, as in agent/agent.py
+const TROUBLE: Record<string, string> = {tool_refused_scope: 'Refused by the scope guard', tool_denied_by_user: 'You denied it', tool_error: 'Error',
+  tool_bad_args: 'Bad arguments', tool_unknown: 'No such tool'};
+function transcript(id: string) {
+  return events(id).flatMap((e) =>
+    e.kind === 'model_reply' ? [{who: 'model', think: cut(THINK.exec(e.content ?? '')?.[1]?.trim() ?? ''), text: cut((e.content ?? '').replace(THINK, '').trim()), calls: (e.tool_calls ?? []).map((c: {function?: {name?: string; arguments?: unknown}}) => `${c.function?.name} ${cut(c.function?.arguments)}`)}]
+    : e.kind === 'tool_done' ? [{who: e.tool, text: cut(e.result)}]
+    : e.kind in TROUBLE ? [{who: e.tool, text: `${TROUBLE[e.kind]}: ${cut(e.reason ?? e.error ?? e.args)}`}]
+    : []);
+}
+
 function api(req: IncomingMessage, res: ServerResponse) {
   const send = (code: number, body: unknown) => {
     res.statusCode = code;
@@ -58,6 +71,8 @@ function api(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET' && req.url === '/runs') return send(200, history());
   const report = req.method === 'GET' && req.url?.match(/^\/report\?id=([\w-]+)$/); // ids only, never a path
   if (report) return send(200, {report: read(`${LAB}reports/report-${report[1]}.md`)});
+  const steps = req.method === 'GET' && req.url?.match(/^\/transcript\?id=([\w-]+)$/);
+  if (steps) return send(200, transcript(steps[1]));
   // Only this page may press the buttons: another website open in the browser can't (no foreign Origin, JSON only).
   const origin = req.headers.origin;
   if (req.method !== 'POST' || (origin && new URL(origin).host !== req.headers.host) || req.headers['content-type'] !== 'application/json')

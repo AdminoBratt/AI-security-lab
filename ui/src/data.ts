@@ -48,7 +48,7 @@ export const MENU = [
   {id: 'metrics', label: 'Metrics', key: 'M', Icon: Plot},
   {id: 'train', label: 'Train', key: 'T', Icon: Slow},
 ] as const;
-export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report', 'history']);
+export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report', 'history', 'transcript']);
 
 // What the agent attacks. Each drop-in carries its own win check: the referee a run is judged by.
 export type DropIn = {name: string; kind: string; target: string; win: string; own?: boolean};

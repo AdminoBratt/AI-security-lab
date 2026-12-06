@@ -50,3 +50,16 @@ export function useRuns(again: unknown): PastRun[] | null {
   }, [again]);
   return runs;
 }
+
+// One line of a run's transcript: the model (its private notes, what it said, the tools it called) or a tool's answer.
+export type Step = {who: string; text: string; think?: string; calls?: string[]};
+
+/** A run's steps, or null when there is no dev server behind the page. Reloads when `again` changes. */
+export function useTranscript(id: string | undefined, again: unknown): Step[] | null {
+  const [steps, setSteps] = useState<Step[] | null>(null);
+  useEffect(() => {
+    if (!id) return setSteps(null);
+    fetch(`./api/transcript?id=${id}`).then((r) => r.json()).then(setSteps, () => setSteps(null));
+  }, [id, again]);
+  return steps;
+}

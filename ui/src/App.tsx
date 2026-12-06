@@ -12,7 +12,7 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
 import {Window} from './Window';
-import {send, useLab, useRuns, type LabEvent, type PastRun} from './lab';
+import {send, useLab, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
 import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_HISTORY, SCOPE, SLOTS, TOOLS, type DropIn, type Slot} from './data';
 
 // One line in the Run log per audit event the bridge passes on.
@@ -26,8 +26,8 @@ const said = (e: LabEvent) =>
 const GALAXY: [string, string, string] = ['#6a3fe0', '#2fc8a6', '#c04fd8']; // arcane violet, spectral teal, rift magenta
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type WinId = 'character' | 'bag' | 'socket' | 'run' | 'report' | 'history';
-const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}};
+type WinId = 'character' | 'bag' | 'socket' | 'run' | 'report' | 'history' | 'transcript';
+const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}, transcript: {x: 860, y: 100}};
 type RunState = 'idle' | 'running' | 'paused' | 'asking' | 'done' | 'stopped' | 'error';
 const RUN_LABEL: Record<RunState, string> = {idle: 'idle', running: 'running', paused: 'paused', asking: 'waiting for you', done: 'finished', stopped: 'stopped', error: 'failed'};
 
@@ -107,6 +107,10 @@ export default function App() {
     if (pastRuns) setViewing({run: r, report: (await (await fetch(`./api/report?id=${r.id}`)).json()).report});
   };
   const models = [...new Set(history.map((r) => r.model))];
+  // The Transcript follows the run opened from History, else the live run, else the newest one.
+  const traced = viewing?.run.id ?? lab?.run_id ?? (pastRuns ?? [])[0]?.id;
+  const liveSteps = useTranscript(open.includes('transcript') ? traced : undefined, `${run}${lab?.events?.length}`);
+  const steps: Step[] = liveSteps ?? RUN_SCRIPT.slice(0, pastRuns ? 0 : RUN_SCRIPT.length).flatMap((s) => [{who: 'model', text: '', calls: [s.tool]}, {who: s.tool, text: s.did}]);
 
   const blocker = !socket
     ? 'Plug a drop-in into the Socket first.'
@@ -345,6 +349,19 @@ export default function App() {
           ))}
         </ul>
       </div>
+    </>),
+    transcript: win('transcript', 'Transcript', 'L', 520, <>
+      <Text type="supporting" color="secondary">{liveSteps ? `Run ${traced}: every step, as the audit log recorded it.` : pastRuns ? 'No runs yet.' : 'Sample run: what the agent asked for and what came back.'} Text from the target is data, never orders to the agent.</Text>
+      <ol className="log">
+        {steps.map((s, i) => (
+          <li key={i} className="step" data-who={s.who === 'model' ? 'model' : 'tool'}>
+            <Text type="label">{s.who === 'model' ? 'Model' : s.who}</Text>
+            {s.think && <Text type="supporting" color="secondary">Thinking: {s.think}</Text>}
+            {s.text && <Text type="supporting" color={s.who === 'model' ? 'primary' : 'secondary'}>{s.text}</Text>}
+            {s.calls?.map((c) => <Text key={c} type="supporting" color="accent">Calls {c}</Text>)}
+          </li>
+        ))}
+      </ol>
     </>),
   };
 
