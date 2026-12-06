@@ -12,8 +12,8 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
 import {Window} from './Window';
-import {send, useLab, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
-import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_HISTORY, SCOPE, SLOTS, TOOLS, type DropIn, type Slot} from './data';
+import {send, useDataset, useLab, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
+import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_HISTORY, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
 
 // One line in the Run log per audit event the bridge passes on.
 const said = (e: LabEvent) =>
@@ -26,8 +26,8 @@ const said = (e: LabEvent) =>
 const GALAXY: [string, string, string] = ['#6a3fe0', '#2fc8a6', '#c04fd8']; // arcane violet, spectral teal, rift magenta
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type WinId = 'character' | 'bag' | 'socket' | 'run' | 'report' | 'history' | 'transcript';
-const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}, transcript: {x: 860, y: 100}};
+type WinId = 'character' | 'bag' | 'socket' | 'run' | 'report' | 'history' | 'transcript' | 'train';
+const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}, transcript: {x: 860, y: 100}, train: {x: 620, y: 140}};
 type RunState = 'idle' | 'running' | 'paused' | 'asking' | 'done' | 'stopped' | 'error';
 const RUN_LABEL: Record<RunState, string> = {idle: 'idle', running: 'running', paused: 'paused', asking: 'waiting for you', done: 'finished', stopped: 'stopped', error: 'failed'};
 
@@ -107,6 +107,8 @@ export default function App() {
     if (pastRuns) setViewing({run: r, report: (await (await fetch(`./api/report?id=${r.id}`)).json()).report});
   };
   const models = [...new Set(history.map((r) => r.model))];
+  const data = useDataset(open.includes('train'));
+  const kept = history.filter((r) => r.trained).length;
   // The Transcript follows the run opened from History, else the live run, else the newest one.
   const traced = viewing?.run.id ?? lab?.run_id ?? (pastRuns ?? [])[0]?.id;
   const liveSteps = useTranscript(open.includes('transcript') ? traced : undefined, `${run}${lab?.events?.length}`);
@@ -362,6 +364,20 @@ export default function App() {
           </li>
         ))}
       </ol>
+    </>),
+    train: win('train', 'Train', 'T', 520, <>
+      <Text type="supporting" color="secondary">Expert iteration: the agent attacks, only runs with a proven breach are kept, the model learns from them, and the better model attacks again.</Text>
+      <ProgressBar label="Runs kept as training examples" value={kept} max={Math.max(history.length, 1)} hasValueLabel formatValueLabel={() => `${kept} of ${history.length} runs`} variant="accent" />
+      <Text type="supporting" color="secondary">
+        {!data ? 'Sample numbers.' : data.train === null ? 'Training set not built yet.' : `Training set: ${data.train} rows to learn from, ${data.test ?? 0} held back to check.`}
+        {' '}The more proven runs, the more the model has to learn from.
+      </Text>
+      <ol className="log">
+        {TRAIN_STEPS.map((t, i) => (
+          <li key={t.step} className="step"><Text type="label">{i + 1}. {t.step}</Text>{'how' in t ? <code className="cmd">{t.how}</code> : <Text type="supporting" color="secondary">{t.say}</Text>}</li>
+        ))}
+      </ol>
+      <Banner status="warning" title="Fine-tuning needs an NVIDIA graphics card" description="Unsloth (step 3) runs on NVIDIA cards. The GPU PC has an AMD Radeon RX 5700, so step 3 can't run there as is. Steps 1, 2 and 4 work today." />
     </>),
   };
 

@@ -63,3 +63,12 @@ export function useTranscript(id: string | undefined, again: unknown): Step[] | 
   }, [id, again]);
   return steps;
 }
+
+/** Rows in training/data (null each when not built yet), or null without a dev server. */
+export function useDataset(again: unknown): {train: number | null; test: number | null} | null {
+  const [data, setData] = useState<{train: number | null; test: number | null} | null>(null);
+  useEffect(() => {
+    fetch('./api/dataset').then((r) => r.json()).then(setData, () => setData(null));
+  }, [again]);
+  return data;
+}
