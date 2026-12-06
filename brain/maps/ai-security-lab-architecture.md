@@ -72,7 +72,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Benchmark | `eval/` | Scores a run against known bugs, so training is measured | Reports |
 | Training | `training/` | Keeps only proven-breach runs, writes them as chat rows with tool calls, and fine-tunes with QLoRA on the GPU PC | Produces a model for Ollama |
 | CI scanners + merge gate | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push; on every PR, also checks the description has the ponytail and cleanup lines. Tests include the brain check and a leftover scan (stray to-do markers, malformed `shortcut:` comments). Red checks would lock the merge button only with a branch rule, which a free private repo doesn't get | GitHub |
-| Interface | `ui/` | The screen (M7): arena, slide-out menu, draggable game windows (Character, Bag, Socket, Run, Report). React app built through `docs/DESIGN_PIPELINE.md`. Its dev server (`npm run dev`, `ui/vite.config.ts`) passes Start, approval answers and Stop to the UI bridge and reads back the run's audit events and report. With no bridge running (or as a static preview) it shows sample data and a scripted sample run | Me in the browser, UI bridge |
+| Interface | `ui/` | The screen (M7): arena, slide-out menu, draggable game windows (Character, Bag, Socket, Run, Report, History, Transcript). React app built through `docs/DESIGN_PIPELINE.md`. Its dev server (`npm run dev`, `ui/vite.config.ts`) passes Start, approval answers and Stop to the UI bridge and reads back the run's audit events and report. History and Transcript read past and running runs straight from `runs/` and `reports/` (no bridge needed). With no bridge running (or as a static preview) it shows sample data and a scripted sample run | Me in the browser, UI bridge |
 | UI bridge | `agent/ui_bridge.py`, `runs/ui/` | Runs inside the toolbox. Swaps small files with the screen through the shared repo folder (no network port), starts an ordinary `python -m agent` run with only known built-in tools, turns its approval questions into the screen's Allow/Deny card, and kills it on Stop | Interface, agent loop |
 | Second brain | `brain/`, `CLAUDE.md`, `.claude/commands/` | Knowledge and project memory, so every Claude session starts with the full picture | Claude sessions, me in Obsidian |
 
@@ -108,6 +108,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 ## Logs
 
+- [[2026-12-06-history-window]]: History window reads past runs from `runs/`
 - [[2026-12-06-connect-screen-to-lab]]: UI bridge added, the screen starts real runs
 - [[2026-12-05-socket-run-report-windows]]: Socket, Run and Report windows, still sample data
 - [[2026-12-05-first-hud-interface]]: interface added (`ui/`), not wired yet

@@ -66,7 +66,9 @@ cd ui && npm run dev
 The top bar then says "Sandbox online" and the "Sample data" badge disappears: Start runs the real
 agent with the tools equipped on the Character and the model picked there, the approval card
 answers the agent's ask-first questions, Stop kills the run, and Report shows the scoreboard proof
-and the full report. The screen and the bridge swap small files in `runs/ui/`, so the sandbox gets
+and the full report. The History window (H) lists every run in `runs/` with its proof and
+whether it became training data, and Transcript (L) shows each step of a run (what the model
+thought, which tool it called, what came back); both work without the bridge. The screen and the bridge swap small files in `runs/ui/`, so the sandbox gets
 no new network port. Without the bridge (or in the static preview) the screen plays the scripted
 sample run.
 

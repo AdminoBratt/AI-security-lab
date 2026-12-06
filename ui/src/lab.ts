@@ -38,3 +38,28 @@ export function useLab(): Lab | null {
 
 export const send = (what: 'start' | 'answer' | 'stop', body: object = {}) =>
   fetch(`./api/${what}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+
+// One past run, as the dev server reads it from runs/<id>/audit.jsonl.
+export type PastRun = {id: string; when: string; model: string; task: string; steps: number; solved: string[]; ended: boolean; trained: boolean};
+
+/** Past runs from runs/, or null when the page has no dev server behind it (the static preview). Reloads when `again` changes. */
+export function useRuns(again: unknown): PastRun[] | null {
+  const [runs, setRuns] = useState<PastRun[] | null>(null);
+  useEffect(() => {
+    fetch('./api/runs').then((r) => r.json()).then(setRuns, () => setRuns(null));
+  }, [again]);
+  return runs;
+}
+
+// One line of a run's transcript: the model (its private notes, what it said, the tools it called) or a tool's answer.
+export type Step = {who: string; text: string; think?: string; calls?: string[]};
+
+/** A run's steps, or null when there is no dev server behind the page. Reloads when `again` changes. */
+export function useTranscript(id: string | undefined, again: unknown): Step[] | null {
+  const [steps, setSteps] = useState<Step[] | null>(null);
+  useEffect(() => {
+    if (!id) return setSteps(null);
+    fetch(`./api/transcript?id=${id}`).then((r) => r.json()).then(setSteps, () => setSteps(null));
+  }, [id, again]);
+  return steps;
+}
