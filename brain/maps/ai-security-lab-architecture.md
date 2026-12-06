@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [architecture, system design, how the lab fits together]
 created: 2026-11-27
-updated: 2026-12-05
+updated: 2026-12-06
 status: growing
 ---
 
@@ -21,8 +21,10 @@ status and decisions see [[ai-security-lab-project]]; for the plain-words intro 
 ```mermaid
 flowchart LR
   you([You]) -->|python -m agent| agent
-  you -->|npm run dev| ui["Interface<br/>ui/ (sample data)"]
+  you -->|npm run dev| ui["Interface<br/>ui/"]
+  ui <-->|files in runs/ui/, no network port| bridge
   subgraph sandbox["Sandbox: 'lab' network, no internet"]
+    bridge["UI bridge<br/>agent/ui_bridge.py"] -->|python -m agent| agent
     agent["Agent loop<br/>agent/"] <-->|asks / answers| model["Model server<br/>Ollama"]
     modelcfg[("model.yaml<br/>which model")] -.-> agent
     agent --> guard{"Scope guard<br/>scope.yaml + scope.d/"}
@@ -70,7 +72,8 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Benchmark | `eval/` | Scores a run against known bugs, so training is measured | Reports |
 | Training | `training/` | Keeps only proven-breach runs, writes them as chat rows with tool calls, and fine-tunes with QLoRA on the GPU PC | Produces a model for Ollama |
 | CI scanners + merge gate | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push; on every PR, also checks the description has the ponytail and cleanup lines. Tests include the brain check and a leftover scan (stray to-do markers, malformed `shortcut:` comments). Red checks would lock the merge button only with a branch rule, which a free private repo doesn't get | GitHub |
-| Interface | `ui/` | The screen (M7): arena, slide-out menu, draggable game windows (Character, Bag, Socket, Run, Report). React app built through `docs/DESIGN_PIPELINE.md`. Shows sample data and a scripted sample run for now; not wired to the lab yet | Me in the browser |
+| Interface | `ui/` | The screen (M7): arena, slide-out menu, draggable game windows (Character, Bag, Socket, Run, Report). React app built through `docs/DESIGN_PIPELINE.md`. Its dev server (`npm run dev`, `ui/vite.config.ts`) passes Start, approval answers and Stop to the UI bridge and reads back the run's audit events and report. With no bridge running (or as a static preview) it shows sample data and a scripted sample run | Me in the browser, UI bridge |
+| UI bridge | `agent/ui_bridge.py`, `runs/ui/` | Runs inside the toolbox. Swaps small files with the screen through the shared repo folder (no network port), starts an ordinary `python -m agent` run with only known built-in tools, turns its approval questions into the screen's Allow/Deny card, and kills it on Stop | Interface, agent loop |
 | Second brain | `brain/`, `CLAUDE.md`, `.claude/commands/` | Knowledge and project memory, so every Claude session starts with the full picture | Claude sessions, me in Obsidian |
 
 ## Boundaries that matter
@@ -84,14 +87,18 @@ and the **network** is the room's walls. Everything the tester does is written d
   the model, which is why the locks live outside the model.
 - **Private stays local.** `runs/`, `reports/`, `code/`, `scope.d/*.yaml`, `targets/*.compose.yml`,
   training outputs and `brain/sources/raw/` are gitignored.
-- **The interface never goes around the locks.** When `ui/` is wired up it starts runs through the
-  agent like the command line does, and shows the scope read-only; it can't widen it.
+- **The interface never goes around the locks.** The screen starts runs through the UI bridge,
+  which runs the same `python -m agent` as the command line, so the scope guard checks every
+  step. They talk through files in the shared repo folder, so the sandbox gets no new network
+  port. The screen shows the scope read-only and can't widen it; it can only pick built-in tools
+  (no MCP servers), and its dev server refuses button presses from other websites.
 - **Heavy work on the GPU PC.** The model and training never run in cloud sessions. A tiny model
   can run on the laptop to prove the plumbing (`docs/LAPTOP_SETUP.md`); the hardware check sizes it.
 
 ## How one run flows
 
-1. I start `python -m agent` in the toolbox container. It reads `model.yaml` to know which model to ask.
+1. I start `python -m agent` in the toolbox container, or press Start on the screen (the UI bridge
+   runs the same command). It reads `model.yaml` to know which model to ask.
 2. The agent sends the scope and the goal to the model.
 3. The model asks for a tool; the scope guard checks it; the tool runs; the result goes back.
 4. The agent reads the Juice Shop scoreboard before and after (through the scope guard); only newly
@@ -101,6 +108,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 ## Logs
 
+- [[2026-12-06-connect-screen-to-lab]]: UI bridge added, the screen starts real runs
 - [[2026-12-05-socket-run-report-windows]]: Socket, Run and Report windows, still sample data
 - [[2026-12-05-first-hud-interface]]: interface added (`ui/`), not wired yet
 - [[2026-11-30-juice-shop-baseline-run]]: scoreboard proof added to the report
