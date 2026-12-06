@@ -38,3 +38,15 @@ export function useLab(): Lab | null {
 
 export const send = (what: 'start' | 'answer' | 'stop', body: object = {}) =>
   fetch(`./api/${what}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+
+// One past run, as the dev server reads it from runs/<id>/audit.jsonl.
+export type PastRun = {id: string; when: string; model: string; task: string; steps: number; solved: string[]; ended: boolean; trained: boolean};
+
+/** Past runs from runs/, or null when the page has no dev server behind it (the static preview). Reloads when `again` changes. */
+export function useRuns(again: unknown): PastRun[] | null {
+  const [runs, setRuns] = useState<PastRun[] | null>(null);
+  useEffect(() => {
+    fetch('./api/runs').then((r) => r.json()).then(setRuns, () => setRuns(null));
+  }, [again]);
+  return runs;
+}

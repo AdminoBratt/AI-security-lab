@@ -12,8 +12,8 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
 import {Window} from './Window';
-import {send, useLab, type LabEvent} from './lab';
-import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SCOPE, SLOTS, TOOLS, type DropIn, type Slot} from './data';
+import {send, useLab, useRuns, type LabEvent, type PastRun} from './lab';
+import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_HISTORY, SCOPE, SLOTS, TOOLS, type DropIn, type Slot} from './data';
 
 // One line in the Run log per audit event the bridge passes on.
 const said = (e: LabEvent) =>
@@ -26,8 +26,8 @@ const said = (e: LabEvent) =>
 const GALAXY: [string, string, string] = ['#6a3fe0', '#2fc8a6', '#c04fd8']; // arcane violet, spectral teal, rift magenta
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type WinId = 'character' | 'bag' | 'socket' | 'run' | 'report';
-const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}};
+type WinId = 'character' | 'bag' | 'socket' | 'run' | 'report' | 'history';
+const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}};
 type RunState = 'idle' | 'running' | 'paused' | 'asking' | 'done' | 'stopped' | 'error';
 const RUN_LABEL: Record<RunState, string> = {idle: 'idle', running: 'running', paused: 'paused', asking: 'waiting for you', done: 'finished', stopped: 'stopped', error: 'failed'};
 
@@ -43,6 +43,9 @@ export default function App() {
   const [sampleRun, setRun] = useState<RunState>('idle');
   const run: RunState = lab ? lab.state : sampleRun;
   const scope = lab?.scope ?? SCOPE;
+  const pastRuns = useRuns(open.includes('history') && run); // reload when History opens and as a run moves on
+  const history: PastRun[] = pastRuns ?? SAMPLE_HISTORY;
+  const [viewing, setViewing] = useState<{run: PastRun; report: string | null} | null>(null); // a past run opened from History
   const inScope = (d: DropIn) => scope.targets.includes(d.target);
   const [step, setStep] = useState(0); // steps finished
   const [allowed, setAllowed] = useState<boolean | null>(null); // the answer to the risky-step card
@@ -91,9 +94,19 @@ export default function App() {
   // A real run that ends brings the Report to the front.
   const was = useRef(run);
   useEffect(() => {
-    if (lab && ['running', 'asking'].includes(was.current) && ['done', 'stopped', 'error'].includes(run)) front('report');
+    if (lab && ['running', 'asking'].includes(was.current) && ['done', 'stopped', 'error'].includes(run)) {
+      setViewing(null);
+      front('report');
+    }
     was.current = run;
   }, [run]);
+
+  const view = async (r: PastRun) => {
+    setViewing({run: r, report: null});
+    front('report');
+    if (pastRuns) setViewing({run: r, report: (await (await fetch(`./api/report?id=${r.id}`)).json()).report});
+  };
+  const models = [...new Set(history.map((r) => r.model))];
 
   const blocker = !socket
     ? 'Plug a drop-in into the Socket first.'
@@ -106,6 +119,7 @@ export default function App() {
           : null;
   const task = socket && `Attack ${socket.name} at ${socket.target}. Prove a breach. Win check: ${socket.win}`;
   const start = () => {
+    setViewing(null);
     if (lab) return void send('start', {tools: [...equipped], model, task});
     setStep(0);
     setAllowed(null);
@@ -271,7 +285,16 @@ export default function App() {
           ))}
       </ol>
     </>),
-    report: win('report', 'Report', 'P', 520, lab && lab.run_id && ['done', 'stopped', 'error'].includes(run) ? <>
+    report: win('report', 'Report', 'P', 520, viewing ? <>
+      <Heading level={3}>{viewing.run.solved.length ? 'Breach proven' : viewing.run.ended ? 'No breach proven' : 'Stopped: nothing proven'}</Heading>
+      <Text type="supporting" color="secondary">Run {viewing.run.id}, {viewing.run.when.replace('T', ' ')}, {viewing.run.model}. {viewing.run.task}</Text>
+      {viewing.run.solved.length > 0 && <div className="group"><Text type="label">Proof</Text><Text>Newly solved on the Juice Shop scoreboard during this run: {viewing.run.solved.join(', ')}.</Text></div>}
+      <div className="group">
+        <Text type="label">Full report (the model's own words are marked unverified)</Text>
+        {viewing.report ? <pre className="report-text">{viewing.report}</pre> : <Text type="supporting" color="secondary">{pastRuns ? 'No report file. A stopped run writes none.' : 'Sample run: no report file.'}</Text>}
+      </div>
+      <div className="actions"><Button label="Back to the latest run" variant="secondary" onClick={() => setViewing(null)} /></div>
+    </> : lab && lab.run_id && ['done', 'stopped', 'error'].includes(run) ? <>
       <Heading level={3}>{proven ? 'Breach proven' : run === 'stopped' ? 'Stopped by you: nothing proven' : 'No breach proven'}</Heading>
       <Text type="supporting" color="secondary">Run {lab.run_id}. {socket?.name}. Win check: {socket?.win}</Text>
       {proven && <div className="group"><Text type="label">Proof</Text><Text>Newly solved on the Juice Shop scoreboard during this run: {solved.join(', ')}.</Text></div>}
@@ -297,6 +320,32 @@ export default function App() {
       </div>
       <div className="actions"><Button label="Rerun to check my fix" variant="secondary" isDisabled={!!blocker} onClick={() => { start(); front('run'); }} /></div>
     </> : <Text type="supporting" color="secondary">No finished run yet. The report opens here when a run ends.</Text>),
+    history: win('history', 'History', 'H', 560, <>
+      <div className="group">
+        <Text type="label">Proven breaches per model</Text>
+        {models.map((m) => {
+          const mine = history.filter((r) => r.model === m);
+          return <ProgressBar key={m} label={m} value={mine.filter((r) => r.solved.length).length} max={mine.length} hasValueLabel formatValueLabel={(v, n) => `${v} of ${n} proved a breach`} variant="accent" />;
+        })}
+        <Text type="supporting" color="secondary">Only a challenge newly solved on the scoreboard counts. Compare models on the same drop-in and win check.</Text>
+      </div>
+      <div className="group">
+        <Text type="label">Runs, newest first</Text>
+        {history.length === 0 && <Text type="supporting" color="secondary">No runs yet. Press Start in the Run window.</Text>}
+        <ul className="rows">
+          {history.map((r) => (
+            <li key={r.id} className="row" data-live={r.solved.length > 0}>
+              <span className="row-text">
+                <Text type="label">{r.solved.length ? `Proven: ${r.solved.join(', ')}` : r.ended ? 'No breach proven' : 'Stopped or unfinished'}</Text>
+                <Text type="supporting" color="secondary">{r.when.replace('T', ' ')}, {r.model}, {r.steps} {r.steps === 1 ? 'step' : 'steps'}. Training data: {r.trained ? 'yes' : 'no'}</Text>
+                <Text type="supporting" color="secondary">{r.task}</Text>
+              </span>
+              <Button label="Report" variant="secondary" size="sm" onClick={() => view(r)} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>),
   };
 
   return (
@@ -322,7 +371,7 @@ export default function App() {
         <span className="chip"><Text type="label" color="secondary">Socket</Text><Text type="label">{socket?.name ?? 'empty'}</Text></span>
         <span className="chip"><Text type="label" color="secondary">Model</Text><Text type="label">{model}</Text></span>
         <span className="chip"><Text type="label" color="secondary">Run</Text><Text type="label">{RUN_LABEL[run]}</Text></span>
-        {!lab && <Badge variant="warning" label="Sample data" />}
+        {(!lab || !pastRuns) && <Badge variant="warning" label="Sample data" />}
       </header>
 
       <nav className="menu" aria-label="Windows">
