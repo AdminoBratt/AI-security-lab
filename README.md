@@ -31,7 +31,7 @@ current ones? See [docs/ADD_A_PROJECT.md](docs/ADD_A_PROJECT.md).
 | `.github/workflows/` | Free scanners and tests on every push, plus a PR description check; together the merge gate (copy `security-scans.yml` into your other projects) |
 | `scripts/check_hardware.py` | Looks at your PC and suggests a model that will run on it |
 | `scripts/check_isolation.py` | Proves the sandbox cannot reach the internet, and that proof scripts can only go through the scope proxy |
-| `ui/` | The interface (M7): arena, slide-out menu and game windows. Sample data for now. `cd ui && npm install && npm run dev`; see [docs/DESIGN_PIPELINE.md](docs/DESIGN_PIPELINE.md) |
+| `ui/` | The interface (M7): arena, slide-out menu and game windows. Runs the real agent when the bridge is running (`docker compose exec toolbox python -m agent.ui_bridge`), sample data otherwise. `cd ui && npm install && npm run dev`; see [docs/DESIGN_PIPELINE.md](docs/DESIGN_PIPELINE.md) |
 | `tests/` | Tests for the safety layer (run anywhere) |
 | `brain/` | The second brain: notes, ideas and work logs. Open it in Obsidian for the graph: see [docs/SECOND_BRAIN.md](docs/SECOND_BRAIN.md) |
 | `CLAUDE.md` | What every Claude Code session reads first, so it already knows the project |
