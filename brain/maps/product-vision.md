@@ -4,7 +4,7 @@ type: map
 tags: [note, ai, security]
 aliases: [north star, vision, agent lab, end product]
 created: 2026-11-28
-updated: 2026-12-05
+updated: 2026-12-06
 status: growing
 ---
 
@@ -111,7 +111,7 @@ visual interface (from the command line). The interface for all of it is M7.
 | 5 | **Train the model on datasets** | Scripts built: `training/prepare_dataset.py`, `training/train_qlora.py` | M8 expert-iteration loop with M5 fine-tuning inside it (main data: the agent's own proven breaches); M4 public datasets as optional warm-up. A training panel in the interface comes last | Long horizon (heavy) |
 | 6 | **Play with and change the weights, visualized** | No | Beyond the current milestones: comes after training works. See below for what this realistically means | Long horizon (heaviest) |
 | 7 | **Drop other things into the sandbox** (any environment: a target, repo, website, dataset, database, API, game or another agent; see the drop-in socket above) | Partly: `scripts/add_target.py` adds a project to the sandbox and to scope; Juice Shop's scoreboard is the first win-checker | A drop-in format that bundles environment, scope and win-checker. M7: drag a drop-in into the sandbox picture; scope updates with it | Near term |
-| 8 | **Give it instructions and run it** | Yes: `python -m agent --task "..."`, with approval prompts for risky steps | M7: an instruction box, a Run button, a live log and a kill switch | Near term |
+| 8 | **Give it instructions and run it** | Yes: `python -m agent --task "..."`, with approval prompts for risky steps; since 2026-12-06 also the screen's Run button, approval card, live Transcript and Stop ([[2026-12-06-connect-screen-to-lab]]) | M7: an instruction box is still to come | Near term |
 
 **Why 5 and 6 come last.** They're the heaviest: they need the GPU PC, many runs, and a trusted
 score to tell whether a change helped. That matches the roadmap's agent-first order: a good

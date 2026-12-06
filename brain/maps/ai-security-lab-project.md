@@ -34,10 +34,10 @@ design pipeline for the real build ([[2026-12-05-design-pipeline]]). The first r
 built in `ui/`: arena, menu, Character, Bag, Socket, Run and Report windows
 ([[2026-12-05-first-hud-interface]], [[2026-12-05-socket-run-report-windows]]). Since 2026-12-06 it
 starts real agent runs through the UI bridge, and falls back to sample data without it
-([[2026-12-06-connect-screen-to-lab]]).
-**Blocked on** the GPU PC: pull, rebuild, run the isolation check, then record the first
-baseline with the new tools (the laptop baseline proved 0 breaches with `qwen3:0.6b` and no
-tools, [[2026-11-30-juice-shop-baseline-run]]). Status checked 2026-12-03.
+([[2026-12-06-connect-screen-to-lab]]), and has History, Transcript and Train windows.
+**Next:** the first proven breach on the GPU PC, which is set up and verified; `qwen3:0.6b` proved
+none and `qwen3:8b` ran out of memory, so `qwen3:4b` next, or raise Docker's WSL2 memory cap.
+What's left until the end product: [[2026-12-06-whats-left]]. Status checked 2026-12-06.
 
 The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
 This page doesn't repeat them.
@@ -184,6 +184,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-06-whats-left]]
 - [[2026-12-06-train-window]]
 - [[2026-12-06-history-window]]
 - [[2026-12-06-connect-screen-to-lab]]

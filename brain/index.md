@@ -42,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-06-whats-left]]: session wrap-up and what's left until the end product, backend and frontend
 - [[2026-12-06-train-window]]: Train window walks through the expert-iteration loop; fine-tuning needs an NVIDIA card, the GPU PC has AMD
 - [[2026-12-06-history-window]]: History and Transcript windows: past runs, proven breaches per model, training data, and each step of a run
 - [[2026-12-06-connect-screen-to-lab]]: the screen starts real agent runs through a bridge in the sandbox, with no new network port
