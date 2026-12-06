@@ -167,6 +167,9 @@ Newest first. Each links to the log where it was made.
 
 ## Open questions
 
+- How to fine-tune on the GPU PC: it has an AMD Radeon RX 5700, and `train_qlora.py` (Unsloth) needs
+  an NVIDIA card. Options to weigh when there are proven runs to train on: ROCm, a rented NVIDIA GPU
+  for one session, or a different trainer ([[2026-12-06-train-window]])
 - What a drop-in package looks like: the environment, its scope entries and its win-checker in one
   place, so plugging in a repo or a dataset is as easy as Juice Shop
 - What format a custom tool should take so anyone can add one and it still can't get around
@@ -181,6 +184,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-06-train-window]]
 - [[2026-12-06-history-window]]
 - [[2026-12-06-connect-screen-to-lab]]
 - [[2026-12-06-spotlight-window-frames]]

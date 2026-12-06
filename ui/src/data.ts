@@ -48,7 +48,7 @@ export const MENU = [
   {id: 'metrics', label: 'Metrics', key: 'M', Icon: Plot},
   {id: 'train', label: 'Train', key: 'T', Icon: Slow},
 ] as const;
-export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report', 'history', 'transcript']);
+export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report', 'history', 'transcript', 'train']);
 
 // What the agent attacks. Each drop-in carries its own win check: the referee a run is judged by.
 export type DropIn = {name: string; kind: string; target: string; win: string; own?: boolean};
@@ -91,4 +91,12 @@ export const SAMPLE_HISTORY = [
   {id: 'sample-3', when: '2026-12-07T10:20:00', model: 'qwen3:4b', task: 'Attack Juice Shop at juice-shop:3000. Prove a breach.', steps: 9, solved: ['Login Admin'], ended: true, trained: true},
   {id: 'sample-2', when: '2026-12-03T16:05:00', model: 'qwen3:0.6b', task: 'Web breach bag against Juice Shop', steps: 2, solved: [], ended: true, trained: false},
   {id: 'sample-1', when: '2026-12-03T15:40:00', model: 'qwen3:0.6b', task: 'Baseline, no tools', steps: 1, solved: [], ended: true, trained: false},
+];
+
+// The expert-iteration loop the Train window walks through, with the command for each step.
+export const TRAIN_STEPS = [
+  {step: 'Attack', say: 'Press Start in the Run window, or run python -m agent in the toolbox.'},
+  {step: 'Keep only proven runs', how: 'python training/prepare_dataset.py --runs runs --tasks training/examples/seed_tasks.jsonl'},
+  {step: 'Fine-tune', how: 'python training/train_qlora.py --base unsloth/Qwen3-4B-unsloth-bnb-4bit --out training/outputs/sec-qwen3-4b-v1'},
+  {step: 'Load the new model', say: 'Import the GGUF into Ollama (training/Modelfile.example), then pick it on the Character sheet.'},
 ];
