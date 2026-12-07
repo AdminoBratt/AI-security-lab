@@ -53,6 +53,10 @@ export default function App() {
   const history: PastRun[] = pastRuns ?? SAMPLE_HISTORY;
   const [viewing, setViewing] = useState<{run: PastRun; report: string | null} | null>(null); // a past run opened from History
   const inScope = (d: DropIn) => scope.targets.includes(d.target);
+  const slug = (name: string) => { // add_target.py names: a lowercase letter first, then a-z, 0-9 and -
+    const s = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+    return /^[a-z][a-z0-9-]+$/.test(s) ? s : `p-${s || 'project'}`.slice(0, 30);
+  };
   const [step, setStep] = useState(0); // steps finished
   const [allowed, setAllowed] = useState<boolean | null>(null); // the answer to the risky-step card
 
@@ -267,6 +271,12 @@ export default function App() {
               <Text type="label">{d.name}</Text>
               <Text type="supporting" color="secondary">{d.kind}, {d.target}{inScope(d) ? '' : ', not in scope'}</Text>
               <Text type="supporting" color="secondary">Win check: {d.win}</Text>
+              {d.own && !inScope(d) && <>
+                {/* The screen never widens the fence: it hands over the command, and you run it (it asks "I own this" again). */}
+                <Text type="supporting" color="secondary">To put it in scope, run this in the lab folder, then restart the sandbox:</Text>
+                <code className="cmd">python scripts/add_target.py {slug(d.name)} --url http://{d.target}</code>
+                <Text type="supporting" color="secondary">Has a Dockerfile instead? Use --build ./its-folder --port PORT; the target becomes {slug(d.name)}:PORT.</Text>
+              </>}
             </span>
             {socket?.name === d.name
               ? <Button label="Unplug" variant="secondary" size="sm" onClick={() => plug(null)} />

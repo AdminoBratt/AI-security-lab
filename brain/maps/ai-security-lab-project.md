@@ -48,6 +48,9 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-07: **Putting a project in scope stays a step I run myself.** The Socket fills in the
+  `scripts/add_target.py` command for my project instead of running it, so a web page still can't
+  widen the fence ([[2026-12-07-socket-scope-command]])
 - 2026-12-07: **My own tools are Python scripts that run in the prover.** A forged tool is one file in
   `loadouts/forged/`; it runs exactly like `run_python`, so it gets the same network lock instead of
   a new way out ([[2026-12-07-forge-own-tools]])
@@ -189,6 +192,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-07-socket-scope-command]]
 - [[2026-12-07-forge-own-tools]]
 - [[2026-12-07-metrics-and-instructions]]
 - [[2026-12-07-menu-ring-and-bag-cards]]
