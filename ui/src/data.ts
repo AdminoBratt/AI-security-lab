@@ -101,8 +101,8 @@ export const SAMPLE_HISTORY = [
 export const TRAIN_STEPS = [
   {step: 'Attack', say: 'Press Start in the Run window, or run python -m agent in the toolbox.'},
   {step: 'Keep only proven runs', how: 'python training/prepare_dataset.py --runs runs --tasks training/examples/seed_tasks.jsonl'},
-  {step: 'Fine-tune', how: 'python training/train_qlora.py --base unsloth/Qwen3-4B-unsloth-bnb-4bit --out training/outputs/sec-qwen3-4b-v1'},
-  {step: 'Load the new model', say: 'Import the GGUF into Ollama (training/Modelfile.example), then pick it on the Character sheet.'},
+  {step: 'Fine-tune', how: 'python training/train_cpu.py --base Qwen/Qwen3-0.6B --out training/outputs/poc-v1 --merge'},
+  {step: 'Load the new model', say: 'Import it into Ollama (training/Modelfile.example), then pick it on the Character sheet.'},
 ];
 
 // Sample benchmark rows for the preview: the recall of the two real qwen3:0.6b runs on the GPU PC (2026-12-03);

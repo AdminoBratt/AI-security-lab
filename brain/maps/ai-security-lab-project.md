@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-12-06
+updated: 2026-12-07
 status: growing
 ---
 
@@ -31,7 +31,8 @@ and merged: the M6 tools and bags ([[2026-12-03-agent-tool-layer]]), the M8 trai
 ([[2026-12-03-run-python-network-lock]]), and the screen in `ui/` with 11 windows that starts real runs
 through the UI bridge ([[2026-12-06-connect-screen-to-lab]]). On 2026-12-07 the screen's edits became
 real (own tools, real model list, Add to scope, saved bags) and it gained a Sandbox window; the agent
-is now sent back to work when it quits early ([[2026-12-07-keep-going]]). Every part is tested with
+is now sent back to work when it quits early ([[2026-12-07-keep-going]]), and fine-tuning runs on
+the CPU so the training loop can be proven on my own PC ([[2026-12-07-cpu-training]]). Every part is tested with
 stand-ins only; no real model has run from the screen yet.
 **Next:** the checklist under "Next GPU PC session" on [[roadmap]]: save the 2026-12-03 leftovers,
 then `qwen3:4b` on Juice Shop for the first proven breach. What's left until the end product:
@@ -44,6 +45,9 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-07: **Fine-tuning runs on the CPU for the proof of concept.** `training/train_cpu.py`
+  (transformers + peft) works on any PC, the AMD card included, just slowly; `train_qlora.py` stays
+  for a rented NVIDIA GPU. The export is a merged model folder for Ollama ([[2026-12-07-cpu-training]])
 - 2026-12-07: **The Socket can put my own project in scope, no commands.** After I type "I own
   this", its Add to scope button has the bridge run `scripts/add_target.py`, with the same checks
   as the command line. Replaces the 2026-12-05 rule below ([[2026-12-07-socket-scope-command]])
@@ -171,9 +175,8 @@ Newest first. Each links to the log where it was made.
 
 ## Open questions
 
-- How to fine-tune on the GPU PC: it has an AMD Radeon RX 5700, and `train_qlora.py` (Unsloth) needs
-  an NVIDIA card. Options to weigh when there are proven runs to train on: ROCm, a rented NVIDIA GPU
-  for one session, or a different trainer ([[2026-12-06-train-window]])
+- How slow CPU training is on the GPU PC, and whether Ollama imports the merged Qwen3 folder
+  directly or needs a GGUF conversion ([[2026-12-07-cpu-training]])
 - What a drop-in package looks like: the environment, its scope entries and its win-checker in one
   place, so plugging in a repo or a dataset is as easy as Juice Shop
 - Which other vertical to try second once security works, to prove the lab is general-purpose
@@ -186,6 +189,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-07-cpu-training]]
 - [[2026-12-07-keep-going]]
 - [[2026-12-07-sandbox-window]]
 - [[2026-12-07-saved-bags]]

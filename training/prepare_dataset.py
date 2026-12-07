@@ -8,7 +8,7 @@
      (convert CVEfixes / PrimeVul / BigVul into this shape first)
 
 Output: training/data/train.jsonl and training/data/test.jsonl, one {"messages": [...], "tools": [...]} per line
-(the Hugging Face chat format with tool calls; "tools" only on agent runs). train_qlora.py reads it.
+(the Hugging Face chat format with tool calls; "tools" only on agent runs). train_qlora.py and train_cpu.py read it.
 Runs on any PC (no GPU needed).
 
 Example:
