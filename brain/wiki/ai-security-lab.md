@@ -15,7 +15,7 @@ status: growing
 
 ## Core idea
 
-An open-weight model runs on my own GPU PC and drives real security tools (nmap, nuclei, sqlmap,
+An open-weight model runs on my own HOME PC and drives real security tools (nmap, nuclei, sqlmap,
 semgrep) inside Docker containers on a network with no internet. A scope file lists what it may
 touch; everything else is refused. Runs are scored against known bugs, so I can tell whether
 fine-tuning the model actually made it better.
@@ -31,7 +31,7 @@ comes first because it has clear, checkable wins.
 - Measure before training: record a baseline score first
 - Agent first, training second: better tools come before fine-tuning, and the training data is
   the agent's own proven breaches ([[expert-iteration]])
-- Heavy work (model, training) runs on the GPU PC; my daily PC can be weak, and runs a tiny
+- Heavy work (model, training) runs on the HOME PC; my daily PC can be weak, and runs a tiny
   model to prove the plumbing. Swapping models is one line in `model.yaml`
 
 ## Examples
@@ -42,7 +42,7 @@ comes first because it has clear, checkable wins.
   - `model.yaml`: which model the AI uses; `scripts/check_hardware.py` suggests one that fits
   - `eval/`: the benchmark that scores a run
   - `training/`: dataset builder and LoRA fine-tuning (CPU or NVIDIA GPU)
-  - `docs/`: [how it works](../../docs/HOW_IT_WORKS.md), [GPU PC setup](../../docs/GPU_PC_SETUP.md),
+  - `docs/`: [how it works](../../docs/HOW_IT_WORKS.md), [HOME PC setup](../../docs/HOME_PC_SETUP.md),
     [laptop setup](../../docs/LAPTOP_SETUP.md), [picking a model](../../docs/MODEL_SETUP.md),
     [datasets](../../docs/DATASETS.md), [adding a project](../../docs/ADD_A_PROJECT.md)
 

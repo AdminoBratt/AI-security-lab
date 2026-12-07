@@ -55,7 +55,7 @@ All merged to `main` through PRs #1 to #3; PR #4 holds the dataset work and this
 
 ## Open questions / next steps
 
-- **Next session, on the GPU PC:** start the sandbox, run `scripts/check_isolation.sh`, download
+- **Next session, on the HOME PC:** start the sandbox, run `scripts/check_isolation.sh`, download
   a model sized for the GPU, run the agent on Juice Shop about three times, and record the
   baseline with `eval/score.py` (roadmap M3). Tell Claude the GPU model and VRAM first.
 - Pick the pilot project to test after the practice apps.

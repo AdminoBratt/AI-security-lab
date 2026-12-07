@@ -30,7 +30,7 @@ format open-weight fine-tuning tools accept. Cloud only: no model, Docker or liv
   from them too (a proof script can contain a password). Checked by rendering a row with the
   real Qwen3, Qwen2.5 and Llama 3.1 chat templates.
 - `training/train_qlora.py` reads those rows and passes the tool list to the model's own chat
-  template. It still runs only on the GPU PC.
+  template. It still runs only on the HOME PC.
 - 3 new tests; 77 pass.
 
 ## Decisions (and why)
@@ -52,7 +52,7 @@ format open-weight fine-tuning tools accept. Cloud only: no model, Docker or liv
   each script in its own network namespace (a private, empty network) whose only way out is the
   scope-checked HTTP tool, or in a container joined only to in-scope targets. Until then, keep
   the operator's yes on every script, which means no `--auto-approve` for M8 runs.
-- On the GPU PC: run the agent many times on Juice Shop, build the dataset, fine-tune, score.
+- On the HOME PC: run the agent many times on Juice Shop, build the dataset, fine-tune, score.
 - A run keeps its whole transcript, including steps after the breach. Trim to the winning steps
   only if training shows the extra steps hurt.
 

@@ -47,7 +47,7 @@ route instead of drifting back to "find a dataset and train on it".
 
 ## Open questions / next steps
 
-- **Next, on the GPU PC:** the M3 baseline (unchanged; steps in `docs/GPU_PC_SETUP.md`).
+- **Next, on the HOME PC:** the M3 baseline (unchanged; steps in `docs/HOME_PC_SETUP.md`).
 - Then the M6 tools half: decide which tools to add first and how each stays inside the scope
   guard.
 - Design a win-checker that can't be fooled, starting with the Juice Shop scoreboard.

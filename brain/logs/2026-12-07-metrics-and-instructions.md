@@ -12,7 +12,7 @@ status: seed
 
 ## Goal
 
-Keep building what needs neither the GPU PC nor a 21st fetch, from the frontend list in
+Keep building what needs neither the HOME PC nor a 21st fetch, from the frontend list in
 [[2026-12-06-whats-left]]: the Metrics window and a box to type my own instructions.
 
 ## What was done
@@ -33,7 +33,7 @@ Keep building what needs neither the GPU PC nor a 21st fetch, from the frontend 
 
 ## Open questions / next steps
 
-- `eval/history.csv` from the GPU PC is still not in the repo; once it is, Metrics shows the real rows.
+- `eval/history.csv` from the HOME PC is still not in the repo; once it is, Metrics shows the real rows.
 - Tomorrow: Tooltip and Induction Button picks.
 
 ## Connections

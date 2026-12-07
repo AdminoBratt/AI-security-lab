@@ -12,7 +12,7 @@ status: seed
 
 ## Goal
 
-Before the GPU PC work, remove code and notes that later decisions made wrong or useless, so
+Before the HOME PC work, remove code and notes that later decisions made wrong or useless, so
 the repo and the brain describe the lab as it is now.
 
 ## What was done
@@ -40,7 +40,7 @@ the repo and the brain describe the lab as it is now.
 
 ## Open questions / next steps
 
-- On the GPU PC: `git pull`, rebuild, `python scripts/check_isolation.py`, then the first
+- On the HOME PC: `git pull`, rebuild, `python scripts/check_isolation.py`, then the first
   baseline with the new tools ([[roadmap]]).
 
 ## Connections
