@@ -10,6 +10,7 @@ export type Lab = {
   run_id: string | null;
   ask: string | null;
   error?: string | null;
+  scope_note?: string; // what the bridge said about the last "Add to scope"
   events?: LabEvent[];
   report?: string | null;
 };
@@ -37,7 +38,7 @@ export function useLab(): Lab | null {
   return lab;
 }
 
-export const send = (what: 'start' | 'answer' | 'stop' | 'forge', body: object = {}) =>
+export const send = (what: 'start' | 'answer' | 'stop' | 'forge' | 'scope', body: object = {}) =>
   fetch(`./api/${what}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
 
 // One past run, as the dev server reads it from runs/<id>/audit.jsonl.
