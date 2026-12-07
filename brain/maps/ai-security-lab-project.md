@@ -34,10 +34,12 @@ real (own tools, real model list, Add to scope, saved bags) and it gained a Sand
 is now sent back to work when it quits early ([[2026-12-07-keep-going]]), and fine-tuning runs on
 the CPU so the training loop can be proven on my own PC ([[2026-12-07-cpu-training]]). The plan for
 training: find the small model's ceiling first, with a proof of concept of the software before any
-serious run ([[2026-12-07-small-model-strategy]]). Every part is tested with
-stand-ins only; no real model has run from the screen yet.
-**Next:** the checklist under "Next HOME PC session" on [[roadmap]]: save the 2026-12-03 leftovers,
-then `qwen3:4b` on Juice Shop for the first proven breach. What's left until the end product:
+serious run ([[2026-12-07-small-model-strategy]]). The first PoC run on the HOME PC
+([[2026-12-07-home-pc-poc-run]]) proved the chain from agent run to a trained, saved adapter on the
+CPU; `qwen3:4b` proved no breach, and Ollama 0.6.8 needs a GGUF conversion to load the trained model.
+No real model has run from the screen yet.
+**Next:** the checklist under "Next HOME PC session" on [[roadmap]]: get `poc-v1` into Ollama (GGUF
+conversion), then another try at the first proven breach. What's left until the end product:
 [[2026-12-06-whats-left]]. Status checked 2026-12-07.
 
 The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
@@ -47,6 +49,9 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-07: The PoC trains on the seed tasks when no run proved a breach; the pipeline is proven
+  first, the model later. CPU training takes under a minute on the PoC set; Ollama 0.6.8 needs a GGUF
+  conversion for Qwen3 ([[2026-12-07-home-pc-poc-run]])
 - 2026-12-07: **The GPU PC is renamed the HOME PC.** Its AMD card can't be used for training, so the
   name now says what it is, not what it does ([[2026-12-07-home-pc-rename]]).
 - 2026-12-07: **Find the small model's ceiling first, and the proof of concept proves the software,
@@ -188,8 +193,6 @@ Newest first. Each links to the log where it was made.
 - How far a small trained model gets at breaching before a bigger one is needed, and if it falls
   short, whether colibri can run a big model fast enough on my AMD card for a multi-step run
   ([[2026-12-07-small-model-strategy]])
-- How slow CPU training is on the HOME PC, and whether Ollama imports the merged Qwen3 folder
-  directly or needs a GGUF conversion ([[2026-12-07-cpu-training]])
 - What a drop-in package looks like: the environment, its scope entries and its win-checker in one
   place, so plugging in a repo or a dataset is as easy as Juice Shop
 - Which other vertical to try second once security works, to prove the lab is general-purpose
@@ -202,6 +205,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-07-home-pc-poc-run]]
 - [[2026-12-07-cpu-setup-guide]]
 - [[2026-12-07-home-pc-rename]]
 - [[2026-12-07-small-model-strategy]]
