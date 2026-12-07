@@ -53,7 +53,7 @@ tiny model, then one agent run end to end. No practice target yet.
   audit log says happened (refused, errored, succeeded) next to the model's own summary.
 - Next on the laptop: start Juice Shop (`docker compose up -d juice-shop`, about 300 MB) and run
   the agent against it once, to watch it reach a real target.
-- Then M3 proper on the GPU PC.
+- Then M3 proper on the HOME PC.
 - Laptop gotchas, for the next session: Claude's PowerShell tool fails there (it wants .NET 9,
   only .NET 8 is installed), so Claude uses Git Bash; Claude's safety filter blocked it from
   starting the Ollama container, so I ran that command myself; close Edge and VS Code before

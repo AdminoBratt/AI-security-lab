@@ -113,7 +113,7 @@ visual interface (from the command line). The interface for all of it is M7.
 | 7 | **Drop other things into the sandbox** (any environment: a target, repo, website, dataset, database, API, game or another agent; see the drop-in socket above) | Partly: `scripts/add_target.py` adds a project to the sandbox and to scope; Juice Shop's scoreboard is the first win-checker | A drop-in format that bundles environment, scope and win-checker. M7: drag a drop-in into the sandbox picture; scope updates with it | Near term |
 | 8 | **Give it instructions and run it** | Yes: `python -m agent --task "..."`, with approval prompts for risky steps; since 2026-12-06 also the screen's Run button, approval card, live Transcript and Stop ([[2026-12-06-connect-screen-to-lab]]) | M7: done 2026-12-07, an instructions box in the Run window ([[2026-12-07-metrics-and-instructions]]) | Near term |
 
-**Why 5 and 6 come last.** They're the heaviest: they need the GPU PC, many runs, and a trusted
+**Why 5 and 6 come last.** They're the heaviest: they need the HOME PC, many runs, and a trusted
 score to tell whether a change helped. That matches the roadmap's agent-first order: a good
 model with good tools (1, 2, 3, 7, 8) is the biggest early win and needs no training at all,
 and the training loop then makes its own data from those runs. Building the knobs for 5 and 6
@@ -187,7 +187,7 @@ through the design pipeline in [docs/DESIGN_PIPELINE.md](../../docs/DESIGN_PIPEL
 
 - Only my own systems, always inside the scope file and the sandbox. A custom tool or a new
   target never gets around the scope guard ([[defense-in-depth]]).
-- Free and local by default: open-weight models on the GPU PC.
+- Free and local by default: open-weight models on the HOME PC.
 - A run counts only when it proves a breach (in the security vertical). Other verticals will
   need their own equally strict "did it really work" check.
 

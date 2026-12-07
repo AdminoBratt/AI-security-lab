@@ -3,7 +3,7 @@
 This gets the whole lab running on an ordinary Windows laptop (tested against the plan for an
 8 GB RAM, no-graphics-card machine), with a tiny model and **no practice app to attack yet**.
 The point is to prove every piece works end to end: the sandbox walls, the model, the agent,
-the scope guard and the logs. Later you swap in a bigger model on the GPU PC by editing one
+the scope guard and the logs. Later you swap in a bigger model on the HOME PC by editing one
 line, and add targets when you're ready.
 
 A **sandbox** is a sealed room for the AI: it can only talk to things inside the room, and the
@@ -139,5 +139,5 @@ docker compose down        # remove the containers; downloaded models are kept
 - **Add a practice target** when you want the agent to actually break in: `docker compose up -d
   juice-shop` starts OWASP Juice Shop (a deliberately vulnerable shop) inside the sandbox, at
   [http://localhost:3000](http://localhost:3000). It uses about 300 MB of memory.
-- **Swap to a bigger model on the GPU PC**: run the hardware check there, follow
-  [GPU_PC_SETUP.md](GPU_PC_SETUP.md), and nothing else changes.
+- **Swap to a bigger model on the HOME PC**: run the hardware check there, follow
+  [HOME_PC_SETUP.md](HOME_PC_SETUP.md), and nothing else changes.
