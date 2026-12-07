@@ -21,6 +21,7 @@ import threading
 import time
 from pathlib import Path
 
+import requests
 import yaml
 
 from .model_config import load as load_model_config
@@ -55,11 +56,23 @@ def take(name: str) -> dict | None:
         return {}
 
 
+def installed_models(cfg) -> list[dict]:
+    """The models the model server actually has, with their size in GB where it says. [] if it can't be reached."""
+    try:
+        if cfg.backend == "ollama":
+            tags = requests.get(f"{cfg.base_url}/api/tags", timeout=5).json()["models"]
+            return [{"name": m["name"], "gb": round(m.get("size", 0) / 1e9, 1) or None} for m in tags]
+        return [{"name": m["id"], "gb": None} for m in requests.get(f"{cfg.base_url}/v1/models", timeout=5).json()["data"]]
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return []
+
+
 def lab_info() -> dict:
     scope = Scope.load("scope.yaml")
     targets = [f"{t.host or t.cidr}:{','.join(map(str, t.ports))}" if t.ports else str(t.host or t.cidr)
                for t in scope.targets]
-    return {"model": load_model_config().name, "scope": {
+    cfg = load_model_config()
+    return {"model": cfg.name, "models": installed_models(cfg), "scope": {
         "targets": targets, "code": [str(p) for p in scope.code_paths],
         "tests": sorted(scope.allowed_tests), "ask": sorted(scope.needs_approval)}}
 

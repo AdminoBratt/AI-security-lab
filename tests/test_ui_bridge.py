@@ -87,3 +87,24 @@ def test_add_scope_needs_i_own_this_and_a_plain_url(monkeypatch):
     ui_bridge.add_scope({"name": "shop", "url": "http://shop:8080", "own": "I own this"}, status)
     assert ran[0][1:] == ["scripts/add_target.py", "shop", "--url", "http://shop:8080", "--i-own-this"]
     assert status["scope"] == {"targets": ["shop:8080"]} and status["scope_note"].startswith("Added")
+
+
+def test_installed_models_from_ollama_or_nothing(monkeypatch):
+    from agent.model_config import ModelConfig
+
+    class Answer:
+        def __init__(self, body):
+            self.body = body
+
+        def json(self):
+            return self.body
+
+    monkeypatch.setattr(ui_bridge.requests, "get", lambda url, timeout: Answer(
+        {"models": [{"name": "qwen3:4b", "size": 2_500_000_000}]} if url.endswith("/api/tags") else {"data": [{"id": "m"}]}))
+    assert ui_bridge.installed_models(ModelConfig()) == [{"name": "qwen3:4b", "gb": 2.5}]
+    assert ui_bridge.installed_models(ModelConfig(backend="openai")) == [{"name": "m", "gb": None}]
+
+    def down(url, timeout):
+        raise ui_bridge.requests.ConnectionError("no server")
+    monkeypatch.setattr(ui_bridge.requests, "get", down)
+    assert ui_bridge.installed_models(ModelConfig()) == []

@@ -64,7 +64,8 @@ cd ui && npm run dev
 ```
 
 The top bar then says "Sandbox online" and the "Sample data" badge disappears: Start runs the real
-agent with the tools equipped on the Character and the model picked there, the approval card
+agent with the tools equipped on the Character and the model picked there (the Character lists the
+models Ollama really has, with their size; restart the bridge after pulling a new one), the approval card
 answers the agent's ask-first questions, Stop kills the run, and Report shows the scoreboard proof
 and the full report. The History window (H) lists every run in `runs/` with its proof and
 whether it became training data, and Transcript (L) shows each step of a run (what the model
