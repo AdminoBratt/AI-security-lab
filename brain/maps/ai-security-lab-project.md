@@ -34,10 +34,12 @@ design pipeline for the real build ([[2026-12-05-design-pipeline]]). The first r
 built in `ui/`: arena, menu, Character, Bag, Socket, Run and Report windows
 ([[2026-12-05-first-hud-interface]], [[2026-12-05-socket-run-report-windows]]). Since 2026-12-06 it
 starts real agent runs through the UI bridge, and falls back to sample data without it
-([[2026-12-06-connect-screen-to-lab]]), and has History, Transcript and Train windows.
+([[2026-12-06-connect-screen-to-lab]]), and has History, Transcript, Train, Metrics and Forge
+windows. Since 2026-12-07 I can make my own tools as small files ([[2026-12-07-forge-own-tools]]).
 **Next:** the first proven breach on the GPU PC, which is set up and verified; `qwen3:0.6b` proved
 none and `qwen3:8b` ran out of memory, so `qwen3:4b` next, or raise Docker's WSL2 memory cap.
-What's left until the end product: [[2026-12-06-whats-left]]. Status checked 2026-12-06.
+What's left until the end product: [[2026-12-06-whats-left]]. Status checked 2026-12-07. Things only the GPU PC can do are listed
+under "Next GPU PC session" on [[roadmap]].
 
 The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
 This page doesn't repeat them.
@@ -46,6 +48,9 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-07: **My own tools are Python scripts that run in the prover.** A forged tool is one file in
+  `loadouts/forged/`; it runs exactly like `run_python`, so it gets the same network lock instead of
+  a new way out ([[2026-12-07-forge-own-tools]])
 - 2026-12-06: **The screen reaches the agent through files, not a network port.** A bridge inside the
   toolbox runs the normal `python -m agent`, so the scope guard and network locks stay as they are
   ([[2026-12-06-connect-screen-to-lab]])
@@ -184,6 +189,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-07-forge-own-tools]]
 - [[2026-12-07-metrics-and-instructions]]
 - [[2026-12-07-menu-ring-and-bag-cards]]
 - [[2026-12-06-whats-left]]

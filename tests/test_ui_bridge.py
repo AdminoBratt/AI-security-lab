@@ -64,8 +64,8 @@ def test_stop_kills_the_run(box):
 
 
 def test_only_known_tools_get_through(box):
-    cmd = ui_bridge.agent_cmd({"tools": ["browse", "rm -rf /", "mcp:x/y"], "task": "Attack juice-shop:3000"})
-    assert yaml.safe_load((box / "loadout.yaml").read_text()) == {"tools": ["browse"]}
+    cmd = ui_bridge.agent_cmd({"tools": ["browse", "rm -rf /", "mcp:x/y", "login_as", "../x"], "task": "Attack juice-shop:3000"})
+    assert yaml.safe_load((box / "loadout.yaml").read_text()) == {"tools": ["browse", "login_as"]}  # login_as is forged
     assert cmd[-2:] == ["--task", "Attack juice-shop:3000"]
     with pytest.raises(ValueError):
         ui_bridge.agent_cmd({"tools": ["nope"]})

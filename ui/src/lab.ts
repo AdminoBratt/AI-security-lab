@@ -36,7 +36,7 @@ export function useLab(): Lab | null {
   return lab;
 }
 
-export const send = (what: 'start' | 'answer' | 'stop', body: object = {}) =>
+export const send = (what: 'start' | 'answer' | 'stop' | 'forge', body: object = {}) =>
   fetch(`./api/${what}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
 
 // One past run, as the dev server reads it from runs/<id>/audit.jsonl.
@@ -83,4 +83,16 @@ export function useMetrics(again: unknown): Score[] | null {
     fetch('./api/metrics').then((r) => r.json()).then(setRows, () => setRows(null));
   }, [again]);
   return rows;
+}
+
+// One forged tool from loadouts/forged/ (agent/tools.py): runs in the locked prover with its inputs.
+export type Forged = {name: string; what: string; inputs: string[]};
+
+/** Forged tools, or null without a dev server. Reloads when `again` changes. */
+export function useForged(again: unknown): Forged[] | null {
+  const [tools, setTools] = useState<Forged[] | null>(null);
+  useEffect(() => {
+    fetch('./api/forged').then((r) => r.json()).then(setTools, () => setTools(null));
+  }, [again]);
+  return tools;
 }

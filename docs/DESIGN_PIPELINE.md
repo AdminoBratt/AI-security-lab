@@ -71,7 +71,10 @@ whether it became training data, and Transcript (L) shows each step of a run (wh
 thought, which tool it called, what came back), Train (T) shows how many runs became training
 examples and the commands for each step of the loop, and Metrics (M) shows benchmark recall over
 time from `eval/history.csv`; all four work without the bridge. The Run window has an instructions
-box: what you type is sent as the task, with the target and its win check always added. The screen and the bridge swap small files in `runs/ui/`, so the sandbox gets
+box: what you type is sent as the task, with the target and its win check always added. The Forge (F) makes
+your own tool: a name, what it does, its inputs and a short Python script, saved as
+`loadouts/forged/<name>.py` (format in `agent/tools.py`, "Forged tools"); it then shows in the Bag
+under Proof. Saving needs `npm run dev`. The screen and the bridge swap small files in `runs/ui/`, so the sandbox gets
 no new network port. Without the bridge (or in the static preview) the screen plays the scripted
 sample run.
 
