@@ -184,6 +184,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-07-menu-ring-and-bag-cards]]
 - [[2026-12-06-whats-left]]
 - [[2026-12-06-train-window]]
 - [[2026-12-06-history-window]]

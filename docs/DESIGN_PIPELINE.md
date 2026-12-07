@@ -7,7 +7,7 @@ build rule in `CLAUDE.md`, the roadmap and the working preferences link here.
 
 - **Keep the layout only.** [`design/agent-lab-hud.html`](design/agent-lab-hud.html) is a
   layout reference: a full-screen HUD with a World of Warcraft feel. The arena fills the screen,
-  a slide-out menu on the left, draggable windows that layer, a Character window with gear slots
+  a slide-out menu on the left (since 2026-12-07 a menu ring, Admino's pick), draggable windows that layer, a Character window with gear slots
   around the agent, a Bag, Forge, Socket, Run, Report, History, and game hotkeys (C, B, F, S, R,
   P, H, L, M, T, K, Esc closes). What each window does is listed in
   [`brain/maps/product-vision.md`](../brain/maps/product-vision.md#the-layout).
@@ -84,15 +84,19 @@ sample run.
 - **Window frames** use the pick [Spotlight Card](https://21st.dev/@jahed/components/spotlight-card)
   (21st id 2487): the edge glow follows the pointer, teal on the left of the screen to violet on
   the right (`.panel` in `ui/src/hud.css`, pointer position set in `ui/src/App.tsx`).
+- **The menu** uses the pick [Circular Navigation Bar](https://21st.dev/@kaif-ui/components/cicular-navigation-bar)
+  (21st id 2901, fetched 2026-12-07): the Menu button or N opens a ring of the windows over a veil,
+  with close in the middle; Esc closes it. It replaced the left slide-out strip (`.nav-ring` in `ui/src/hud.css`).
+- **The Bag** uses the pick [Dark Grid](https://21st.dev/@lyanchouss/components/dark-grid) (21st id 8712,
+  fetched 2026-12-07): two columns of cards with an icon box, the tool's name, its slot or "Equipped",
+  a line on what it does, and on hover a soft sheen and four glowing corner marks (`.bag-cell`).
 - **Waiting to be fetched** (2 fetches a day; each thread fetches what the quota allows, then
   removes its row here):
 
   | Pick | 21st id | Where it goes |
   | --- | --- | --- |
-  | [Circular Navigation Bar](https://21st.dev/@kaif-ui/components/cicular-navigation-bar) | 2901 | Replaces the left slide-out menu (`.menu` in `ui/src/App.tsx`). Admino's first pick for 2026-12-07 |
-  | [Dark Grid](https://21st.dev/@lyanchouss/components/dark-grid) | 8712 | The Bag's inventory grid (`.bag-grid`) |
   | [Tooltip](https://21st.dev/@originui/components/tooltip) | 206 | Hover cards for Bag items and gear slots (replaces the plain `title` text) |
   | [Induction Button](https://21st.dev/@mengto/components/induction-button) | 25592 | Start and Stop in the Run window |
 - `astryx init` wrote its guide to `ui/AGENTS.md`; it points agents at the Astryx CLI.
-- Window frames, the bag grid and the menu are custom-built around Astryx components, because
+- Window frames, the bag cards and the menu ring are custom-built around Astryx components, because
   Astryx has no game window. `astryx doctor` warns about those raw elements; that is expected.
