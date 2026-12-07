@@ -65,8 +65,9 @@ The model starts as a general open model (for example Qwen3 8B). You:
 2. Collect good examples: runs that proved a breach on the scoreboard (picked automatically), plus public
    vulnerable/fixed code datasets, plus hand-written examples.
 3. Turn them into a dataset (`training/prepare_dataset.py`).
-4. Fine-tune with QLoRA (`training/train_qlora.py`). Only small adapter weights are trained,
-   which is why this works on one gaming GPU.
+4. Fine-tune: only small adapter weights (LoRA) are trained. `training/train_cpu.py` does it on any
+   PC's CPU (slow, fine for a small model and a proof of concept); `training/train_qlora.py` does it
+   fast on an NVIDIA GPU (for example a rented cloud GPU).
 5. Load the result into Ollama and **score it again**. Keep it only if it beats the baseline.
 
 ## Glossary

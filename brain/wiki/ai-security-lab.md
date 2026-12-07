@@ -4,7 +4,7 @@ type: wiki
 tags: [guide, security, ai]
 aliases: [the lab, security lab]
 created: 2026-11-27
-updated: 2026-11-29
+updated: 2026-12-07
 source: "[the repo README](../../README.md)"
 status: growing
 ---
@@ -41,7 +41,7 @@ comes first because it has clear, checkable wins.
   - `scope.yaml` and `scope.d/`: what the AI may touch
   - `model.yaml`: which model the AI uses; `scripts/check_hardware.py` suggests one that fits
   - `eval/`: the benchmark that scores a run
-  - `training/`: dataset builder and QLoRA fine-tuning
+  - `training/`: dataset builder and LoRA fine-tuning (CPU or NVIDIA GPU)
   - `docs/`: [how it works](../../docs/HOW_IT_WORKS.md), [GPU PC setup](../../docs/GPU_PC_SETUP.md),
     [laptop setup](../../docs/LAPTOP_SETUP.md), [picking a model](../../docs/MODEL_SETUP.md),
     [datasets](../../docs/DATASETS.md), [adding a project](../../docs/ADD_A_PROJECT.md)
