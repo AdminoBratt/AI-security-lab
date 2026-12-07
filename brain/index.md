@@ -42,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-07-home-pc-poc-run]]: first PoC run on the HOME PC; run to trained adapter works, Ollama needs GGUF
 - [[2026-12-07-cpu-setup-guide]]: the home PC setup guide runs everything on the CPU, no NVIDIA steps
 - [[2026-12-07-home-pc-rename]]: the GPU PC is now called the HOME PC; its GPU isn't used
 - [[2026-12-07-small-model-strategy]]: find the small model's ceiling first; the PoC proves the software, not the model
