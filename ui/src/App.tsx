@@ -53,6 +53,10 @@ export default function App() {
   const history: PastRun[] = pastRuns ?? SAMPLE_HISTORY;
   const [viewing, setViewing] = useState<{run: PastRun; report: string | null} | null>(null); // a past run opened from History
   const inScope = (d: DropIn) => scope.targets.includes(d.target);
+  const slug = (name: string) => { // add_target.py names: a lowercase letter first, then a-z, 0-9 and -
+    const s = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+    return /^[a-z][a-z0-9-]+$/.test(s) ? s : `p-${s || 'project'}`.slice(0, 30);
+  };
   const [step, setStep] = useState(0); // steps finished
   const [allowed, setAllowed] = useState<boolean | null>(null); // the answer to the risky-step card
 
@@ -128,7 +132,7 @@ export default function App() {
   const blocker = !socket
     ? 'Plug a drop-in into the Socket first.'
     : !inScope(socket)
-      ? `${socket.target} is not in scope.yaml. Add it with scripts/add_target.py first; this screen can't widen the fence.`
+      ? `${socket.target} is not in scope.yaml. Press Add to scope on it in the Socket first.`
       : socket.win === 'Not written yet'
         ? `${socket.name} has no win check yet, so a run couldn't be judged.`
         : !lab && socket.name !== 'Juice Shop'
@@ -274,6 +278,13 @@ export default function App() {
               <Text type="label">{d.name}</Text>
               <Text type="supporting" color="secondary">{d.kind}, {d.target}{inScope(d) ? '' : ', not in scope'}</Text>
               <Text type="supporting" color="secondary">Win check: {d.win}</Text>
+              {d.own && !inScope(d) && <>
+                {/* The owner's choice: the screen may widen the fence for a project they own, through the bridge and scripts/add_target.py. */}
+                {lab
+                  ? <Button label="Add to scope" variant="secondary" size="sm" onClick={() => send('scope', {name: slug(d.name), url: `http://${d.target}`, own: 'I own this'})} />
+                  : <Text type="supporting" color="secondary">Start the lab (see docs/DESIGN_PIPELINE.md) to add it to scope from here.</Text>}
+                <Text type="supporting" color="secondary">Needs building from a Dockerfile instead? Run python scripts/add_target.py {slug(d.name)} --build ./its-folder --port PORT, then restart the sandbox.</Text>
+              </>}
             </span>
             {socket?.name === d.name
               ? <Button label="Unplug" variant="secondary" size="sm" onClick={() => plug(null)} />
@@ -281,6 +292,7 @@ export default function App() {
           </li>
         ))}
       </ul>
+      {lab?.scope_note && <Text type="supporting" color="secondary">{lab.scope_note}</Text>}
       {socket?.own && (
         <TextInput label={`Win check for ${socket.name}`} value={socket.win} onChange={(v) => {
           setSocket({...socket, win: v});
