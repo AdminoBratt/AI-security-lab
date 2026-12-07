@@ -74,7 +74,8 @@ time from `eval/history.csv`; all four work without the bridge. The Run window h
 box: what you type is sent as the task, with the target and its win check always added. The Forge (F) makes
 your own tool: a name, what it does, its inputs and a short Python script, saved as
 `loadouts/forged/<name>.py` (format in `agent/tools.py`, "Forged tools"); it then shows in the Bag
-under Proof. Saving needs `npm run dev`. The screen and the bridge swap small files in `runs/ui/`, so the sandbox gets
+under Proof. Saving needs `npm run dev`. A project of my own added in the Socket shows the
+`scripts/add_target.py` command that puts it in scope; the screen never runs it. The screen and the bridge swap small files in `runs/ui/`, so the sandbox gets
 no new network port. Without the bridge (or in the static preview) the screen plays the scripted
 sample run.
 

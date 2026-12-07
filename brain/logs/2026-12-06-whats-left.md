@@ -58,7 +58,8 @@ bottleneck. `qwen3:8b` ran out of memory, because Docker's WSL2 VM gets about 8 
 3. **Instructions box** (capability 8): type the task instead of the fixed one, probably the Comms window.
 4. **Make the screen's edits real**: the Bag writes loadout files, the Character lists the models
    actually downloaded in Ollama, and adding my own project in the Socket calls
-   `scripts/add_target.py`, still behind "I own this".
+   `scripts/add_target.py`, still behind "I own this". Changed 2026-12-07: the Socket shows the
+   command and I run it ([[2026-12-07-socket-scope-command]]).
 5. **Forge window**: once the backend has the custom tool format. Done 2026-12-07.
 6. **Live sandbox picture** (capability 2): show what may talk to what inside the arena.
 7. **Scheduling and a weights view**: last, after the backend parts exist.
