@@ -202,24 +202,21 @@ session (rule in the repo's `CLAUDE.md`).
 M4 is optional. Why: see the strategy section above. Since 2026-12-05 the M7 interface is built in
 parallel in the cloud, while the backend runs happen on the GPU PC ([[2026-12-05-design-pipeline]]).
 
-**Current focus:** M3. The laptop run against Juice Shop is done ([[2026-11-30-juice-shop-baseline-run]]): the scope guard allowed
-it, the report now counts only breaches the scoreboard proves and hides `<think>` notes, and
-`qwen3:0.6b` proved none. The slow `nuclei_scan` and the `host:port` slip are fixed (PR #14, merged). Then M3 on the GPU PC:
-start the sandbox, run `scripts/check_hardware.py --write` to pick the model, and record the
-first baseline score. On 2026-11-30 and 2026-12-02 there was no model hardware, so those sessions
-went to the M7 interface design instead ([[2026-11-30-agent-lab-ui-mockup]],
-[[2026-12-02-agent-lab-hud-redesign]]).
-On 2026-12-03, again without model hardware, the M6 tools were built and unit-tested in the cloud
-([[2026-12-03-agent-tool-layer]]), so the GPU PC run can use them straight away. The same day the
-M8 training-data plumbing was built too ([[2026-12-03-m8-training-data-plumbing]]): proven-breach runs turn into a training file
-automatically, no `GOOD` marking by hand. Then the Python proof tool got a network-level lock
-([[2026-12-03-run-python-network-lock]]), so the loop can run without anyone approving each script.
-**Update 2026-12-06:** the GPU PC is set up and verified (isolation green, M6 tools worked end to end), but
-`qwen3:0.6b` proved no breach and `qwen3:8b` ran out of memory under Docker's ~8 GB WSL2 cap. Next:
-a `qwen3:4b` run, or raise the cap for `qwen3:8b`. What's left on both sides: [[2026-12-06-whats-left]].
-**Blocked on:** the GPU PC (as of 2026-12-03). Everything that runs without a model is built;
-pulling, rebuilding, the isolation check and the baseline all wait for it. The hardware check replaces "tell Claude your GPU": it reads the card and
-suggests the size.
+**Current focus (2026-12-07):** the first proven breach (M3/M6) on the GPU PC; the steps are in the
+checklist below. Everything that runs without a model is built and merged. The screen (M7) is done
+except two look picks (Tooltip, Induction Button, scheduled for 2026-12-08) and the last items
+(scheduling, weights view), which wait for the backend: on 2026-12-07 it gained the Forge for own
+tools, the real model list, Add to scope for my own projects, saved bags and the Sandbox window
+([[2026-12-07-forge-own-tools]], [[2026-12-07-real-model-list]], [[2026-12-07-socket-scope-command]],
+[[2026-12-07-saved-bags]], [[2026-12-07-sandbox-window]]). The agent now gets sent back to work when it
+quits before proving a breach ([[2026-12-07-keep-going]]). Earlier history: the laptop baseline
+([[2026-11-30-juice-shop-baseline-run]]), the tools and training plumbing built in the cloud
+([[2026-12-03-agent-tool-layer]], [[2026-12-03-m8-training-data-plumbing]],
+[[2026-12-03-run-python-network-lock]]), and the GPU PC set up and verified on 2026-12-03, where
+`qwen3:0.6b` proved nothing and `qwen3:8b` ran out of memory. What's left: [[2026-12-06-whats-left]].
+**Blocked on:** the GPU PC. The rest of the backend list (more targets with win checks, the fix loop,
+unattended runs, training) can't be tested without a real model, so it waits for the first real run
+instead of piling up untested code. Training also needs a route for the AMD card.
 
 ### Next GPU PC session (checklist)
 
@@ -231,7 +228,8 @@ deleting it once done.
 2. **Update**: `git pull`, then `docker compose up -d --build` (plain compose: the card is AMD, not NVIDIA).
 3. **First proven breach**: run `qwen3:4b` on Juice Shop with the web-breach bag, from the screen
    (`docker compose exec toolbox python -m agent.ui_bridge`, then `cd ui && npm run dev`, Start) or
-   the command line. This is also the first real test of the screen's bridge.
+   the command line. This is also the first real test of the screen's bridge, and of the
+   "sent back to work" nudge: watch whether the model uses the extra chances.
 4. **Optional, for `qwen3:8b`**: raise Docker's memory in `%UserProfile%\.wslconfig` (e.g. `memory=12GB`),
    then restart Docker. See `docs/MODEL_SETUP.md`.
 5. **Score it**: `python eval/score.py runs/<run-id>/findings.json eval/juice_shop_expected.yaml --label <model>`.
