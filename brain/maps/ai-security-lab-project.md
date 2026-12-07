@@ -32,7 +32,9 @@ and merged: the M6 tools and bags ([[2026-12-03-agent-tool-layer]]), the M8 trai
 through the UI bridge ([[2026-12-06-connect-screen-to-lab]]). On 2026-12-07 the screen's edits became
 real (own tools, real model list, Add to scope, saved bags) and it gained a Sandbox window; the agent
 is now sent back to work when it quits early ([[2026-12-07-keep-going]]), and fine-tuning runs on
-the CPU so the training loop can be proven on my own PC ([[2026-12-07-cpu-training]]). Every part is tested with
+the CPU so the training loop can be proven on my own PC ([[2026-12-07-cpu-training]]). The plan for
+training: find the small model's ceiling first, with a proof of concept of the software before any
+serious run ([[2026-12-07-small-model-strategy]]). Every part is tested with
 stand-ins only; no real model has run from the screen yet.
 **Next:** the checklist under "Next GPU PC session" on [[roadmap]]: save the 2026-12-03 leftovers,
 then `qwen3:4b` on Juice Shop for the first proven breach. What's left until the end product:
@@ -45,6 +47,12 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-07: **Find the small model's ceiling first, and the proof of concept proves the software,
+  not the model.** Train a small model to be as good as it can get at breaching; only then choose a
+  bigger model, another model, more data or deeper weight changes. The PoC shows the chain works
+  end to end (run, keep proven runs, train on the CPU, export, load back); a rented GPU only for the
+  real thing. colibri (a big-model engine that runs on my AMD card) is shelved until the small model
+  proves too weak ([[2026-12-07-small-model-strategy]])
 - 2026-12-07: **Fine-tuning runs on the CPU for the proof of concept.** `training/train_cpu.py`
   (transformers + peft) works on any PC, the AMD card included, just slowly; `train_qlora.py` stays
   for a rented NVIDIA GPU. The export is a merged model folder for Ollama ([[2026-12-07-cpu-training]])
@@ -175,6 +183,9 @@ Newest first. Each links to the log where it was made.
 
 ## Open questions
 
+- How far a small trained model gets at breaching before a bigger one is needed, and if it falls
+  short, whether colibri can run a big model fast enough on my AMD card for a multi-step run
+  ([[2026-12-07-small-model-strategy]])
 - How slow CPU training is on the GPU PC, and whether Ollama imports the merged Qwen3 folder
   directly or needs a GGUF conversion ([[2026-12-07-cpu-training]])
 - What a drop-in package looks like: the environment, its scope entries and its win-checker in one
@@ -189,6 +200,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-07-small-model-strategy]]
 - [[2026-12-07-cpu-training]]
 - [[2026-12-07-keep-going]]
 - [[2026-12-07-sandbox-window]]
