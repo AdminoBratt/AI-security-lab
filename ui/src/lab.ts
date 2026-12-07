@@ -5,6 +5,7 @@ export type LabEvent = {kind: string; tool?: string; reason?: string; error?: st
 export type Lab = {
   state: 'idle' | 'running' | 'asking' | 'done' | 'stopped' | 'error';
   model: string;
+  models?: {name: string; gb: number | null}[]; // what the model server has; empty when it can't be reached
   scope: {targets: string[]; code: string[]; tests: string[]; ask: string[]};
   run_id: string | null;
   ask: string | null;
