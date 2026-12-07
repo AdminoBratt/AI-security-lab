@@ -192,6 +192,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-07-keep-going]]
 - [[2026-12-07-sandbox-window]]
 - [[2026-12-07-saved-bags]]
 - [[2026-12-07-socket-scope-command]]

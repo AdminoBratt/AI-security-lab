@@ -57,6 +57,7 @@ function transcript(id: string) {
   return events(id).flatMap((e) =>
     e.kind === 'model_reply' ? [{who: 'model', think: cut(THINK.exec(e.content ?? '')?.[1]?.trim() ?? ''), text: cut((e.content ?? '').replace(THINK, '').trim()), calls: (e.tool_calls ?? []).map((c: {function?: {name?: string; arguments?: unknown}}) => `${c.function?.name} ${cut(c.function?.arguments)}`)}]
     : e.kind === 'tool_done' ? [{who: e.tool, text: cut(e.result)}]
+    : e.kind === 'nudge' ? [{who: 'lab', text: 'Sent back to work: the model stopped before proving a breach.'}]
     : e.kind in TROUBLE ? [{who: e.tool, text: `${TROUBLE[e.kind]}: ${cut(e.reason ?? e.error ?? e.args)}`}]
     : []);
 }

@@ -101,7 +101,8 @@ and the **network** is the room's walls. Everything the tester does is written d
 1. I start `python -m agent` in the toolbox container, or press Start on the screen (the UI bridge
    runs the same command). It reads `model.yaml` to know which model to ask.
 2. The agent sends the scope and the goal to the model.
-3. The model asks for a tool; the scope guard checks it; the tool runs; the result goes back.
+3. The model asks for a tool; the scope guard checks it; the tool runs; the result goes back. If the
+   model stops while the scoreboard shows nothing newly solved, it is sent back to work (3 times at most).
 4. The agent reads the Juice Shop scoreboard before and after (through the scope guard); only newly
    solved breach challenges count as proven. The report goes to `reports/`, every step to `runs/`.
 5. `eval/score.py` grades the run. `training/prepare_dataset.py` turns only the runs with a scoreboard
@@ -109,6 +110,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 ## Logs
 
+- [[2026-12-07-keep-going]]: a model that quits early is sent back to work
 - [[2026-12-07-sandbox-window]]: the screen draws the networks from the compose files
 - [[2026-12-07-saved-bags]]: the Bag saves and equips bags from the screen
 - [[2026-12-07-socket-scope-command]]: the Socket puts my own project in scope, no commands

@@ -135,6 +135,23 @@ def test_agent_loop_cannot_escape_scope(scope, tmp_path):
     assert json.loads((audit.dir / "tools.json").read_text())[0]["type"] == "function"
 
 
+class QuitterLLM:
+    """A model that gives up at once, every time."""
+    model = "fake"
+
+    def chat(self, messages, tools=None, temperature=0.2):
+        return {"content": "Nothing found."}
+
+
+@pytest.mark.parametrize("proven,asks", [(False, 3), (True, 1)])
+def test_agent_sent_back_until_proven(scope, tmp_path, proven, asks):
+    audit = AuditLog(tmp_path / "runs")
+    agent = Agent(scope, QuitterLLM(), ToolRunner(scope, audit), audit, proven=lambda: proven, nudges=2)
+    agent.run("test")
+    assert sum(m["role"] == "assistant" for m in agent.messages) == asks  # 2 nudges, or none once a breach is proven
+    assert any("no breach is proven yet" in m["content"] for m in agent.messages if m["role"] == "user") != proven
+
+
 # ---- scope.d merge and add_target --------------------------------------------
 
 def test_scope_d_merge(tmp_path):
