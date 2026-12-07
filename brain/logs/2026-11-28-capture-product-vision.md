@@ -38,7 +38,7 @@ piece of work can be traced back to it.
 
 ## Open questions / next steps
 
-- Next real step is still M3 on the GPU PC (see [[roadmap]])
+- Next real step is still M3 on the HOME PC (see [[roadmap]])
 - Decide a simple format for custom tools (capability 4) that can't bypass the scope guard
 - Pick a second vertical later, to prove the lab is general-purpose
 

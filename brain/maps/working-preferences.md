@@ -22,12 +22,12 @@ with the date they were added.
 
 ## Cost and tools
 
-- **The free option by default.** Open-weight models, trained and served on my own GPU PC, and
+- **The free option by default.** Open-weight models, trained and served on my own HOME PC, and
   free open-source tools. No paid APIs or subscriptions unless I ask. I have time; I'd rather
   wait than pay. (2026-11-25)
-- **Heavy work runs on the GPU PC.** My daily PC can be weak, and cloud sessions don't run the
+- **Heavy work runs on the HOME PC.** My daily PC can be weak, and cloud sessions don't run the
   model or training. (2026-11-26)
-- **Keep moving on the weak laptop.** Don't wait for the GPU PC: prove things end to end on the
+- **Keep moving on the weak laptop.** Don't wait for the HOME PC: prove things end to end on the
   laptop with a tiny model, built so the bigger model swaps in later with no rework. (2026-11-29)
 - **Proof of concept first, then rent if it's worth it.** Prove the software works end to end on my
   own hardware (slow is fine, a small model is fine). Only rent a cloud GPU when I want to train

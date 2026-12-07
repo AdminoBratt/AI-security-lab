@@ -13,7 +13,7 @@ Read this first in every session. It is the shortcut to the full picture.
   How the parts fit together: [brain/maps/ai-security-lab-architecture.md](brain/maps/ai-security-lab-architecture.md).
   The plan and milestone status: [brain/maps/roadmap.md](brain/maps/roadmap.md) (single source of truth).
 - Plan work backward from the outcome and pick the most efficient path. Prefer free options.
-- Heavy work (model serving, training) runs on the owner's GPU PC, not in cloud sessions.
+- Heavy work (model serving, training) runs on the owner's HOME PC, not in cloud sessions.
 - Only ever test systems in `scope.yaml` / `scope.d/`. Never weaken the scope guard or the
   sandbox network isolation.
 

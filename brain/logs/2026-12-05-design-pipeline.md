@@ -39,7 +39,7 @@ keeping its layout.
   the connector, instead of Claude choosing a style.
 - **npm packages wait for the app.** There is no frontend app yet, so Astryx and hairline get
   installed by the first M7 thread that creates it, not now.
-- **The interface is built in parallel** with the backend runs on the GPU PC, instead of after
+- **The interface is built in parallel** with the backend runs on the HOME PC, instead of after
   the M8 loop works.
 - The previous design skills (frontend-design, impeccable, interface-design, ui-ux-pro-max) are no
   longer part of the build rule; they stay enabled in the project settings until I turn them off.
@@ -49,7 +49,7 @@ keeping its layout.
 - Save my picks (components, a theme, maybe a template) in the `agent-lab` list on 21st.dev.
 - First M7 thread: create the React app, install the packages, rebuild the HUD layout in the
   picked look.
-- Confirm the plugins install from `.claude/settings.json` on the GPU PC's Claude Code (it asks
+- Confirm the plugins install from `.claude/settings.json` on the HOME PC's Claude Code (it asks
   to trust the marketplaces once).
 
 ## Connections

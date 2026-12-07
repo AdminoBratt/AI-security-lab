@@ -49,7 +49,7 @@ line ([[2026-12-03-m8-training-data-plumbing]]).
 
 ## Open questions / next steps
 
-- On the laptop or GPU PC: `docker compose up -d --build` once (two new services), then
+- On the laptop or HOME PC: `docker compose up -d --build` once (two new services), then
   `python scripts/check_isolation.py`. The real toolbox image wasn't built in the cloud (no
   package downloads there), so the first real build is the final check.
 - No rate limit inside the proxy yet; add one if proof scripts start hammering a target.

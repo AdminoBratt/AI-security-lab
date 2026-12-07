@@ -25,7 +25,7 @@ Security is the first vertical that gives it substance, not the ceiling.
 
 ## Status
 
-**Current focus:** the first real run on the GPU PC. Everything that doesn't need a model is built
+**Current focus:** the first real run on the HOME PC. Everything that doesn't need a model is built
 and merged: the M6 tools and bags ([[2026-12-03-agent-tool-layer]]), the M8 training-data plumbing
 ([[2026-12-03-m8-training-data-plumbing]]), the network lock for proof scripts
 ([[2026-12-03-run-python-network-lock]]), and the screen in `ui/` with 11 windows that starts real runs
@@ -36,7 +36,7 @@ the CPU so the training loop can be proven on my own PC ([[2026-12-07-cpu-traini
 training: find the small model's ceiling first, with a proof of concept of the software before any
 serious run ([[2026-12-07-small-model-strategy]]). Every part is tested with
 stand-ins only; no real model has run from the screen yet.
-**Next:** the checklist under "Next GPU PC session" on [[roadmap]]: save the 2026-12-03 leftovers,
+**Next:** the checklist under "Next HOME PC session" on [[roadmap]]: save the 2026-12-03 leftovers,
 then `qwen3:4b` on Juice Shop for the first proven breach. What's left until the end product:
 [[2026-12-06-whats-left]]. Status checked 2026-12-07.
 
@@ -47,6 +47,8 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-07: **The GPU PC is renamed the HOME PC.** Its AMD card can't be used for training, so the
+  name now says what it is, not what it does ([[2026-12-07-home-pc-rename]]).
 - 2026-12-07: **Find the small model's ceiling first, and the proof of concept proves the software,
   not the model.** Train a small model to be as good as it can get at breaching; only then choose a
   bigger model, another model, more data or deeper weight changes. The PoC shows the chain works
@@ -133,7 +135,7 @@ Newest first. Each links to the log where it was made.
 - 2026-11-29: **One file picks the model.** `model.yaml` (next to `scope.yaml`) sets the model,
   server and context size; `scripts/check_hardware.py` suggests a size for the machine and can
   write it in. Swapping a model is a one-line edit. The laptop proves the plumbing with
-  `qwen3:1.7b` now; the GPU PC swaps in a bigger one later
+  `qwen3:1.7b` now; the HOME PC swaps in a bigger one later
   ([[2026-11-29-model-swap-and-hardware-check]])
 
 - 2026-11-28: **The product vision is the north star.** The end product is a visual agent lab
@@ -160,7 +162,7 @@ Newest first. Each links to the log where it was made.
   ([[2026-11-27-set-up-second-brain]])
 - 2026-11-27: Second brain lives in `brain/` inside the lab repo, browsed in Obsidian, rules
   in [[CONVENTIONS]] ([[2026-11-27-set-up-second-brain]])
-- 2026-11-26: Open-weight model trained on my own GPU PC, not a paid API: free, and I have time
+- 2026-11-26: Open-weight model trained on my own HOME PC, not a paid API: free, and I have time
 - 2026-11-26: Every action goes through a scope guard on an internet-less network
 
 ## How I work on it
@@ -186,7 +188,7 @@ Newest first. Each links to the log where it was made.
 - How far a small trained model gets at breaching before a bigger one is needed, and if it falls
   short, whether colibri can run a big model fast enough on my AMD card for a multi-step run
   ([[2026-12-07-small-model-strategy]])
-- How slow CPU training is on the GPU PC, and whether Ollama imports the merged Qwen3 folder
+- How slow CPU training is on the HOME PC, and whether Ollama imports the merged Qwen3 folder
   directly or needs a GGUF conversion ([[2026-12-07-cpu-training]])
 - What a drop-in package looks like: the environment, its scope entries and its win-checker in one
   place, so plugging in a repo or a dataset is as easy as Juice Shop
@@ -200,6 +202,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-07-home-pc-rename]]
 - [[2026-12-07-small-model-strategy]]
 - [[2026-12-07-cpu-training]]
 - [[2026-12-07-keep-going]]

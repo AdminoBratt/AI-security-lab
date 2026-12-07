@@ -42,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-07-home-pc-rename]]: the GPU PC is now called the HOME PC; its GPU isn't used
 - [[2026-12-07-small-model-strategy]]: find the small model's ceiling first; the PoC proves the software, not the model
 - [[2026-12-07-cpu-training]]: fine-tuning runs on the CPU, so any PC can do the proof of concept
 - [[2026-12-07-keep-going]]: the agent is sent back to work when it quits before proving a breach
@@ -53,7 +54,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 - [[2026-12-07-metrics-and-instructions]]: Metrics window shows benchmark recall over time; the Run window takes typed instructions
 - [[2026-12-07-menu-ring-and-bag-cards]]: the menu becomes a ring and the Bag becomes cards, from my 21st picks
 - [[2026-12-06-whats-left]]: session wrap-up and what's left until the end product, backend and frontend
-- [[2026-12-06-train-window]]: Train window walks through the expert-iteration loop; fine-tuning needs an NVIDIA card, the GPU PC has AMD
+- [[2026-12-06-train-window]]: Train window walks through the expert-iteration loop; fine-tuning needs an NVIDIA card, the HOME PC has AMD
 - [[2026-12-06-history-window]]: History and Transcript windows: past runs, proven breaches per model, training data, and each step of a run
 - [[2026-12-06-connect-screen-to-lab]]: the screen starts real agent runs through a bridge in the sandbox, with no new network port
 - [[2026-12-06-spotlight-window-frames]]: windows get the Spotlight Card glow; the navigation bar and three more picks wait for fetches

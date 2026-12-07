@@ -9,7 +9,7 @@ real attacker finds them.
 > with a scope file and an isolated network, but you are responsible for what you put in scope.
 
 New to this? Read [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) first. Ready to set it up on
-your GPU PC? Follow [docs/GPU_PC_SETUP.md](docs/GPU_PC_SETUP.md) step by step. Only have an
+your HOME PC? Follow [docs/HOME_PC_SETUP.md](docs/HOME_PC_SETUP.md) step by step. Only have an
 ordinary laptop? [docs/LAPTOP_SETUP.md](docs/LAPTOP_SETUP.md) runs the whole lab with a tiny
 model. Picking or swapping the model: [docs/MODEL_SETUP.md](docs/MODEL_SETUP.md). Choosing training
 data? See [docs/DATASETS.md](docs/DATASETS.md). Want to attack a project that isn't one of your
@@ -27,7 +27,7 @@ current ones? See [docs/ADD_A_PROJECT.md](docs/ADD_A_PROJECT.md).
 | `toolbox/Dockerfile` | The sandbox container with nmap, nuclei, sqlmap and semgrep |
 | `code/` | Put read-only copies of your own projects here for code scanning |
 | `eval/` | Benchmark: scores a run against known bugs, so you can tell if training helped |
-| `training/` | Dataset builder and QLoRA fine-tuning script (runs on the GPU PC) |
+| `training/` | Dataset builder and QLoRA fine-tuning script (runs on the HOME PC) |
 | `.github/workflows/` | Free scanners and tests on every push, plus a PR description check; together the merge gate (copy `security-scans.yml` into your other projects) |
 | `scripts/check_hardware.py` | Looks at your PC and suggests a model that will run on it |
 | `scripts/check_isolation.py` | Proves the sandbox cannot reach the internet, and that proof scripts can only go through the scope proxy |
@@ -36,7 +36,7 @@ current ones? See [docs/ADD_A_PROJECT.md](docs/ADD_A_PROJECT.md).
 | `brain/` | The second brain: notes, ideas and work logs. Open it in Obsidian for the graph: see [docs/SECOND_BRAIN.md](docs/SECOND_BRAIN.md) |
 | `CLAUDE.md` | What every Claude Code session reads first, so it already knows the project |
 
-## Quick start (on the GPU PC)
+## Quick start (on the HOME PC)
 
 ```bash
 git clone https://github.com/AdminoBratt/AI-security-lab.git
