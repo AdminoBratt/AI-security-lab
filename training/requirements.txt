@@ -1,4 +1,4 @@
-# Install on the GPU PC only (Linux or WSL2 with an NVIDIA GPU).
+# Install on a PC with an NVIDIA GPU only (Linux or WSL2), e.g. a rented cloud GPU. No NVIDIA card: use requirements-cpu.txt.
 # Unsloth pulls matching torch/transformers/trl versions; follow its install guide if this fails:
 # https://docs.unsloth.ai
 unsloth

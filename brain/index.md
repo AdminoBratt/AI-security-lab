@@ -42,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-07-cpu-training]]: fine-tuning runs on the CPU, so any PC can do the proof of concept
 - [[2026-12-07-keep-going]]: the agent is sent back to work when it quits before proving a breach
 - [[2026-12-07-sandbox-window]]: the Sandbox window shows who can talk to whom
 - [[2026-12-07-saved-bags]]: the Bag saves and equips bags of tools from the screen
