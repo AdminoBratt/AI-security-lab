@@ -57,7 +57,7 @@ bottleneck. `qwen3:8b` ran out of memory, because Docker's WSL2 VM gets about 8 
 2. **Metrics window**: benchmark scores over time from `eval/history.csv`.
 3. **Instructions box** (capability 8): type the task instead of the fixed one, probably the Comms window.
 4. **Make the screen's edits real**: the Bag writes loadout files, the Character lists the models
-   actually downloaded in Ollama, and adding my own project in the Socket calls
+   actually downloaded in Ollama (done 2026-12-07, [[2026-12-07-real-model-list]]), and adding my own project in the Socket calls
    `scripts/add_target.py`, still behind "I own this". Done 2026-12-07 for projects already running at
    an address ([[2026-12-07-socket-scope-command]]).
 5. **Forge window**: once the backend has the custom tool format. Done 2026-12-07.

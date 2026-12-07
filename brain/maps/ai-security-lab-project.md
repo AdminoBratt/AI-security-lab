@@ -193,6 +193,7 @@ Newest first. Each links to the log where it was made.
 ## Logs
 
 - [[2026-12-07-socket-scope-command]]
+- [[2026-12-07-real-model-list]]
 - [[2026-12-07-forge-own-tools]]
 - [[2026-12-07-metrics-and-instructions]]
 - [[2026-12-07-menu-ring-and-bag-cards]]
