@@ -44,7 +44,7 @@ bottleneck. `qwen3:8b` ran out of memory, because Docker's WSL2 VM gets about 8 
    because Unsloth needs NVIDIA and the GPU PC has an AMD RX 5700.
 4. **More drop-ins** (capability 7): DVWA, WebGoat and crAPI with their own win checks, then one of
    my own projects as the pilot. Best done as a drop-in format: environment, scope and win check in one place.
-5. **Custom tool format** (capability 4): a new tool as a small file that still passes the scope guard.
+5. **Custom tool format** (capability 4): a new tool as a small file that still passes the scope guard. Done 2026-12-07 ([[2026-12-07-forge-own-tools]]).
 6. **Unattended runs and scheduling**: MCP tools fenced like the prover instead of asking every call;
    scheduled runs.
 7. **Fix loop** (M6): turn a proven breach into a suggested fix and rerun to confirm it.
@@ -59,7 +59,7 @@ bottleneck. `qwen3:8b` ran out of memory, because Docker's WSL2 VM gets about 8 
 4. **Make the screen's edits real**: the Bag writes loadout files, the Character lists the models
    actually downloaded in Ollama, and adding my own project in the Socket calls
    `scripts/add_target.py`, still behind "I own this".
-5. **Forge window**: once the backend has the custom tool format.
+5. **Forge window**: once the backend has the custom tool format. Done 2026-12-07.
 6. **Live sandbox picture** (capability 2): show what may talk to what inside the arena.
 7. **Scheduling and a weights view**: last, after the backend parts exist.
 

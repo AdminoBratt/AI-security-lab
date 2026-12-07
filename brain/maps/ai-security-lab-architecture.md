@@ -64,7 +64,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Agent loop | `agent/agent.py`, `agent/llm.py` | Think → call a tool → read result → repeat, until done or `max_agent_steps` | Model, tool runner |
 | Scope guard | `agent/scope.py`, `scope.yaml`, `scope.d/` | The second lock: every tool call is checked against the list of what I own; risky test kinds wait for my `y` | Tool runner |
 | Tool runner and tools | `agent/tools.py`, `toolbox/` | Runs http requests and a cookie-keeping browse session, port scans, nuclei, a hidden-path finder, sqlmap, semgrep and a scoreboard check inside the toolbox container, with rate limits | Targets |
-| Loadouts and MCP plug | `loadouts/*.yaml`, `--loadout`, `agent/mcp.py` | The agent's bag of tools for one job (e.g. web breach, code review); delete a line to take a tool out. Without one it carries every tool. A bag can also borrow tools from an MCP server started inside the sandbox; each such call asks me first. Only decides what the agent sees, never what it may touch | Tool runner |
+| Loadouts and MCP plug | `loadouts/*.yaml`, `--loadout`, `agent/mcp.py` | The agent's bag of tools for one job (e.g. web breach, code review); delete a line to take a tool out. Without one it carries every built-in tool. A bag can name forged tools too: my own tool as one Python file in `loadouts/forged/` (made in the Forge window or by hand), whose script runs in the prover like `run_python`, so the same network lock holds. A bag can also borrow tools from an MCP server started inside the sandbox; each such call asks me first. Only decides what the agent sees, never what it may touch | Tool runner |
 | Proof sandbox | `prover` and `proof-proxy` services, `agent/prover.py`, `agent/proof_proxy.py` | Runs the model's Python proof scripts in their own container, handed over through the `proof-queue` volume. That container sits alone on the internal `proof` network with the scope proxy, which forwards a request only if `scope.yaml` allows it. No `y` needed; keeps each script in `runs/<run-id>/proofs/` | Targets, through the proxy |
 | Audit log | `agent/audit.py` → `runs/<run-id>/` | Records every model message and tool call; saves the transcript, the tool list the model saw, and the scoreboard proof | Training (only runs with a proof become examples) |
 | Targets | `juice-shop`, `dvwa`, `targets/`, `code/` | Practice apps, plus copies of my own projects added with `scripts/add_target.py` | Attacked by tools |
@@ -72,8 +72,8 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Benchmark | `eval/` | Scores a run against known bugs, so training is measured | Reports |
 | Training | `training/` | Keeps only proven-breach runs, writes them as chat rows with tool calls, and fine-tunes with QLoRA on the GPU PC | Produces a model for Ollama |
 | CI scanners + merge gate | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push; on every PR, also checks the description has the ponytail and cleanup lines. Tests include the brain check and a leftover scan (stray to-do markers, malformed `shortcut:` comments). Red checks would lock the merge button only with a branch rule, which a free private repo doesn't get | GitHub |
-| Interface | `ui/` | The screen (M7): arena, circular menu, draggable game windows (Character, Bag, Socket, Run, Report, History, Transcript, Train, Metrics). React app built through `docs/DESIGN_PIPELINE.md`. Its dev server (`npm run dev`, `ui/vite.config.ts`) passes Start, approval answers and Stop to the UI bridge and reads back the run's audit events and report. History, Transcript, Train and Metrics read past and running runs straight from `runs/`, `reports/`, `training/data/` and `eval/history.csv` (no bridge needed). With no bridge running (or as a static preview) it shows sample data and a scripted sample run | Me in the browser, UI bridge |
-| UI bridge | `agent/ui_bridge.py`, `runs/ui/` | Runs inside the toolbox. Swaps small files with the screen through the shared repo folder (no network port), starts an ordinary `python -m agent` run with only known built-in tools, turns its approval questions into the screen's Allow/Deny card, and kills it on Stop | Interface, agent loop |
+| Interface | `ui/` | The screen (M7): arena, circular menu, draggable game windows (Character, Bag, Forge, Socket, Run, Report, History, Transcript, Train, Metrics). React app built through `docs/DESIGN_PIPELINE.md`. Its dev server (`npm run dev`, `ui/vite.config.ts`) passes Start, approval answers and Stop to the UI bridge and reads back the run's audit events and report. The Forge writes forged tools into `loadouts/forged/`. History, Transcript, Train and Metrics read past and running runs straight from `runs/`, `reports/`, `training/data/` and `eval/history.csv` (no bridge needed). With no bridge running (or as a static preview) it shows sample data and a scripted sample run | Me in the browser, UI bridge |
+| UI bridge | `agent/ui_bridge.py`, `runs/ui/` | Runs inside the toolbox. Swaps small files with the screen through the shared repo folder (no network port), starts an ordinary `python -m agent` run with only known built-in or forged tools, turns its approval questions into the screen's Allow/Deny card, and kills it on Stop | Interface, agent loop |
 | Second brain | `brain/`, `CLAUDE.md`, `.claude/commands/` | Knowledge and project memory, so every Claude session starts with the full picture | Claude sessions, me in Obsidian |
 
 ## Boundaries that matter
@@ -90,8 +90,8 @@ and the **network** is the room's walls. Everything the tester does is written d
 - **The interface never goes around the locks.** The screen starts runs through the UI bridge,
   which runs the same `python -m agent` as the command line, so the scope guard checks every
   step. They talk through files in the shared repo folder, so the sandbox gets no new network
-  port. The screen shows the scope read-only and can't widen it; it can only pick built-in tools
-  (no MCP servers), and its dev server refuses button presses from other websites.
+  port. The screen shows the scope read-only and can't widen it; it can only pick built-in or forged tools
+  (no MCP servers; a forged tool's script runs only in the locked prover), and its dev server refuses button presses from other websites.
 - **Heavy work on the GPU PC.** The model and training never run in cloud sessions. A tiny model
   can run on the laptop to prove the plumbing (`docs/LAPTOP_SETUP.md`); the hardware check sizes it.
 
@@ -108,6 +108,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 ## Logs
 
+- [[2026-12-07-forge-own-tools]]: own tools as small files, made in the Forge window
 - [[2026-12-07-metrics-and-instructions]]: Metrics window and typed instructions for a run
 - [[2026-12-07-menu-ring-and-bag-cards]]: menu ring and Bag cards from my picks
 - [[2026-12-06-train-window]]: Train window shows the expert-iteration steps and the training set
