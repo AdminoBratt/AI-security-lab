@@ -93,6 +93,22 @@ function forge(msg: {name?: unknown; what?: unknown; inputs?: unknown; code?: un
   writeFileSync(`${FORGED}${name}.py`, `"""${what.trim()}\n\ninputs: ${inputs.join(', ')}\n"""\n${code.trim()}\n`);
 }
 
+// Saved bags (loadouts/*.yaml): the tool names listed under `tools:`; commented-out lines don't count.
+const BAGS = `${LAB}loadouts/`;
+const BAG_NAME = /^[a-z][a-z0-9-]{0,39}$/;
+const SAVED = '# Saved from the screen';
+const bags = () => readdirSync(BAGS).filter((f) => f.endsWith('.yaml')).map((f) =>
+  ({name: f.slice(0, -5), tools: [...(read(BAGS + f) ?? '').matchAll(/^\s+-\s+([\w:/.-]+)\s*$/gm)].map((m) => m[1])}));
+// The screen only writes its own bags, so the hand-written ones (with their notes) are never overwritten.
+function saveBag(msg: {name?: unknown; tools?: unknown}) {
+  const {name} = msg;
+  const tools = Array.isArray(msg.tools) ? msg.tools.filter((t) => typeof t === 'string' && /^[a-z][a-z0-9_]{0,39}$/.test(t)) : [];
+  if (typeof name !== 'string' || !BAG_NAME.test(name)) throw new Error('name: lowercase letters, digits and -');
+  if (!read(`${BAGS}${name}.yaml`)?.startsWith(SAVED) && existsSync(`${BAGS}${name}.yaml`)) throw new Error(`${name} is a hand-written bag; pick another name`);
+  if (!tools.length) throw new Error('equip at least one tool');
+  writeFileSync(`${BAGS}${name}.yaml`, `${SAVED}. Use it from the command line too: python -m agent --loadout loadouts/${name}.yaml\ntools:\n${tools.map((t) => `  - ${t}`).join('\n')}\n`);
+}
+
 const dataset = () => ({train: rows('train.jsonl'), test: rows('test.jsonl')});
 
 function api(req: IncomingMessage, res: ServerResponse) {
@@ -106,6 +122,7 @@ function api(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET' && req.url === '/dataset') return send(200, dataset());
   if (req.method === 'GET' && req.url === '/metrics') return send(200, metrics());
   if (req.method === 'GET' && req.url === '/forged') return send(200, forged());
+  if (req.method === 'GET' && req.url === '/bags') return send(200, bags());
   const report = req.method === 'GET' && req.url?.match(/^\/report\?id=([\w-]+)$/); // ids only, never a path
   if (report) return send(200, {report: read(`${LAB}reports/report-${report[1]}.md`)});
   const steps = req.method === 'GET' && req.url?.match(/^\/transcript\?id=([\w-]+)$/);
@@ -124,6 +141,7 @@ function api(req: IncomingMessage, res: ServerResponse) {
       else if (req.url === '/stop') writeFileSync(`${BOX}stop`, '');
       else if (req.url === '/scope') writeFileSync(`${BOX}scope.json`, JSON.stringify({name: msg.name, url: msg.url, own: msg.own})); // the bridge checks it
       else if (req.url === '/forge') forge(msg);
+      else if (req.url === '/bag') saveBag(msg);
       else return send(404, {error: 'unknown'});
       send(200, {ok: true});
     } catch (e) {

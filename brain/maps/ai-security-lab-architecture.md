@@ -64,7 +64,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Agent loop | `agent/agent.py`, `agent/llm.py` | Think → call a tool → read result → repeat, until done or `max_agent_steps` | Model, tool runner |
 | Scope guard | `agent/scope.py`, `scope.yaml`, `scope.d/` | The second lock: every tool call is checked against the list of what I own; risky test kinds wait for my `y` | Tool runner |
 | Tool runner and tools | `agent/tools.py`, `toolbox/` | Runs http requests and a cookie-keeping browse session, port scans, nuclei, a hidden-path finder, sqlmap, semgrep and a scoreboard check inside the toolbox container, with rate limits | Targets |
-| Loadouts and MCP plug | `loadouts/*.yaml`, `--loadout`, `agent/mcp.py` | The agent's bag of tools for one job (e.g. web breach, code review); delete a line to take a tool out. Without one it carries every built-in tool. A bag can name forged tools too: my own tool as one Python file in `loadouts/forged/` (made in the Forge window or by hand), whose script runs in the prover like `run_python`, so the same network lock holds. A bag can also borrow tools from an MCP server started inside the sandbox; each such call asks me first. Only decides what the agent sees, never what it may touch | Tool runner |
+| Loadouts and MCP plug | `loadouts/*.yaml`, `--loadout`, `agent/mcp.py` | The agent's bag of tools for one job (e.g. web breach, code review); delete a line to take a tool out. Without one it carries every built-in tool. The Bag window can equip a saved bag and save what's equipped as a new file. A bag can name forged tools too: my own tool as one Python file in `loadouts/forged/` (made in the Forge window or by hand), whose script runs in the prover like `run_python`, so the same network lock holds. A bag can also borrow tools from an MCP server started inside the sandbox; each such call asks me first. Only decides what the agent sees, never what it may touch | Tool runner |
 | Proof sandbox | `prover` and `proof-proxy` services, `agent/prover.py`, `agent/proof_proxy.py` | Runs the model's Python proof scripts in their own container, handed over through the `proof-queue` volume. That container sits alone on the internal `proof` network with the scope proxy, which forwards a request only if `scope.yaml` allows it. No `y` needed; keeps each script in `runs/<run-id>/proofs/` | Targets, through the proxy |
 | Audit log | `agent/audit.py` → `runs/<run-id>/` | Records every model message and tool call; saves the transcript, the tool list the model saw, and the scoreboard proof | Training (only runs with a proof become examples) |
 | Targets | `juice-shop`, `dvwa`, `targets/`, `code/` | Practice apps, plus copies of my own projects added with `scripts/add_target.py` | Attacked by tools |
@@ -109,6 +109,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 ## Logs
 
+- [[2026-12-07-saved-bags]]: the Bag saves and equips bags from the screen
 - [[2026-12-07-socket-scope-command]]: the Socket puts my own project in scope, no commands
 - [[2026-12-07-real-model-list]]: the Character lists the models really downloaded
 - [[2026-12-07-forge-own-tools]]: own tools as small files, made in the Forge window
