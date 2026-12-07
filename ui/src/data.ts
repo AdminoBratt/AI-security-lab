@@ -48,7 +48,7 @@ export const MENU = [
   {id: 'metrics', label: 'Metrics', key: 'M', Icon: Plot},
   {id: 'train', label: 'Train', key: 'T', Icon: Slow},
 ] as const;
-export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report', 'history', 'transcript', 'train']);
+export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report', 'history', 'transcript', 'train', 'metrics']);
 
 // What the agent attacks. Each drop-in carries its own win check: the referee a run is judged by.
 export type DropIn = {name: string; kind: string; target: string; win: string; own?: boolean};
@@ -99,4 +99,11 @@ export const TRAIN_STEPS = [
   {step: 'Keep only proven runs', how: 'python training/prepare_dataset.py --runs runs --tasks training/examples/seed_tasks.jsonl'},
   {step: 'Fine-tune', how: 'python training/train_qlora.py --base unsloth/Qwen3-4B-unsloth-bnb-4bit --out training/outputs/sec-qwen3-4b-v1'},
   {step: 'Load the new model', say: 'Import the GGUF into Ollama (training/Modelfile.example), then pick it on the Character sheet.'},
+];
+
+// Sample benchmark rows for the preview: the recall of the two real qwen3:0.6b runs on the GPU PC (2026-12-03);
+// their other counts weren't recorded in the repo, so they show as "-".
+export const SAMPLE_METRICS = [
+  {date: '2026-12-03 15:40', label: 'qwen3:0.6b no tools', run: 'sample-1', recall: '0.0', findings: '', unmatched: '', verified: ''},
+  {date: '2026-12-03 16:05', label: 'qwen3:0.6b web-breach', run: 'sample-2', recall: '0.1', findings: '', unmatched: '', verified: ''},
 ];

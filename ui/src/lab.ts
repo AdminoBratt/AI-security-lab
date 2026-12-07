@@ -72,3 +72,15 @@ export function useDataset(again: unknown): {train: number | null; test: number 
   }, [again]);
   return data;
 }
+
+// One benchmark row from eval/history.csv (eval/score.py): recall = share of known bugs the findings mention.
+export type Score = {date: string; label: string; run: string; recall: string; findings: string; unmatched: string; verified: string};
+
+/** Benchmark rows, or null without a dev server. Reloads when `again` changes. */
+export function useMetrics(again: unknown): Score[] | null {
+  const [rows, setRows] = useState<Score[] | null>(null);
+  useEffect(() => {
+    fetch('./api/metrics').then((r) => r.json()).then(setRows, () => setRows(null));
+  }, [again]);
+  return rows;
+}
