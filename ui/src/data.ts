@@ -29,6 +29,9 @@ export const TOOLS: Tool[] = [
 ];
 
 // Rough guesses at how many tools each model size can juggle (from the HUD layout reference).
+// A model not listed is judged by the size in its name, e.g. llama3.2:3b; no size means the middle guess.
+export const budgetFor = (name: string) => MODELS.find((m) => m.name === name)?.budget
+  ?? (([, b]) => (!b ? 16 : +b < 1 ? 6 : +b < 2 ? 10 : +b < 6 ? 16 : 24))(/(\d+(?:\.\d+)?)b\b/i.exec(name) ?? []);
 export const MODELS = [
   {name: 'qwen3:0.6b', budget: 6},
   {name: 'qwen3:1.7b', budget: 10},

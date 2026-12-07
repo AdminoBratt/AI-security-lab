@@ -15,7 +15,7 @@ import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
 import {Window} from './Window';
 import {send, useDataset, useForged, useLab, useMetrics, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
-import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_FORGED, SAMPLE_HISTORY, SAMPLE_METRICS, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
+import {budgetFor, BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_FORGED, SAMPLE_HISTORY, SAMPLE_METRICS, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
 
 // One line in the Run log per audit event the bridge passes on.
 const said = (e: LabEvent) =>
@@ -174,7 +174,13 @@ export default function App() {
     setForged(r.ok ? `Saved as loadouts/forged/${forging.name.trim()}.py. It is in the Bag now.` : `Not saved: ${said.error ?? `the server said ${r.status}`}`);
   };
 
-  const budget = MODELS.find((m) => m.name === model)!.budget;
+  const budget = budgetFor(model);
+  // The models the lab really has (from the bridge), else the sample list.
+  const choices = lab?.models?.length ? lab.models.map((m) => ({value: m.name, label: `${m.name}${m.gb ? ` · ${m.gb} GB` : ''} · budget ${budgetFor(m.name)}`}))
+    : MODELS.map((m) => ({value: m.name, label: `${m.name} · budget ${m.budget}`}));
+  useEffect(() => {
+    if (lab?.models?.length && !lab.models.some((m) => m.name === model)) setModel(lab.models.some((m) => m.name === lab.model) ? lab.model : lab.models[0].name);
+  }, [lab?.models?.length]);
   const over = equipped.size > budget;
   const flip = (name: string) =>
     setEquipped((s) => {
@@ -218,7 +224,8 @@ export default function App() {
           <div className="slots">{(['Browser', 'Proof', 'Instructions'] as Slot[]).map(slot)}</div>
         </div>
         <div className="sheet-foot">
-          <Selector label="Model" value={model} onChange={(v: string) => setModel(v)} options={MODELS.map((m) => ({value: m.name, label: `${m.name} · budget ${m.budget}`}))} />
+          <Selector label="Model" value={model} onChange={(v: string) => setModel(v)} options={choices} />
+          {lab && !lab.models?.length && <Text type="supporting" color="secondary">Couldn’t list the models: is Ollama running? Pull one with docker compose exec ollama ollama pull qwen3:4b, then restart the bridge.</Text>}
           <Text type="supporting" color="secondary">Weights: base model, no adapter yet. Temperature 0.2. Plugged in: {socket?.name ?? "nothing"}.</Text>
         </div>
       </>),
