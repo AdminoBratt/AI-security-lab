@@ -12,7 +12,7 @@ status: seed
 
 ## Goal
 
-Keep building what doesn't need the GPU PC or new 21st fetches: a History window that shows
+Keep building what doesn't need the HOME PC or new 21st fetches: a History window that shows
 every past run and whether it proved a breach, so I can see if a bigger or trained model does better.
 
 ## What was done
@@ -41,7 +41,7 @@ every past run and whether it proved a breach, so I can see if a bigger or train
 
 ## Open questions / next steps
 
-- First real run from the screen on the GPU PC; it will then appear in History by itself.
+- First real run from the screen on the HOME PC; it will then appear in History by itself.
 - Metrics, Train and Forge windows next; the Circular Navigation Bar on 2026-12-07.
 
 ## Connections

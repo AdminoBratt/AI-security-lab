@@ -1,4 +1,4 @@
-"""Fine-tune an open model with QLoRA using Unsloth. RUN THIS ON THE GPU PC.
+"""Fine-tune an open model with QLoRA using Unsloth. RUN THIS ON THE HOME PC.
 
 Needs an NVIDIA GPU and the packages in training/requirements.txt.
 

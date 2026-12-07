@@ -50,7 +50,7 @@ first usable view.
   on the laptop, fixing the known report bug alongside: the tiny model's summary wrongly says
   example.com succeeded, and `<think>` notes leak into the report. Juice Shop's scoreboard
   shows whether a breach really happened. This is the start of M3 on [[roadmap]].
-- Still blocked for the real baseline: the GPU PC isn't set up yet.
+- Still blocked for the real baseline: the HOME PC isn't set up yet.
 - Later (M7): turn the v4 mockup into real UI once the loop works.
 
 ## Connections

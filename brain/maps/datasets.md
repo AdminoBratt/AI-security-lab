@@ -50,5 +50,5 @@ Verdicts:
 
 ## Where the raw data goes
 
-Raw files live in `training/data/raw/<slug>/` on the GPU PC. That folder is gitignored, so data
+Raw files live in `training/data/raw/<slug>/` on the HOME PC. That folder is gitignored, so data
 never goes to GitHub; only the cards do.

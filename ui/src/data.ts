@@ -90,7 +90,7 @@ export const FLAGGED = ['Missing security headers', 'Directory listing on /ftp']
 
 
 // Sample past runs for the History window when there is no lab behind the page. The two qwen3:0.6b rows
-// match the real GPU PC runs of 2026-12-03; the qwen3:4b row is an example of a proven run.
+// match the real HOME PC runs of 2026-12-03; the qwen3:4b row is an example of a proven run.
 export const SAMPLE_HISTORY = [
   {id: 'sample-3', when: '2026-12-07T10:20:00', model: 'qwen3:4b', task: 'Attack Juice Shop at juice-shop:3000. Prove a breach.', steps: 9, solved: ['Login Admin'], ended: true, trained: true},
   {id: 'sample-2', when: '2026-12-03T16:05:00', model: 'qwen3:0.6b', task: 'Web breach bag against Juice Shop', steps: 2, solved: [], ended: true, trained: false},
@@ -105,7 +105,7 @@ export const TRAIN_STEPS = [
   {step: 'Load the new model', say: 'Import it into Ollama (training/Modelfile.example), then pick it on the Character sheet.'},
 ];
 
-// Sample benchmark rows for the preview: the recall of the two real qwen3:0.6b runs on the GPU PC (2026-12-03);
+// Sample benchmark rows for the preview: the recall of the two real qwen3:0.6b runs on the HOME PC (2026-12-03);
 // their other counts weren't recorded in the repo, so they show as "-".
 export const SAMPLE_METRICS = [
   {date: '2026-12-03 15:40', label: 'qwen3:0.6b no tools', run: 'sample-1', recall: '0.0', findings: '', unmatched: '', verified: ''},

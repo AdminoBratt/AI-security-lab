@@ -12,9 +12,9 @@ status: seed
 
 ## Goal
 
-Keep building what doesn't need the GPU PC: capability 4 of [[product-vision]], making my own tools,
+Keep building what doesn't need the HOME PC: capability 4 of [[product-vision]], making my own tools,
 as backend item 5 and frontend item 5 of [[2026-12-06-whats-left]]. Also write down what only the
-GPU PC can do, so the next session there starts from a list.
+HOME PC can do, so the next session there starts from a list.
 
 ## What was done
 
@@ -26,7 +26,7 @@ GPU PC can do, so the next session there starts from a list.
 - **Forge window (F).** Name, what it does, inputs and the script; "Save to the Bag" writes the
   file through the dev server, and the tool then shows in the Bag under Proof. The UI bridge now
   lets forged tool names through as well as built-in ones.
-- **Next GPU PC session checklist** on [[roadmap]]: save the two leftover files, update, first
+- **Next HOME PC session checklist** on [[roadmap]]: save the two leftover files, update, first
   proven breach with `qwen3:4b`, optional memory raise for `qwen3:8b`, score it.
 - Tests: a forged tool's inputs arrive as data (never as code), it is refused when `proof` isn't
   allowed in scope, a forged file can't take a built-in tool's name, and odd names can't reach
