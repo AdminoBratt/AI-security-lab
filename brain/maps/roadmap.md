@@ -203,7 +203,7 @@ session (rule in the repo's `CLAUDE.md`).
 | M2 Agent on the untrained base model | Code built | First full run against Juice Shop on the HOME PC |
 | M3 Benchmark before training | Scorer built (`eval/score.py`); report proves breaches with the Juice Shop scoreboard; laptop run done and merged, 0 proven (2026-11-30) | Record the baseline score (about three runs) |
 | M4 Warm-up datasets (optional) | Builder built (`training/prepare_dataset.py`); 4 datasets judged, none fit for training | Only if a warm-up helps; not a prerequisite |
-| M5 Fine-tune on the loop's wins | Two trainers built: `training/train_cpu.py` runs on any PC's CPU (tested in CI with a tiny model, [[2026-12-07-cpu-training]]) and `training/train_qlora.py` on an NVIDIA GPU; the Train window shows the steps ([[2026-12-06-train-window]]) | Proof of concept on the HOME PC's CPU with a small model (checklist below), to prove the software, not the model; then push that small model as far as it goes before trying a bigger one ([[2026-12-07-small-model-strategy]]); a rented NVIDIA GPU only for serious training; later, a "Save this model" export |
+| M5 Fine-tune on the loop's wins | Two trainers built: `training/train_cpu.py` runs on any PC's CPU (tested in CI with a tiny model, [[2026-12-07-cpu-training]]) and `training/train_qlora.py` on an NVIDIA GPU; the Train window shows the steps ([[2026-12-06-train-window]]) Proof of concept on the HOME PC's CPU: dataset, training (49 s on `Qwen3-0.6B`) and saving work ([[2026-12-07-home-pc-poc-run]]); left: load it into Ollama (needs a GGUF conversion) and run it once; then push that small model as far as it goes before trying a bigger one ([[2026-12-07-small-model-strategy]]); a rented NVIDIA GPU only for serious training; later, a "Save this model" export |
 | M6 Attack tools (pulled forward) and fix loop | Tools mostly built: http, nmap, nuclei, sqlmap, code scan, file read, plus (2026-12-03) a browser session, hidden-path finder, scoreboard check and a Python proof tool locked in its own network ([[2026-12-03-run-python-network-lock]]) ([[2026-12-03-agent-tool-layer]]); a model that stops before proving a breach is sent back up to 3 times ([[2026-12-07-keep-going]]); not yet run live | Run them on Juice Shop on the HOME PC and score against M3; then the scaffolding (recon, hypothesise, exploit, verify) and playbooks; ZAP and a headless browser only if runs show the need |
 | M7 Interface and scheduling | Design baseline set (2026-12-02): full-screen sandbox, slide-out menu of windows, drop-in socket with win checks, tool budget; Run (kill switch, permission prompts), Report, History and scope fence added 2026-12-03; mockup in `docs/design/agent-lab-hud.html`, see [[product-vision]] and [[2026-12-02-agent-lab-hud-redesign]]; 2026-12-05: the mockup is a layout reference only (its look is dropped) and the design pipeline is set up (`docs/DESIGN_PIPELINE.md`, [[2026-12-05-design-pipeline]]); first real build the same day: the app in `ui/` with the arena, slide-out menu, draggable Character and Bag windows, sample data only ([[2026-12-05-first-hud-interface]]); Socket, Run and Report windows added the same day with a scripted sample run ([[2026-12-05-socket-run-report-windows]]) | Restyle from my `AI-LAB` picks, one or two fetches a day: window frames done ([[2026-12-06-spotlight-window-frames]]), menu ring and Bag cards done ([[2026-12-07-menu-ring-and-bag-cards]]), Tooltip and Induction Button next; Metrics window and an instructions box in Run added ([[2026-12-07-metrics-and-instructions]]); Forge window makes own tools as small files ([[2026-12-07-forge-own-tools]]); the Socket puts my own project in scope with one button ([[2026-12-07-socket-scope-command]]); the Character lists the models really downloaded ([[2026-12-07-real-model-list]]); the Bag saves and equips bags ([[2026-12-07-saved-bags]]); the Sandbox window shows who can talk to whom ([[2026-12-07-sandbox-window]]); Run is wired to `agent/` through the UI bridge ([[2026-12-06-connect-screen-to-lab]]), History, Transcript ([[2026-12-06-history-window]]) and Train ([[2026-12-06-train-window]]) windows built; next: first real run from the screen on the HOME PC, the waiting picks. Full list: [[2026-12-06-whats-left]] |
 | M8 Expert-iteration loop (the core engine) | Plumbing built (2026-12-03, [[2026-12-03-m8-training-data-plumbing]]): each run saves its transcript and tool list, `training/prepare_dataset.py` keeps only runs whose scoreboard proof shows a newly solved challenge, and writes them as Hugging Face chat rows with tool calls that `train_qlora.py` reads; not run live | The proof scripts' network lock is built too ([[2026-12-03-run-python-network-lock]]), so runs no longer need my `y` per script. Next on the HOME PC: many runs, build the dataset, fine-tune, score |
@@ -213,7 +213,9 @@ M4 is optional. Why: see the strategy section above. Since 2026-12-05 the M7 int
 parallel in the cloud, while the backend runs happen on the HOME PC ([[2026-12-05-design-pipeline]]).
 
 **Current focus (2026-12-07):** the first proven breach (M3/M6) on the HOME PC; the steps are in the
-checklist below. Everything that runs without a model is built and merged. The screen (M7) is done
+checklist below. The first PoC run ([[2026-12-07-home-pc-poc-run]]) proved the chain from run to
+trained adapter on the CPU; `qwen3:4b` proved no breach, and Ollama needs a GGUF conversion to load
+the trained model. Everything that runs without a model is built and merged. The screen (M7) is done
 except two look picks (Tooltip, Induction Button, scheduled for 2026-12-08) and the last items
 (scheduling, weights view), which wait for the backend: on 2026-12-07 it gained the Forge for own
 tools, the real model list, Add to scope for my own projects, saved bags and the Sandbox window
@@ -237,20 +239,20 @@ deleting it once done.
 
 1. **Save the leftovers from 2026-12-03**: commit `eval/history.csv` and `loadouts/baseline-none.yaml`
    (still only on the HOME PC) in a PR, so Metrics shows the real scores.
-2. **Update**: `git pull`, then `docker compose up -d --build` (plain compose: the card is AMD, not NVIDIA).
-3. **First proven breach**: run `qwen3:4b` on Juice Shop with the web-breach bag, from the screen
+2. **First proven breach**: the first try on 2026-12-07 proved nothing (`qwen3:4b` mapped pages for
+   10 steps and stopped, [[2026-12-07-home-pc-poc-run]]). Try again with a more focused task. Run `qwen3:4b` on Juice Shop with the web-breach bag, from the screen
    (`docker compose exec toolbox python -m agent.ui_bridge`, then `cd ui && npm run dev`, Start) or
    the command line. This is also the first real test of the screen's bridge, and of the
    "sent back to work" nudge: watch whether the model uses the extra chances.
-4. **Optional, for `qwen3:8b`**: raise Docker's memory in `%UserProfile%\.wslconfig` (e.g. `memory=12GB`),
+3. **Optional, for `qwen3:8b`**: raise Docker's memory in `%UserProfile%\.wslconfig` (e.g. `memory=12GB`),
    then restart Docker. See `docs/MODEL_SETUP.md`.
-5. **Score it**: `python eval/score.py runs/<run-id>/findings.json eval/juice_shop_expected.yaml --label <model>`.
-6. **Training proof of concept on the CPU** (after a proven run, or with the seed tasks): build the
-   dataset with `training/prepare_dataset.py`, then follow "No NVIDIA card" in `docs/HOME_PC_SETUP.md`
-   step 8 (`training/train_cpu.py --base Qwen/Qwen3-0.6B --merge`). Note how long it takes.
-7. **Load the trained model back**: route A in `training/Modelfile.example` (`ollama create` from the
-   merged folder), pick it on the Character sheet, run it once. If Ollama refuses the folder, tell a
-   cloud session: it adds the GGUF conversion.
+4. **Score it**: `python eval/score.py runs/<run-id>/findings.json eval/juice_shop_expected.yaml --label <model>`.
+5. **Load the trained model back into Ollama**: the CPU training ran on 2026-12-07 (49 seconds, adapter
+   saved and loads back in Python, `training/outputs/poc-v1`), but the pinned Ollama 0.6.8 refuses
+   the merged folder (`unsupported architecture "Qwen3ForCausalLM"`, [[2026-12-07-home-pc-poc-run]]).
+   Convert it to GGUF with llama.cpp's `convert_hf_to_gguf.py` (needs my OK to download llama.cpp),
+   or raise the Ollama pin if a newer version imports Qwen3. Then pick `poc-v1` on the Character
+   sheet and run it once.
 
 ### The milestones in detail
 
