@@ -44,6 +44,16 @@ when it runs well.** Think of an apprentice locksmith: you don't hand them a tex
 give them good tools and practice locks, let them try, and keep a notebook of every lock they
 actually opened and how. That notebook is the training material.
 
+### Small model first, proof of concept first
+
+Decided 2026-12-07 ([[2026-12-07-small-model-strategy]]). Train a **small** model to be as good as
+possible at one thing, breaching systems, and find out how far it gets. Only then pick the next
+lever: a bigger model, a different model, more training and data, or deeper weight changes. Before
+any serious training, a **proof of concept** shows the software chain works end to end on ordinary
+hardware: breach run, keep the proven runs, train a LoRA adapter on the CPU with a tiny model and
+dataset, export it, load it back and run it. The PoC proves the software, not the model; a rented
+cloud GPU is only for training seriously afterwards.
+
 ### The route, in priority order
 
 1. **Model.** An open-weight base model (free to download, runs on the GPU PC). It already knows
@@ -193,7 +203,7 @@ session (rule in the repo's `CLAUDE.md`).
 | M2 Agent on the untrained base model | Code built | First full run against Juice Shop on the GPU PC |
 | M3 Benchmark before training | Scorer built (`eval/score.py`); report proves breaches with the Juice Shop scoreboard; laptop run done and merged, 0 proven (2026-11-30) | Record the baseline score (about three runs) |
 | M4 Warm-up datasets (optional) | Builder built (`training/prepare_dataset.py`); 4 datasets judged, none fit for training | Only if a warm-up helps; not a prerequisite |
-| M5 Fine-tune on the loop's wins | Two trainers built: `training/train_cpu.py` runs on any PC's CPU (tested in CI with a tiny model, [[2026-12-07-cpu-training]]) and `training/train_qlora.py` on an NVIDIA GPU; the Train window shows the steps ([[2026-12-06-train-window]]) | Proof of concept on the GPU PC's CPU with a small model (checklist below); a rented NVIDIA GPU only for serious training |
+| M5 Fine-tune on the loop's wins | Two trainers built: `training/train_cpu.py` runs on any PC's CPU (tested in CI with a tiny model, [[2026-12-07-cpu-training]]) and `training/train_qlora.py` on an NVIDIA GPU; the Train window shows the steps ([[2026-12-06-train-window]]) | Proof of concept on the GPU PC's CPU with a small model (checklist below), to prove the software, not the model; then push that small model as far as it goes before trying a bigger one ([[2026-12-07-small-model-strategy]]); a rented NVIDIA GPU only for serious training; later, a "Save this model" export |
 | M6 Attack tools (pulled forward) and fix loop | Tools mostly built: http, nmap, nuclei, sqlmap, code scan, file read, plus (2026-12-03) a browser session, hidden-path finder, scoreboard check and a Python proof tool locked in its own network ([[2026-12-03-run-python-network-lock]]) ([[2026-12-03-agent-tool-layer]]); a model that stops before proving a breach is sent back up to 3 times ([[2026-12-07-keep-going]]); not yet run live | Run them on Juice Shop on the GPU PC and score against M3; then the scaffolding (recon, hypothesise, exploit, verify) and playbooks; ZAP and a headless browser only if runs show the need |
 | M7 Interface and scheduling | Design baseline set (2026-12-02): full-screen sandbox, slide-out menu of windows, drop-in socket with win checks, tool budget; Run (kill switch, permission prompts), Report, History and scope fence added 2026-12-03; mockup in `docs/design/agent-lab-hud.html`, see [[product-vision]] and [[2026-12-02-agent-lab-hud-redesign]]; 2026-12-05: the mockup is a layout reference only (its look is dropped) and the design pipeline is set up (`docs/DESIGN_PIPELINE.md`, [[2026-12-05-design-pipeline]]); first real build the same day: the app in `ui/` with the arena, slide-out menu, draggable Character and Bag windows, sample data only ([[2026-12-05-first-hud-interface]]); Socket, Run and Report windows added the same day with a scripted sample run ([[2026-12-05-socket-run-report-windows]]) | Restyle from my `AI-LAB` picks, one or two fetches a day: window frames done ([[2026-12-06-spotlight-window-frames]]), menu ring and Bag cards done ([[2026-12-07-menu-ring-and-bag-cards]]), Tooltip and Induction Button next; Metrics window and an instructions box in Run added ([[2026-12-07-metrics-and-instructions]]); Forge window makes own tools as small files ([[2026-12-07-forge-own-tools]]); the Socket puts my own project in scope with one button ([[2026-12-07-socket-scope-command]]); the Character lists the models really downloaded ([[2026-12-07-real-model-list]]); the Bag saves and equips bags ([[2026-12-07-saved-bags]]); the Sandbox window shows who can talk to whom ([[2026-12-07-sandbox-window]]); Run is wired to `agent/` through the UI bridge ([[2026-12-06-connect-screen-to-lab]]), History, Transcript ([[2026-12-06-history-window]]) and Train ([[2026-12-06-train-window]]) windows built; next: first real run from the screen on the GPU PC, the waiting picks. Full list: [[2026-12-06-whats-left]] |
 | M8 Expert-iteration loop (the core engine) | Plumbing built (2026-12-03, [[2026-12-03-m8-training-data-plumbing]]): each run saves its transcript and tool list, `training/prepare_dataset.py` keeps only runs whose scoreboard proof shows a newly solved challenge, and writes them as Hugging Face chat rows with tool calls that `train_qlora.py` reads; not run live | The proof scripts' network lock is built too ([[2026-12-03-run-python-network-lock]]), so runs no longer need my `y` per script. Next on the GPU PC: many runs, build the dataset, fine-tune, score |
@@ -216,7 +226,9 @@ quits before proving a breach ([[2026-12-07-keep-going]]). Earlier history: the 
 `qwen3:0.6b` proved nothing and `qwen3:8b` ran out of memory. What's left: [[2026-12-06-whats-left]].
 **Blocked on:** the GPU PC. The rest of the backend list (more targets with win checks, the fix loop,
 unattended runs, training) can't be tested without a real model, so it waits for the first real run
-instead of piling up untested code. Training runs on the CPU now ([[2026-12-07-cpu-training]]).
+instead of piling up untested code. Training runs on the CPU now ([[2026-12-07-cpu-training]]), and the
+plan is a small model first, with a proof of concept of the software before any serious training
+([[2026-12-07-small-model-strategy]]).
 
 ### Next GPU PC session (checklist)
 
@@ -281,6 +293,11 @@ Working back from the end state. They run in the work order above, not by number
 
 - Train on the proven-breach transcripts the M8 loop kept. QLoRA SFT with Unsloth; evaluate on M3 after every run; adjust data, not just hyperparameters.
 - Merge the best adapter, quantize to GGUF, serve via Ollama, re-run the full agent benchmark.
+- **Model versioning and export** (wanted 2026-12-07, not built): save a trained model to reuse in
+  another sandbox or elsewhere, as the LoRA adapter or as one GGUF file (adapter merged into the
+  base). The clean version is a "Save this model" button on the Character sheet that merges,
+  exports and registers it in Ollama so it appears in the model list. Comes after the PoC's
+  load-back step works ([[2026-12-07-small-model-strategy]]).
 - *Exit:* the tuned model clearly beats the baseline on your scorecard (for example +15 points recall at equal precision) without losing tool-calling reliability.
 
 #### M6. Attack tools and fix loop (tools half right after M3)
