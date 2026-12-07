@@ -106,7 +106,22 @@ Aim for a few thousand good examples before the first serious training run.
 
 ## 8. Fine-tune (milestone M5)
 
-Training runs outside Docker, directly on the GPU (in WSL or Linux):
+**No NVIDIA card (the AMD RX 5700 included): train on the CPU.** Slow, but it works on any PC and
+proves the loop end to end. Keep the model small (0.6B to 1.7B):
+
+```bash
+python -m venv .venv && .venv\Scripts\activate      # Windows; on Linux: source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r training/requirements-cpu.txt
+python training/train_cpu.py --base Qwen/Qwen3-0.6B --data training/data --out training/outputs/poc-v1 --merge
+```
+
+It prints the loss after every example (it should drift down) and saves the adapter in
+`training/outputs/poc-v1/adapter` and the merged model in `.../merged`. Load it with route A in
+`training/Modelfile.example`.
+
+**With an NVIDIA GPU (for example a rented cloud GPU):** training runs outside Docker, directly on
+the GPU (in WSL or Linux):
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate

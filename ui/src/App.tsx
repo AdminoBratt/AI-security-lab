@@ -446,7 +446,7 @@ export default function App() {
           <li key={t.step} className="step"><Text type="label">{i + 1}. {t.step}</Text>{'how' in t ? <code className="cmd">{t.how}</code> : <Text type="supporting" color="secondary">{t.say}</Text>}</li>
         ))}
       </ol>
-      <Banner status="warning" title="Fine-tuning needs an NVIDIA graphics card" description="Unsloth (step 3) runs on NVIDIA cards. The GPU PC has an AMD Radeon RX 5700, so step 3 can't run there as is. Steps 1, 2 and 4 work today." />
+      <Banner status="info" title="Step 3 runs on the CPU" description="Any PC can train this way (AMD card included), just slowly: right for a proof of concept with a small model. For serious training, rent an NVIDIA GPU and use training/train_qlora.py instead." />
     </>),
     sandbox: win('sandbox', 'Sandbox', 'X', 560, <>
       <Text type="supporting" color="secondary">Who can talk to whom, from the compose files. Each box is a network; only containers in the same box can reach each other.</Text>
