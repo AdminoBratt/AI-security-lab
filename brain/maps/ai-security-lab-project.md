@@ -202,6 +202,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-07-cpu-setup-guide]]
 - [[2026-12-07-home-pc-rename]]
 - [[2026-12-07-small-model-strategy]]
 - [[2026-12-07-cpu-training]]
