@@ -4,7 +4,7 @@ type: map
 tags: [note, knowledge-management]
 aliases: [working preferences, working style, how admino works]
 created: 2026-11-27
-updated: 2026-12-05
+updated: 2026-12-07
 status: growing
 ---
 
@@ -69,6 +69,9 @@ with the date they were added.
   layout (a WoW-style HUD); never copy its colours, fonts or effects. (2026-12-03, changed 2026-12-05)
 - **I pick the look myself.** Show me options (21st.dev components, themes, templates) to choose
   from rather than deciding the visual style for me. (2026-12-05)
+- **The screen does it, no commands.** Anything I'd do in the lab (add a project, pick a model,
+  start a run) should be a button on the screen, not a command I type, as long as the same safety
+  checks run behind it. (2026-12-07)
 
 ## Related
 
