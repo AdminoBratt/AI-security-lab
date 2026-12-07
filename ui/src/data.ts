@@ -48,7 +48,7 @@ export const MENU = [
   {id: 'metrics', label: 'Metrics', key: 'M', Icon: Plot},
   {id: 'train', label: 'Train', key: 'T', Icon: Slow},
 ] as const;
-export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report', 'history', 'transcript', 'train', 'metrics']);
+export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report', 'history', 'transcript', 'train', 'metrics', 'forge']);
 
 // What the agent attacks. Each drop-in carries its own win check: the referee a run is judged by.
 export type DropIn = {name: string; kind: string; target: string; win: string; own?: boolean};
@@ -106,4 +106,9 @@ export const TRAIN_STEPS = [
 export const SAMPLE_METRICS = [
   {date: '2026-12-03 15:40', label: 'qwen3:0.6b no tools', run: 'sample-1', recall: '0.0', findings: '', unmatched: '', verified: ''},
   {date: '2026-12-03 16:05', label: 'qwen3:0.6b web-breach', run: 'sample-2', recall: '0.1', findings: '', unmatched: '', verified: ''},
+];
+
+// Sample forged tool for the static preview: the real list comes from loadouts/forged/ through the dev server.
+export const SAMPLE_FORGED = [
+  {name: 'login_as', what: 'Log in to an in-scope Juice Shop as the given user and print what comes back.', inputs: ['base_url', 'email', 'password']},
 ];

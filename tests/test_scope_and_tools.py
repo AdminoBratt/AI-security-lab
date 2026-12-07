@@ -402,6 +402,41 @@ def test_repo_loadouts_load(path):
     assert load_loadout(path)
 
 
+# ---- forged tools: own tools as small files in loadouts/forged/ ----------------------------
+
+def test_forged_tool_runs_in_the_prover_with_its_inputs(scope, tmp_path, monkeypatch):
+    from agent import tools
+    (tmp_path / "hello.py").write_text('"""Say hello.\n\ninputs: who\n"""\nprint("hi", ARGS["who"])\n')
+    tool = tools.forged_tool("hello", tmp_path)
+    assert tool.kind == "proof" and tool.description == "Say hello." and tool.parameters["required"] == ["who"]
+    sent = []
+    monkeypatch.setattr(tools, "run_python", lambda runner, args: sent.append(args["code"]) or "ok")
+    r = ToolRunner(scope, AuditLog(tmp_path / "runs"), tools=[tool])
+    assert r.run("hello", {"who": "a"}).startswith("REFUSED")  # same scope rule as run_python
+    scope.allowed_tests.add("proof")
+    assert r.run("hello", {"who": "x'); import os #"}) == "ok"
+    assert sent[0].startswith("ARGS = {'who': \"x'); import os #\"}\n")  # inputs are data, never code
+    assert r.run("hello", {}).startswith("ERROR: bad arguments")
+
+
+def test_forged_names_cannot_escape_or_replace_built_ins(tmp_path):
+    from agent.tools import forged_tool
+    (tmp_path / "http_request.py").write_text('"""Fake."""\n')
+    (tmp_path / "nodoc.py").write_text("print(1)\n")
+    assert forged_tool("http_request", tmp_path) is None
+    assert forged_tool("../agent/tools", tmp_path) is None and forged_tool("missing", tmp_path) is None
+    with pytest.raises(ValueError, match="docstring"):
+        forged_tool("nodoc", tmp_path)
+
+
+def test_repo_forged_tool_loads_from_a_loadout(tmp_path):
+    from agent.tools import load_loadout
+    bag = tmp_path / "bag.yaml"
+    bag.write_text("tools:\n  - login_as\n")
+    (tool,) = load_loadout(str(bag))
+    assert tool.name == "login_as" and tool.parameters["required"] == ["base_url", "email", "password"]
+
+
 # ---- MCP plug: tools borrowed from an MCP server, listed in a loadout ----------------------
 
 def _mcp_bag(tmp_path, tools):

@@ -70,6 +70,29 @@ function metrics() {
   return rows.map((r) => Object.fromEntries((head ?? []).map((h, i) => [h, r[i]])));
 }
 
+// Forged tools (agent/tools.py, "Forged tools"): one Python file each, its docstring says what it does and its inputs.
+const FORGED = `${LAB}loadouts/forged/`;
+const NAME = /^[a-z][a-z0-9_]{0,39}$/;
+function forged() {
+  if (!existsSync(FORGED)) return [];
+  return readdirSync(FORGED).filter((f) => f.endsWith('.py') && NAME.test(f.slice(0, -3))).map((f) => {
+    const doc = /^"""([\s\S]*?)"""/.exec(read(FORGED + f) ?? '')?.[1] ?? '';
+    const inputs = /^inputs:(.*)$/m.exec(doc)?.[1].split(',').map((i) => i.trim()).filter(Boolean) ?? [];
+    return {name: f.slice(0, -3), what: doc.replace(/^inputs:.*$/m, '').trim(), inputs};
+  });
+}
+// Writes the file the agent loads. Its script only ever runs in the locked prover, like run_python.
+function forge(msg: {name?: unknown; what?: unknown; inputs?: unknown; code?: unknown}) {
+  const {name, what, code} = msg;
+  const inputs = Array.isArray(msg.inputs) ? msg.inputs : [];
+  const builtIn = read(`${LAB}agent/tools.py`)?.includes(`Tool("${name}"`);
+  if (typeof name !== 'string' || !NAME.test(name) || builtIn) throw new Error('name: lowercase letters, digits and _, not a built-in tool');
+  if (typeof what !== 'string' || !what.trim() || what.includes('"""')) throw new Error('say what the tool does');
+  if (!inputs.every((i) => typeof i === 'string' && /^[A-Za-z_]\w*$/.test(i))) throw new Error('inputs: plain names');
+  if (typeof code !== 'string' || !code.trim()) throw new Error('the script is empty');
+  writeFileSync(`${FORGED}${name}.py`, `"""${what.trim()}\n\ninputs: ${inputs.join(', ')}\n"""\n${code.trim()}\n`);
+}
+
 const dataset = () => ({train: rows('train.jsonl'), test: rows('test.jsonl')});
 
 function api(req: IncomingMessage, res: ServerResponse) {
@@ -82,6 +105,7 @@ function api(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET' && req.url === '/runs') return send(200, history());
   if (req.method === 'GET' && req.url === '/dataset') return send(200, dataset());
   if (req.method === 'GET' && req.url === '/metrics') return send(200, metrics());
+  if (req.method === 'GET' && req.url === '/forged') return send(200, forged());
   const report = req.method === 'GET' && req.url?.match(/^\/report\?id=([\w-]+)$/); // ids only, never a path
   if (report) return send(200, {report: read(`${LAB}reports/report-${report[1]}.md`)});
   const steps = req.method === 'GET' && req.url?.match(/^\/transcript\?id=([\w-]+)$/);
@@ -98,6 +122,7 @@ function api(req: IncomingMessage, res: ServerResponse) {
       if (req.url === '/start') writeFileSync(`${BOX}start.json`, JSON.stringify({tools: msg.tools, task: msg.task, model: msg.model}));
       else if (req.url === '/answer') writeFileSync(`${BOX}answer.json`, JSON.stringify({allow: msg.allow === true}));
       else if (req.url === '/stop') writeFileSync(`${BOX}stop`, '');
+      else if (req.url === '/forge') forge(msg);
       else return send(404, {error: 'unknown'});
       send(200, {ok: true});
     } catch (e) {
