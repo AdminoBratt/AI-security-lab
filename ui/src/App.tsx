@@ -14,8 +14,8 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
 import {Window} from './Window';
-import {send, useBags, useDataset, useForged, useLab, useMetrics, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
-import {budgetFor, BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_FORGED, SAMPLE_HISTORY, SAMPLE_METRICS, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
+import {send, useBags, useSandbox, useDataset, useForged, useLab, useMetrics, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
+import {budgetFor, BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, NET_SAYS, ROLE, SAMPLE_FORGED, SAMPLE_SANDBOX, SAMPLE_HISTORY, SAMPLE_METRICS, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
 
 // One line in the Run log per audit event the bridge passes on.
 const said = (e: LabEvent) =>
@@ -28,8 +28,8 @@ const said = (e: LabEvent) =>
 const GALAXY: [string, string, string] = ['#6a3fe0', '#2fc8a6', '#c04fd8']; // arcane violet, spectral teal, rift magenta
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type WinId = 'character' | 'bag' | 'forge' | 'socket' | 'run' | 'report' | 'history' | 'transcript' | 'train' | 'metrics';
-const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, forge: {x: 640, y: 90}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}, transcript: {x: 860, y: 100}, train: {x: 620, y: 140}, metrics: {x: 520, y: 120}};
+type WinId = 'character' | 'bag' | 'forge' | 'socket' | 'run' | 'report' | 'history' | 'transcript' | 'train' | 'metrics' | 'sandbox';
+const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, forge: {x: 640, y: 90}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}, transcript: {x: 860, y: 100}, train: {x: 620, y: 140}, metrics: {x: 520, y: 120}, sandbox: {x: 380, y: 100}};
 type RunState = 'idle' | 'running' | 'paused' | 'asking' | 'done' | 'stopped' | 'error';
 const RUN_LABEL: Record<RunState, string> = {idle: 'idle', running: 'running', paused: 'paused', asking: 'waiting for you', done: 'finished', stopped: 'stopped', error: 'failed'};
 
@@ -124,6 +124,7 @@ export default function App() {
   const own = useForged(`${open.includes('bag')}${forged}`);
   const [bagName, setBagName] = useState('');
   const [bagNote, setBagNote] = useState<string | null>(null); // what the last save said
+  const nets = useSandbox(open.includes('sandbox')) ?? SAMPLE_SANDBOX;
   const bags = useBags(`${open.includes('bag')}${bagNote}`);
   const bagTools = [...TOOLS, ...(own ?? SAMPLE_FORGED).map((f) => ({name: f.name, slot: 'Proof' as Slot, what: f.what}))];
   const shownScores = scores ?? SAMPLE_METRICS;
@@ -446,6 +447,26 @@ export default function App() {
         ))}
       </ol>
       <Banner status="warning" title="Fine-tuning needs an NVIDIA graphics card" description="Unsloth (step 3) runs on NVIDIA cards. The GPU PC has an AMD Radeon RX 5700, so step 3 can't run there as is. Steps 1, 2 and 4 work today." />
+    </>),
+    sandbox: win('sandbox', 'Sandbox', 'X', 560, <>
+      <Text type="supporting" color="secondary">Who can talk to whom, from the compose files. Each box is a network; only containers in the same box can reach each other.</Text>
+      <ul className="rows">
+        {nets.map((n) => (
+          <li key={n.name} className="row net" data-sealed={n.sealed}>
+            <span className="row-text">
+              <Text type="label">{n.name} · {n.sealed ? 'sealed' : 'opens outside'}</Text>
+              <Text type="supporting" color="secondary">{NET_SAYS[n.name] ?? (n.sealed ? 'A sealed network: no internet.' : 'Not sealed: these containers can reach outside the lab.')}</Text>
+              <span className="net-members">
+                {n.members.map((m) => {
+                  const role = ROLE[m] ?? (scope.targets.some((t) => t.split(':')[0] === m) ? 'in scope' : 'target');
+                  return <span key={m} className="bag-tag" data-role={role}>{m} · {role}</span>;
+                })}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Text type="supporting" color="secondary">The agent (toolbox) sits only on lab, so it can reach the targets and the model but never the internet. Projects you add with Add to scope join lab after a sandbox restart.</Text>
     </>),
     metrics: win('metrics', 'Metrics', 'M', 520, <>
       <Text type="supporting" color="secondary">Benchmark scores from eval/score.py: recall is the share of known Juice Shop bugs the findings mention. These are claims, not proof; proven breaches are in History.</Text>

@@ -1,5 +1,5 @@
 // Sample data until the screen is wired to the lab. Tool names and slots mirror agent/tools.py.
-import {Basket, Dish, Exploded, Hub, Padlock, Plug, Plot, Rebuild, Relay, Slow, Stack, Terminal, Vault, Format, Query} from '@lucasmarkes/hairline/react';
+import {Basket, Dish, Exploded, Hub, Padlock, Plug, Plot, Rebuild, Relay, Slow, Stack, Terminal, Vault, Format, Query, Router} from '@lucasmarkes/hairline/react';
 
 export const SLOTS = {
   Recon: Dish,
@@ -50,8 +50,9 @@ export const MENU = [
   {id: 'transcript', label: 'Transcript', key: 'L', Icon: Terminal},
   {id: 'metrics', label: 'Metrics', key: 'M', Icon: Plot},
   {id: 'train', label: 'Train', key: 'T', Icon: Slow},
+  {id: 'sandbox', label: 'Sandbox', key: 'X', Icon: Router},
 ] as const;
-export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report', 'history', 'transcript', 'train', 'metrics', 'forge']);
+export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report', 'history', 'transcript', 'train', 'metrics', 'forge', 'sandbox']);
 
 // What the agent attacks. Each drop-in carries its own win check: the referee a run is judged by.
 export type DropIn = {name: string; kind: string; target: string; win: string; own?: boolean};
@@ -115,3 +116,20 @@ export const SAMPLE_METRICS = [
 export const SAMPLE_FORGED = [
   {name: 'login_as', what: 'Log in to an in-scope Juice Shop as the given user and print what comes back.', inputs: ['base_url', 'email', 'password']},
 ];
+
+// The sandbox as docker-compose.yml draws it today, for the static preview.
+export const SAMPLE_SANDBOX = [
+  {name: 'lab', sealed: true, members: ['juice-shop', 'dvwa', 'ollama', 'toolbox', 'proof-proxy']},
+  {name: 'proof', sealed: true, members: ['prover', 'proof-proxy']},
+  {name: 'egress', sealed: false, members: ['ollama']},
+  {name: 'viewer', sealed: false, members: ['juice-shop', 'dvwa']},
+];
+// What each known network is for, in plain words.
+export const NET_SAYS: Record<string, string> = {
+  lab: 'Where the agent meets its targets and the model. No internet.',
+  proof: 'Proof scripts: the prover can reach only the scope proxy, which lets through only in-scope targets.',
+  egress: 'The way out to the internet, only so the model server can download models.',
+  viewer: 'Lets you open the targets in your own browser (only from this computer).',
+};
+// What a container is, when the sandbox picture can tell.
+export const ROLE: Record<string, string> = {toolbox: 'agent', ollama: 'model', prover: 'proof scripts', 'proof-proxy': 'scope proxy'};

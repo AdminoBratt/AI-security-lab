@@ -107,3 +107,15 @@ export function useBags(again: unknown): {name: string; tools: string[]}[] | nul
   }, [again]);
   return bags;
 }
+
+// One network inside the sandbox and the containers on it (from the compose files). Sealed = no way out to the internet.
+export type Net = {name: string; sealed: boolean; members: string[]};
+
+/** The sandbox's networks, or null without a dev server. */
+export function useSandbox(again: unknown): Net[] | null {
+  const [nets, setNets] = useState<Net[] | null>(null);
+  useEffect(() => {
+    fetch('./api/sandbox').then((r) => r.json()).then(setNets, () => setNets(null));
+  }, [again]);
+  return nets;
+}

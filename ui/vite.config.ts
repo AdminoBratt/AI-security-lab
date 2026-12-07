@@ -109,6 +109,26 @@ function saveBag(msg: {name?: unknown; tools?: unknown}) {
   writeFileSync(`${BAGS}${name}.yaml`, `${SAVED}. Use it from the command line too: python -m agent --loadout loadouts/${name}.yaml\ntools:\n${tools.map((t) => `  - ${t}`).join('\n')}\n`);
 }
 
+// The Sandbox window: which containers sit on which network, read from docker-compose.yml and targets/*.compose.yml.
+// shortcut: reads the compose files line by line (service names, `networks: [..]`, `internal: true`), switch to a YAML parser if they grow other forms.
+function sandbox() {
+  const targets = existsSync(`${LAB}targets`) ? readdirSync(`${LAB}targets`).filter((f) => f.endsWith('.compose.yml')).map((f) => `${LAB}targets/${f}`) : [];
+  const nets: Record<string, {sealed: boolean; members: string[]}> = {};
+  for (const file of [`${LAB}docker-compose.yml`, ...targets]) {
+    let block = '', name = '';
+    for (const line of (read(file) ?? '').split(/\r?\n/)) {
+      if (/^\S/.test(line)) block = line.replace(/:.*/, '');
+      const key = /^  ([\w-]+):/.exec(line)?.[1];
+      if (key) name = key;
+      if (block === 'networks' && key) nets[key] ??= {sealed: false, members: []};
+      if (block === 'networks' && /^\s+internal:\s*true/.test(line)) nets[name].sealed = true;
+      const on = block === 'services' && /^    networks:\s*\[(.*)\]/.exec(line)?.[1];
+      if (on) for (const n of on.split(',').map((x) => x.trim())) (nets[n] ??= {sealed: false, members: []}).members.push(name);
+    }
+  }
+  return Object.entries(nets).map(([name, n]) => ({name, ...n}));
+}
+
 const dataset = () => ({train: rows('train.jsonl'), test: rows('test.jsonl')});
 
 function api(req: IncomingMessage, res: ServerResponse) {
@@ -123,6 +143,7 @@ function api(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET' && req.url === '/metrics') return send(200, metrics());
   if (req.method === 'GET' && req.url === '/forged') return send(200, forged());
   if (req.method === 'GET' && req.url === '/bags') return send(200, bags());
+  if (req.method === 'GET' && req.url === '/sandbox') return send(200, sandbox());
   const report = req.method === 'GET' && req.url?.match(/^\/report\?id=([\w-]+)$/); // ids only, never a path
   if (report) return send(200, {report: read(`${LAB}reports/report-${report[1]}.md`)});
   const steps = req.method === 'GET' && req.url?.match(/^\/transcript\?id=([\w-]+)$/);
