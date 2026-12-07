@@ -38,7 +38,7 @@ export function useLab(): Lab | null {
   return lab;
 }
 
-export const send = (what: 'start' | 'answer' | 'stop' | 'forge' | 'scope', body: object = {}) =>
+export const send = (what: 'start' | 'answer' | 'stop' | 'forge' | 'scope' | 'bag', body: object = {}) =>
   fetch(`./api/${what}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
 
 // One past run, as the dev server reads it from runs/<id>/audit.jsonl.
@@ -97,4 +97,13 @@ export function useForged(again: unknown): Forged[] | null {
     fetch('./api/forged').then((r) => r.json()).then(setTools, () => setTools(null));
   }, [again]);
   return tools;
+}
+
+/** Saved bags from loadouts/ (name and tool names), or null without a dev server. Reloads when `again` changes. */
+export function useBags(again: unknown): {name: string; tools: string[]}[] | null {
+  const [bags, setBags] = useState<{name: string; tools: string[]}[] | null>(null);
+  useEffect(() => {
+    fetch('./api/bags').then((r) => r.json()).then(setBags, () => setBags(null));
+  }, [again]);
+  return bags;
 }
