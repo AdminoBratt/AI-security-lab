@@ -2,7 +2,7 @@
    critique: quiet stone chrome, the orb carries the glow; the galaxy is the other dimension behind them.
    The windows are the product's own game panels (layout spec in docs/DESIGN_PIPELINE.md), not a drawn OS window. */
 /* The HUD frame: layout from docs/design/agent-lab-hud.html, look from the arcane theme tokens.
-   Window frames, the bag grid and the menu are custom; everything inside them is Astryx. */
+   Window frames, the bag cards and the menu ring are custom; everything inside them is Astryx. */
 :root {
   --glow: #6fe8c8;
   --rift: #c04fd8;
@@ -10,6 +10,7 @@
   --bar: rgb(19 16 28 / 0.9);
   --shade: rgb(0 0 0 / 0.7);
   --spark: rgb(255 255 255 / 0.9);
+  --sheen: rgb(255 255 255 / 0.07); /* the Dark Grid hover sheen */
   --hue-base: 165; /* spectral teal */
   --hue-spread: 110; /* to arcane violet across the screen */
   --panel-radius: 8px;
@@ -52,25 +53,37 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
 .chip { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--spacing-1-5); padding: var(--spacing-1) var(--spacing-2);
   border: 1px solid var(--color-border); background: var(--color-background-card); }
 
-/* Left slide-out menu: a thin glowing strip that opens on hover or keyboard focus. */
-.menu {
-  position: absolute; top: 48px; bottom: 0; left: 0; z-index: 40; width: 232px;
-  display: flex; flex-direction: column; gap: var(--spacing-0-5); padding: var(--spacing-2);
-  background: var(--color-background-surface); border-right: 1px solid var(--color-border-emphasized);
-  transform: translateX(calc(-100% + 10px)); transition: transform var(--duration-medium, 240ms) ease;
+/* Menu: Admino's 21st pick "Circular Navigation Bar" (kaif-ui). A ring of windows over a veil, close in the middle. */
+.menu-open {
+  display: inline-flex; align-items: center; gap: var(--spacing-1-5); padding: var(--spacing-1) var(--spacing-2);
+  color: inherit; cursor: pointer; background: var(--color-background-card); border: 1px solid var(--color-border-emphasized);
 }
-.menu::after { content: ''; position: absolute; top: 0; bottom: 0; right: 3px; width: 2px; background: var(--glow); opacity: 0.5; box-shadow: 0 0 8px var(--glow); }
-.menu:hover, .menu:focus-within { transform: none; }
-@media (prefers-reduced-motion: reduce) { .menu { transition: none; } }
-.menu:hover::after, .menu:focus-within::after { opacity: 0; }
-.menu-item {
-  display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: var(--spacing-2);
-  padding: var(--spacing-1) var(--spacing-2); border: 1px solid transparent; background: none; color: inherit; text-align: left; cursor: pointer;
+.menu-open:hover { border-color: var(--glow); }
+.nav-veil { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; background: var(--veil); }
+.nav-ring {
+  --r: min(190px, 37vw);
+  position: relative; display: grid; place-items: center; width: min(480px, 94vw); aspect-ratio: 1; border-radius: 50%;
+  background: var(--color-background-surface); border: 1px solid var(--color-border-emphasized);
+  animation: ring-in var(--duration-medium, 240ms) ease-out;
 }
-.menu-item:hover:not([aria-disabled='true']), .menu-item[aria-pressed='true'] { border-color: var(--color-border-emphasized); background: var(--color-background-card); }
-.menu-item[aria-pressed='true'] { box-shadow: inset 2px 0 0 var(--glow); }
-.menu-item[aria-disabled='true'] { opacity: 0.55; cursor: default; }
-.menu-figure { width: 44px; }
+@keyframes ring-in { from { opacity: 0; transform: scale(0.6); } }
+.nav-close {
+  position: absolute; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
+  background: var(--color-accent); color: var(--color-on-accent); border: 0;
+}
+.nav-item {
+  position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 88px; height: 88px;
+  justify-content: center; border-radius: 50%; border: 1px solid transparent; background: none; color: inherit; cursor: pointer;
+  transform: rotate(var(--a)) translate(var(--r)) rotate(calc(-1 * var(--a)));
+  transition: background-color var(--duration-fast, 150ms), color var(--duration-fast, 150ms);
+}
+.nav-item:hover:not([aria-disabled='true']), .nav-item:focus-visible { background: var(--color-accent); color: var(--color-on-accent); }
+.nav-item[aria-pressed='true'] { border-color: var(--glow); }
+.nav-item[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+.nav-figure { width: 40px; }
+.nav-label { font-size: 12px; line-height: 1.1; }
+.nav-key { font-size: 11px; opacity: 0.7; }
+@media (prefers-reduced-motion: reduce) { .nav-ring { animation: none; } .nav-item { transition: none; } }
 
 /* Windows: Admino's 21st pick "Spotlight Card" (jahed): a glow that follows the pointer along each
    window's edge, teal on the left of the screen shifting to violet on the right. The front window
@@ -139,20 +152,33 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
 .sheet-orb { aspect-ratio: 1; width: 100%; max-width: 200px; margin-inline: auto; }
 .sheet-foot { display: flex; flex-direction: column; gap: var(--spacing-2); padding-top: var(--spacing-3); border-top: 1px solid var(--color-border); }
 
-/* Bag: a grid of item squares, equipped ones lit. */
-.bag-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-2); }
+/* Bag: Admino's 21st pick "Dark Grid" (lyanchouss). Cards with an icon box; on hover a soft sheen and four corner marks. */
+.bag-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--spacing-3); }
 .bag-cell {
-  width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-1);
-  padding: var(--spacing-1-5); color: inherit; cursor: pointer;
-  background: var(--color-background-card); border: 1px solid var(--color-border);
+  position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; gap: var(--spacing-1-5);
+  padding: var(--spacing-3); color: inherit; cursor: pointer; text-align: left;
+  background: linear-gradient(to bottom, var(--color-background-card), var(--color-background-surface));
+  border: 1px solid var(--color-border); transition: border-color var(--duration-fast, 150ms);
 }
+.bag-cell::before { content: ''; position: absolute; inset: -1px; pointer-events: none; opacity: 0; transition: opacity var(--duration-medium, 240ms);
+  background: linear-gradient(135deg, var(--sheen), transparent 60%); }
+.bag-cell::after { content: ''; position: absolute; inset: -6px; pointer-events: none; opacity: 0;
+  background: linear-gradient(var(--glow), var(--glow)) 0 0 / 6px 6px no-repeat, linear-gradient(var(--glow), var(--glow)) 100% 0 / 6px 6px no-repeat,
+    linear-gradient(var(--glow), var(--glow)) 0 100% / 6px 6px no-repeat, linear-gradient(var(--glow), var(--glow)) 100% 100% / 6px 6px no-repeat; }
 .bag-cell:hover { border-color: var(--color-border-emphasized); }
-.bag-cell[aria-pressed='true'] { border-color: var(--glow); background: var(--color-background-muted); }
-.bag-figure { width: 64px; }
-.bag-name { font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; text-align: center; }
+.bag-cell:hover::before, .bag-cell:hover::after { opacity: 1; }
+.bag-cell[aria-pressed='true'] { border-color: var(--glow); }
+@media (prefers-reduced-motion: reduce) { .bag-cell, .bag-cell::before { transition: none; } }
+.bag-head { display: flex; align-items: center; gap: var(--spacing-2); }
+.bag-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid var(--color-border-emphasized); background: var(--color-background-body); }
+.bag-figure { width: 36px; }
+.bag-name { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.bag-tag { font-size: 11px; padding: 1px var(--spacing-1-5); border: 1px solid var(--color-border-emphasized); border-radius: 999px; color: var(--color-text-secondary); }
+.bag-cell[aria-pressed='true'] .bag-tag { border-color: var(--glow); color: var(--color-text-accent); }
+.bag-what { font-size: 12px; line-height: 1.35; color: var(--color-text-secondary); }
 .bag-foot { display: flex; flex-direction: column; gap: var(--spacing-1); padding-top: var(--spacing-3); border-top: 1px solid var(--color-border); }
 
-.slot:focus-visible, .bag-cell:focus-visible, .menu-item:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.slot:focus-visible, .bag-cell:focus-visible, .nav-item:focus-visible, .nav-close:focus-visible, .menu-open:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
 
 /* Socket, Run and Report: rows, groups and the run log. */
 .rows, .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-2); }
@@ -175,4 +201,5 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
   .dropin-orb { width: 80px; height: 80px; }
   .beam { width: 48px; }
   .chip:nth-of-type(n + 2) { display: none; }
+  .bag-grid { grid-template-columns: 1fr; }
 }

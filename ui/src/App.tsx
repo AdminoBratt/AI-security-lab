@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {Text} from '@astryxdesign/core/Text';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Badge} from '@astryxdesign/core/Badge';
@@ -6,6 +6,7 @@ import {StatusDot} from '@astryxdesign/core/StatusDot';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {Selector} from '@astryxdesign/core/Selector';
 import {Kbd} from '@astryxdesign/core/Kbd';
+import {Icon} from '@astryxdesign/core/Icon';
 import {Button} from '@astryxdesign/core/Button';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {Banner} from '@astryxdesign/core/Banner';
@@ -33,6 +34,7 @@ const RUN_LABEL: Record<RunState, string> = {idle: 'idle', running: 'running', p
 
 export default function App() {
   const [open, setOpen] = useState<WinId[]>([]); // last = in front
+  const [menu, setMenu] = useState(false); // the circular navigation ring
   const [pos, setPos] = useState(START);
   const [equipped, setEquipped] = useState(() => new Set(['find_paths', 'sqli_test', 'browse', 'run_python', 'check_scoreboard', 'report_finding', 'web-breach brief']));
   const [model, setModel] = useState('qwen3:4b');
@@ -57,13 +59,14 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input, textarea, [role="listbox"]')) return;
-      if (e.key === 'Escape') setOpen((o) => o.slice(0, -1));
+      if (e.key === 'Escape') return menu ? setMenu(false) : setOpen((o) => o.slice(0, -1));
+      if (e.key.toUpperCase() === 'N') return setMenu((m) => !m);
       const item = MENU.find((m) => m.key === e.key.toUpperCase() && BUILT.has(m.id));
       if (item) toggle(item.id as WinId);
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, []);
+  }, [menu]);
 
   // The window glow (Spotlight Card) follows the pointer: publish its position as CSS variables.
   useEffect(() => {
@@ -204,16 +207,21 @@ export default function App() {
           <Text type="supporting" color="secondary">Weights: base model, no adapter yet. Temperature 0.2. Plugged in: {socket?.name ?? "nothing"}.</Text>
         </div>
       </>),
-    bag: win('bag', 'Bag', 'B', 460, <>
+    bag: win('bag', 'Bag', 'B', 620, <>
         <Text type="supporting" color="secondary">Click a tool to equip or unequip it.</Text>
         <ul className="bag-grid">
           {TOOLS.map((t) => {
             const Figure = SLOTS[t.slot];
             return (
               <li key={t.name}>
-                <button type="button" className="bag-cell" aria-pressed={equipped.has(t.name)} onClick={() => flip(t.name)} title={`${t.name} (${t.slot}): ${t.what}`}>
-                  <Figure className="bag-figure" label={t.slot} />
-                  <span className="bag-name">{t.name}</span>
+                {/* Admino's 21st pick "Dark Grid" (lyanchouss): icon box, title, a line of text, corner marks on hover. */}
+                <button type="button" className="bag-cell" aria-pressed={equipped.has(t.name)} onClick={() => flip(t.name)}>
+                  <span className="bag-head">
+                    <span className="bag-icon"><Figure className="bag-figure" label={t.slot} /></span>
+                    <span className="bag-name">{t.name}</span>
+                    <span className="bag-tag">{equipped.has(t.name) ? 'Equipped' : t.slot}</span>
+                  </span>
+                  <span className="bag-what">{t.what}</span>
                 </button>
               </li>
             );
@@ -398,6 +406,9 @@ export default function App() {
       </div>
 
       <header className="topbar">
+        <button type="button" className="menu-open" aria-expanded={menu} aria-controls="nav-ring" onClick={() => setMenu(true)} title="Open the menu (N)">
+          <Text type="label">Menu</Text><Kbd keys="N" />
+        </button>
         <Heading level={1}>Agent Lab</Heading>
         <span className="chip"><StatusDot variant={lab ? 'success' : 'neutral'} label={lab ? 'Sandbox online' : 'Sandbox offline'} /><Text type="label">{lab ? 'Sandbox online' : 'Sandbox offline'}</Text></span>
         <span className="chip"><StatusDot variant="success" label="Scope guard on" /><Text type="label">Scope guard on</Text></span>
@@ -407,19 +418,26 @@ export default function App() {
         {(!lab || !pastRuns) && <Badge variant="warning" label="Sample data" />}
       </header>
 
-      <nav className="menu" aria-label="Windows">
-        {MENU.map(({id, label, key, Icon}) => {
-          const built = BUILT.has(id);
-          return (
-            <button key={id} type="button" className="menu-item" aria-disabled={!built} aria-pressed={built ? open.includes(id as WinId) : undefined}
-              onClick={() => built && toggle(id as WinId)} title={built ? `${label} (${key})` : `${label}: built in a later step`}>
-              <Icon className="menu-figure" label={label} />
-              <Text type="label">{label}</Text>
-              {built ? <Kbd keys={key} /> : <Text type="supporting" color="secondary">later</Text>}
-            </button>
-          );
-        })}
-      </nav>
+      {/* Admino's 21st pick "Circular Navigation Bar" (kaif-ui): the windows on a ring, close in the middle. */}
+      {menu && (
+        <div className="nav-veil" onClick={() => setMenu(false)}>
+          <nav id="nav-ring" className="nav-ring" aria-label="Windows" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="nav-close" aria-label="Close the menu" autoFocus onClick={() => setMenu(false)}><Icon icon="close" /></button>
+            {MENU.map(({id, label, key, Icon: Figure}, i) => {
+              const built = BUILT.has(id);
+              return (
+                <button key={id} type="button" className="nav-item" style={{'--a': `${(360 / MENU.length) * i - 90}deg`} as CSSProperties}
+                  aria-disabled={!built} aria-pressed={built ? open.includes(id as WinId) : undefined}
+                  onClick={() => { if (built) { front(id as WinId); setMenu(false); } }} title={built ? `${label} (${key})` : `${label}: built in a later step`}>
+                  <Figure className="nav-figure" label={label} />
+                  <span className="nav-label">{label}</span>
+                  <span className="nav-key">{built ? key : 'later'}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      )}
 
       {open.map((id) => windows[id])}
     </main>
