@@ -73,7 +73,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Training | `training/` | Keeps only proven-breach runs, writes them as chat rows with tool calls, and fine-tunes with QLoRA on the GPU PC | Produces a model for Ollama |
 | CI scanners + merge gate | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push; on every PR, also checks the description has the ponytail and cleanup lines. Tests include the brain check and a leftover scan (stray to-do markers, malformed `shortcut:` comments). Red checks would lock the merge button only with a branch rule, which a free private repo doesn't get | GitHub |
 | Interface | `ui/` | The screen (M7): arena, circular menu, draggable game windows (Character, Bag, Forge, Socket, Run, Report, History, Transcript, Train, Metrics). React app built through `docs/DESIGN_PIPELINE.md`. Its dev server (`npm run dev`, `ui/vite.config.ts`) passes Start, approval answers and Stop to the UI bridge and reads back the run's audit events and report. The Forge writes forged tools into `loadouts/forged/`. History, Transcript, Train and Metrics read past and running runs straight from `runs/`, `reports/`, `training/data/` and `eval/history.csv` (no bridge needed). With no bridge running (or as a static preview) it shows sample data and a scripted sample run | Me in the browser, UI bridge |
-| UI bridge | `agent/ui_bridge.py`, `runs/ui/` | Runs inside the toolbox. Swaps small files with the screen through the shared repo folder (no network port), starts an ordinary `python -m agent` run with only known built-in or forged tools, turns its approval questions into the screen's Allow/Deny card, and kills it on Stop | Interface, agent loop |
+| UI bridge | `agent/ui_bridge.py`, `runs/ui/` | Runs inside the toolbox. Swaps small files with the screen through the shared repo folder (no network port), starts an ordinary `python -m agent` run with only known built-in or forged tools, turns its approval questions into the screen's Allow/Deny card, and kills it on Stop and, after I typed "I own this" on a project in the Socket, runs `scripts/add_target.py --url` for it (that script's checks still apply, e.g. no public IPs) | Interface, agent loop |
 | Second brain | `brain/`, `CLAUDE.md`, `.claude/commands/` | Knowledge and project memory, so every Claude session starts with the full picture | Claude sessions, me in Obsidian |
 
 ## Boundaries that matter
@@ -90,7 +90,8 @@ and the **network** is the room's walls. Everything the tester does is written d
 - **The interface never goes around the locks.** The screen starts runs through the UI bridge,
   which runs the same `python -m agent` as the command line, so the scope guard checks every
   step. They talk through files in the shared repo folder, so the sandbox gets no new network
-  port. The screen shows the scope read-only and can't widen it; it can only pick built-in or forged tools
+  port. The screen can widen the scope only for a running project I typed "I own this" for, and only
+  through `scripts/add_target.py` in the bridge, the same path as the command line; it can only pick built-in or forged tools
   (no MCP servers; a forged tool's script runs only in the locked prover), and its dev server refuses button presses from other websites.
 - **Heavy work on the GPU PC.** The model and training never run in cloud sessions. A tiny model
   can run on the laptop to prove the plumbing (`docs/LAPTOP_SETUP.md`); the hardware check sizes it.
@@ -108,6 +109,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 ## Logs
 
+- [[2026-12-07-socket-scope-command]]: the Socket puts my own project in scope, no commands
 - [[2026-12-07-forge-own-tools]]: own tools as small files, made in the Forge window
 - [[2026-12-07-metrics-and-instructions]]: Metrics window and typed instructions for a run
 - [[2026-12-07-menu-ring-and-bag-cards]]: menu ring and Bag cards from my picks

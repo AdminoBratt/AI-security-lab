@@ -122,6 +122,7 @@ function api(req: IncomingMessage, res: ServerResponse) {
       if (req.url === '/start') writeFileSync(`${BOX}start.json`, JSON.stringify({tools: msg.tools, task: msg.task, model: msg.model}));
       else if (req.url === '/answer') writeFileSync(`${BOX}answer.json`, JSON.stringify({allow: msg.allow === true}));
       else if (req.url === '/stop') writeFileSync(`${BOX}stop`, '');
+      else if (req.url === '/scope') writeFileSync(`${BOX}scope.json`, JSON.stringify({name: msg.name, url: msg.url, own: msg.own})); // the bridge checks it
       else if (req.url === '/forge') forge(msg);
       else return send(404, {error: 'unknown'});
       send(200, {ok: true});

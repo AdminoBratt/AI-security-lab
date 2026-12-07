@@ -48,16 +48,16 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
-- 2026-12-07: **Putting a project in scope stays a step I run myself.** The Socket fills in the
-  `scripts/add_target.py` command for my project instead of running it, so a web page still can't
-  widen the fence ([[2026-12-07-socket-scope-command]])
+- 2026-12-07: **The Socket can put my own project in scope, no commands.** After I type "I own
+  this", its Add to scope button has the bridge run `scripts/add_target.py`, with the same checks
+  as the command line. Replaces the 2026-12-05 rule below ([[2026-12-07-socket-scope-command]])
 - 2026-12-07: **My own tools are Python scripts that run in the prover.** A forged tool is one file in
   `loadouts/forged/`; it runs exactly like `run_python`, so it gets the same network lock instead of
   a new way out ([[2026-12-07-forge-own-tools]])
 - 2026-12-06: **The screen reaches the agent through files, not a network port.** A bridge inside the
   toolbox runs the normal `python -m agent`, so the scope guard and network locks stay as they are
   ([[2026-12-06-connect-screen-to-lab]])
-- 2026-12-05: **The screen can't widen the scope fence.** A drop-in outside `scope.yaml` can be plugged
+- 2026-12-05 (replaced 2026-12-07, see above): **The screen can't widen the scope fence.** A drop-in outside `scope.yaml` can be plugged
   in but not run until `scripts/add_target.py` adds it ([[2026-12-05-socket-run-report-windows]])
 - 2026-12-05: **The look is a dark-fantasy alchemist's lab.** My picks (Particle Galaxy for the arena,
   Gradient Orb for the agent) plus a custom `arcane` theme; the interface lives in `ui/`

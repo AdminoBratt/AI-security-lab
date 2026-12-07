@@ -1,5 +1,5 @@
 ---
-title: 2026-12-07 socket scope command
+title: 2026-12-07 socket adds my project to scope
 type: log
 tags: [note, security, ai]
 date: 2026-12-07
@@ -8,25 +8,34 @@ updated: 2026-12-07
 status: seed
 ---
 
-# 2026-12-07 socket scope command
+# 2026-12-07 socket adds my project to scope
 
 ## Goal
 
-Make "add my own project" in the Socket lead somewhere real (frontend item 4 of
-[[2026-12-06-whats-left]]), without letting the screen widen what the agent may attack.
+Make "add my own project" in the Socket real (frontend item 4 of [[2026-12-06-whats-left]]): I want
+to do it from the screen, with no commands.
 
 ## What was done
 
-- A project I add in the Socket that isn't in scope yet now shows the exact command to run in the
-  lab folder, e.g. `python scripts/add_target.py my-shop --url http://192.168.1.50:8080`, plus the
-  `--build` form for a project with a Dockerfile. The script asks "I own this" again when I run it.
+- A project I add in the Socket (after typing "I own this") that isn't in scope yet gets an
+  **Add to scope** button. The screen leaves a note for the UI bridge, which runs
+  `scripts/add_target.py <name> --url http://<host:port> --i-own-this`, the same script as the
+  command line, then sends the new scope back. The drop-in stops saying "not in scope" at once.
+- The script's own checks still apply: a public internet address is refused, and the screen shows
+  why ("public IPs are blocked").
+- A project that must be built from a Dockerfile still needs the command and a sandbox restart:
+  the toolbox can't start containers, on purpose.
+- Tested end to end with the real bridge: a LAN address is added, a public one refused.
 
 ## Decisions (and why)
 
-- **The Socket shows the command; it doesn't run it.** My choice on 2026-12-07. Like a bank that
-  fills in the form but still wants my signature: changing what the agent may attack stays a
-  deliberate step I take, which keeps the 2026-12-05 rule that the screen can't widen the fence
-  ([[ai-security-lab-architecture]], boundaries).
+- **The screen may widen the fence for my own running project.** My choice on 2026-12-07; it
+  replaces the 2026-12-05 rule that the screen couldn't. At first I picked "show the command",
+  then chose no commands. It stays safe like a hotel key card: the front desk (the add_target
+  script) still checks every new door, and only after I say "I own this"; the scope guard still
+  checks every step of a run ([[ai-security-lab-architecture]], boundaries).
+- **Only through the bridge, never the web server.** The bridge runs inside the sandbox and only
+  while I start it, and the dev server refuses requests from other websites.
 
 ## Open questions / next steps
 

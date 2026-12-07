@@ -74,3 +74,16 @@ def test_only_known_tools_get_through(box):
 def test_model_name_cannot_be_a_flag(box):
     assert ui_bridge.agent_cmd({"tools": ["browse"], "model": "qwen3:4b"})[-2:] == ["--model", "qwen3:4b"]
     assert "--model" not in ui_bridge.agent_cmd({"tools": ["browse"], "model": "--auto-approve"})
+
+
+def test_add_scope_needs_i_own_this_and_a_plain_url(monkeypatch):
+    ran = []
+    monkeypatch.setattr(ui_bridge.subprocess, "run", lambda cmd, **kw: ran.append(cmd) or type("R", (), {"returncode": 0})())
+    monkeypatch.setattr(ui_bridge, "lab_info", lambda: {"scope": {"targets": ["shop:8080"]}})
+    status = {}
+    ui_bridge.add_scope({"name": "shop", "url": "http://shop:8080", "own": "yes"}, status)
+    ui_bridge.add_scope({"name": "shop", "url": "http://x --i-own-this", "own": "I own this"}, status)
+    assert ran == [] and status["scope_note"].startswith("Not added")
+    ui_bridge.add_scope({"name": "shop", "url": "http://shop:8080", "own": "I own this"}, status)
+    assert ran[0][1:] == ["scripts/add_target.py", "shop", "--url", "http://shop:8080", "--i-own-this"]
+    assert status["scope"] == {"targets": ["shop:8080"]} and status["scope_note"].startswith("Added")
