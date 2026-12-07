@@ -43,7 +43,8 @@ software works end to end (proven runs, dataset, adapter, load it back), not mak
 ## Open questions / next steps
 
 - How slow CPU training really is on the HOME PC for `Qwen/Qwen3-0.6B` and a handful of rows.
-- Does `ollama create` take the merged Qwen3 folder? If not, add the GGUF conversion.
+- Does `ollama create` take the merged Qwen3 folder? If not, add the GGUF conversion. Answered 2026-12-07: no, Ollama 0.6.8
+  refuses it, so the GGUF conversion is needed ([[2026-12-07-home-pc-poc-run]]).
 - Later: a "Save this model" button that does the merge and the Ollama import from the screen.
 
 ## Connections
