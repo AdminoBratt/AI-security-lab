@@ -12,8 +12,10 @@ asks for approval when needed, rate-limits, and writes everything to the audit l
 
 from __future__ import annotations
 
+import ast
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -363,6 +365,38 @@ TOOLS: list[Tool] = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# Forged tools: your own tool as one small Python file in loadouts/forged/<name>.py.
+# The file's docstring is the description the model reads, ending in a line "inputs: a, b".
+# The script runs in the prover exactly like run_python, with the model's inputs in ARGS,
+# so the same network lock holds: it reaches only in-scope targets, through the scope proxy.
+# ---------------------------------------------------------------------------
+
+FORGED = Path(__file__).resolve().parent.parent / "loadouts" / "forged"
+FORGED_NAME = re.compile(r"[a-z][a-z0-9_]{0,39}")
+
+
+def forged_tool(name: str, folder: Path = FORGED) -> Tool | None:
+    """The forged tool with this name, or None. The file is only parsed here, never run in the toolbox."""
+    path = folder / f"{name}.py"
+    if not FORGED_NAME.fullmatch(name) or name in {t.name for t in TOOLS} or not path.is_file():
+        return None
+    code = path.read_text(encoding="utf-8")
+    doc = ast.get_docstring(ast.parse(code)) or ""
+    found = re.search(r"^inputs:(.*)$", doc, re.M)
+    inputs = [i.strip() for i in found.group(1).split(",") if i.strip()] if found else []
+    what = re.sub(r"^inputs:.*$", "", doc, flags=re.M).strip()
+    if not what or not all(i.isidentifier() for i in inputs):
+        raise ValueError(f"{path}: needs a docstring that says what it does, and inputs as plain names")
+
+    def func(runner: "ToolRunner", args: dict) -> str:
+        values = {i: str(args[i]) for i in inputs}  # a missing input is a KeyError: bad arguments
+        return run_python(runner, {"code": f"ARGS = {values!r}\n{code}"})
+
+    return Tool(name, "proof", what, {"type": "object", "properties": {i: {"type": "string"} for i in inputs},
+                                      "required": inputs}, func)
+
+
 def load_loadout(path: str) -> list[Tool]:
     """Read a loadout file (a list of tool names) and return those tools. Unknown names stop the run."""
     import yaml
@@ -382,6 +416,7 @@ def load_loadout(path: str) -> list[Tool]:
         from .mcp import mcp_tools
         borrowed = mcp_tools(server, [str(c) for c in spec["command"]], wanted)
         by_name.update({f"mcp:{server}/{w}": t for w, t in zip(wanted, borrowed)})
+    by_name.update({n: t for n in names if n not in by_name and (t := forged_tool(n))})
     unknown = [n for n in names if n not in by_name]
     if unknown:
         raise ValueError(f"unknown tools in {path}: {', '.join(unknown)}. Known: {', '.join(by_name)}")

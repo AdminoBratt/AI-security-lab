@@ -24,7 +24,7 @@ import yaml
 
 from .model_config import load as load_model_config
 from .scope import Scope
-from .tools import TOOLS
+from .tools import TOOLS, forged_tool
 
 BOX = Path("runs/ui")
 KNOWN_TOOLS = {t.name for t in TOOLS}  # MCP tools stay command-line only: each needs its own server
@@ -64,8 +64,8 @@ def lab_info() -> dict:
 
 
 def agent_cmd(req: dict) -> list[str]:
-    """The command for one run. Only known built-in tool names get through; the task is one argv item."""
-    tools = [t for t in req.get("tools") or [] if t in KNOWN_TOOLS]
+    """The command for one run. Only known built-in or forged tool names get through; the task is one argv item."""
+    tools = [t for t in req.get("tools") or [] if t in KNOWN_TOOLS or forged_tool(str(t))]
     if not tools:
         raise ValueError("no known tools equipped")
     loadout = BOX / "loadout.yaml"

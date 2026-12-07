@@ -14,8 +14,8 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
 import {Window} from './Window';
-import {send, useDataset, useLab, useMetrics, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
-import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_HISTORY, SAMPLE_METRICS, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
+import {send, useDataset, useForged, useLab, useMetrics, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
+import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_FORGED, SAMPLE_HISTORY, SAMPLE_METRICS, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
 
 // One line in the Run log per audit event the bridge passes on.
 const said = (e: LabEvent) =>
@@ -28,8 +28,8 @@ const said = (e: LabEvent) =>
 const GALAXY: [string, string, string] = ['#6a3fe0', '#2fc8a6', '#c04fd8']; // arcane violet, spectral teal, rift magenta
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type WinId = 'character' | 'bag' | 'socket' | 'run' | 'report' | 'history' | 'transcript' | 'train' | 'metrics';
-const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}, transcript: {x: 860, y: 100}, train: {x: 620, y: 140}, metrics: {x: 520, y: 120}};
+type WinId = 'character' | 'bag' | 'forge' | 'socket' | 'run' | 'report' | 'history' | 'transcript' | 'train' | 'metrics';
+const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, forge: {x: 640, y: 90}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}, transcript: {x: 860, y: 100}, train: {x: 620, y: 140}, metrics: {x: 520, y: 120}};
 type RunState = 'idle' | 'running' | 'paused' | 'asking' | 'done' | 'stopped' | 'error';
 const RUN_LABEL: Record<RunState, string> = {idle: 'idle', running: 'running', paused: 'paused', asking: 'waiting for you', done: 'finished', stopped: 'stopped', error: 'failed'};
 
@@ -43,6 +43,8 @@ export default function App() {
   const [socket, setSocket] = useState<DropIn | null>(null);
   const [orders, setOrders] = useState(''); // the instructions typed in the Run window
   const [draft, setDraft] = useState({name: '', target: '', win: '', own: ''});
+  const [forging, setForging] = useState({name: '', what: '', inputs: '', code: ''}); // the tool being made in the Forge
+  const [forged, setForged] = useState<string | null>(null); // what the last save said
   const lab = useLab(); // null: no bridge, so the screen runs the scripted sample
   const [sampleRun, setRun] = useState<RunState>('idle');
   const run: RunState = lab ? lab.state : sampleRun;
@@ -115,6 +117,8 @@ export default function App() {
   const data = useDataset(open.includes('train'));
   const kept = history.filter((r) => r.trained).length;
   const scores = useMetrics(open.includes('metrics'));
+  const own = useForged(`${open.includes('bag')}${forged}`);
+  const bagTools = [...TOOLS, ...(own ?? SAMPLE_FORGED).map((f) => ({name: f.name, slot: 'Proof' as Slot, what: f.what}))];
   const shownScores = scores ?? SAMPLE_METRICS;
   // The Transcript follows the run opened from History, else the live run, else the newest one.
   const traced = viewing?.run.id ?? lab?.run_id ?? (pastRuns ?? [])[0]?.id;
@@ -162,6 +166,12 @@ export default function App() {
     setSocket(d);
     setRun('idle');
     setStep(0);
+  };
+
+  const forge = async () => {
+    const r = await send('forge', {...forging, name: forging.name.trim(), inputs: forging.inputs.split(',').map((i) => i.trim()).filter(Boolean)});
+    const said = await r.json().catch(() => ({}));
+    setForged(r.ok ? `Saved as loadouts/forged/${forging.name.trim()}.py. It is in the Bag now.` : `Not saved: ${said.error ?? `the server said ${r.status}`}`);
   };
 
   const budget = MODELS.find((m) => m.name === model)!.budget;
@@ -215,7 +225,7 @@ export default function App() {
     bag: win('bag', 'Bag', 'B', 620, <>
         <Text type="supporting" color="secondary">Click a tool to equip or unequip it.</Text>
         <ul className="bag-grid">
-          {TOOLS.map((t) => {
+          {bagTools.map((t) => {
             const Figure = SLOTS[t.slot];
             return (
               <li key={t.name}>
@@ -238,6 +248,16 @@ export default function App() {
           <Text type="supporting" color={over ? 'accent' : 'secondary'}>{equipped.size} equipped, budget {budget}</Text>
         </div>
       </>),
+    forge: win('forge', 'Forge', 'F', 560, <>
+      <Text type="supporting" color="secondary">Make your own tool: a short Python script the agent can call. It runs in the locked prover like run_python, so it reaches only targets in scope. The agent’s inputs arrive in ARGS, e.g. ARGS['email'].</Text>
+      <TextInput label="Name" description="Lowercase letters, digits and _, e.g. login_as" value={forging.name} onChange={(v) => setForging({...forging, name: v})} />
+      <TextInput label="What it does" description="The model reads this to decide when to use it" value={forging.what} onChange={(v) => setForging({...forging, what: v})} />
+      <TextInput label="Inputs" description="Comma list, e.g. base_url, email, password" value={forging.inputs} onChange={(v) => setForging({...forging, inputs: v})} />
+      <TextArea label="Script" rows={7} value={forging.code} onChange={(v) => setForging({...forging, code: v})}
+        placeholder={"import requests\n\nr = requests.get(ARGS['base_url'] + '/rest/products/search', params={'q': ARGS['query']}, timeout=20)\nprint(r.status_code, r.text[:1500])"} />
+      <Button label="Save to the Bag" variant="secondary" isDisabled={!own || !forging.name.trim() || !forging.what.trim() || !forging.code.trim()} onClick={forge} />
+      <Text type="supporting" color="secondary">{own ? forged ?? 'Saved tools go in loadouts/forged/ and show up in the Bag under Proof.' : 'Saving needs the lab screen running (npm run dev). This preview only shows the form.'}</Text>
+    </>),
     socket: win('socket', 'Socket', 'S', 520, <>
       <Text type="supporting" color="secondary">What the agent attacks. Each drop-in carries its own win check, the referee that decides if a run proved a breach.</Text>
       <ul className="rows">
