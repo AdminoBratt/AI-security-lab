@@ -75,7 +75,8 @@ time from `eval/history.csv`; all four work without the bridge. The Run window h
 box: what you type is sent as the task, with the target and its win check always added. The Forge (F) makes
 your own tool: a name, what it does, its inputs and a short Python script, saved as
 `loadouts/forged/<name>.py` (format in `agent/tools.py`, "Forged tools"); it then shows in the Bag
-under Proof. Saving needs `npm run dev`. The Bag can equip a saved bag from `loadouts/` and
+under Proof. Saving needs `npm run dev`. The Sandbox window (X) shows which containers share which network, read
+from the compose files. The Bag can equip a saved bag from `loadouts/` and
 save what's equipped as a new one (it never overwrites a hand-written bag). A project of my own added in the Socket (after typing "I own this") gets an
 "Add to scope" button: the bridge runs `scripts/add_target.py --url` for it, with that script's checks.
 A project that must be built from a Dockerfile still needs the command and a sandbox restart. The screen and the bridge swap small files in `runs/ui/`, so the sandbox gets

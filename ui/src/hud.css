@@ -203,3 +203,8 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
   .chip:nth-of-type(n + 2) { display: none; }
   .bag-grid { grid-template-columns: 1fr; }
 }
+
+/* Sandbox window: one row per network, its containers as small tags. */
+.net-members { display: flex; flex-wrap: wrap; gap: var(--spacing-1-5); margin-top: var(--spacing-1); }
+.net[data-sealed='false'] { border-style: dashed; }
+.net .bag-tag[data-role='agent'] { border-color: var(--glow); color: var(--color-text-accent); }
