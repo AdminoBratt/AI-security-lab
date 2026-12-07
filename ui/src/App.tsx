@@ -14,7 +14,7 @@ import {Banner} from '@astryxdesign/core/Banner';
 import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
 import {Window} from './Window';
-import {send, useDataset, useForged, useLab, useMetrics, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
+import {send, useBags, useDataset, useForged, useLab, useMetrics, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
 import {budgetFor, BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_FORGED, SAMPLE_HISTORY, SAMPLE_METRICS, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
 
 // One line in the Run log per audit event the bridge passes on.
@@ -122,6 +122,9 @@ export default function App() {
   const kept = history.filter((r) => r.trained).length;
   const scores = useMetrics(open.includes('metrics'));
   const own = useForged(`${open.includes('bag')}${forged}`);
+  const [bagName, setBagName] = useState('');
+  const [bagNote, setBagNote] = useState<string | null>(null); // what the last save said
+  const bags = useBags(`${open.includes('bag')}${bagNote}`);
   const bagTools = [...TOOLS, ...(own ?? SAMPLE_FORGED).map((f) => ({name: f.name, slot: 'Proof' as Slot, what: f.what}))];
   const shownScores = scores ?? SAMPLE_METRICS;
   // The Transcript follows the run opened from History, else the live run, else the newest one.
@@ -258,6 +261,16 @@ export default function App() {
           <Text type="supporting" color="secondary">None yet. A tool from an MCP server asks you before every call.</Text>
           <Text type="supporting" color={over ? 'accent' : 'secondary'}>{equipped.size} equipped, budget {budget}</Text>
         </div>
+        {bags && <div className="bag-foot">
+          <Selector label="Saved bags" value="" placeholder="Equip a saved bag" onChange={(v: string) => setEquipped(new Set(bags.find((b) => b.name === v)?.tools ?? []))}
+            options={bags.map((b) => ({value: b.name, label: `${b.name} · ${b.tools.length} tools`}))} />
+          <TextInput label="Save what's equipped as" description="Lowercase letters, digits and -, e.g. my-recon" value={bagName} onChange={setBagName} />
+          <Button label="Save bag" variant="secondary" isDisabled={!bagName.trim()} onClick={async () => {
+            const r = await send('bag', {name: bagName.trim(), tools: [...equipped]});
+            setBagNote(r.ok ? `Saved as loadouts/${bagName.trim()}.yaml.` : `Not saved: ${(await r.json().catch(() => ({}))).error ?? r.status}`);
+          }} />
+          {bagNote && <Text type="supporting" color="secondary">{bagNote}</Text>}
+        </div>}
       </>),
     forge: win('forge', 'Forge', 'F', 560, <>
       <Text type="supporting" color="secondary">Make your own tool: a short Python script the agent can call. It runs in the locked prover like run_python, so it reaches only targets in scope. The agent’s inputs arrive in ARGS, e.g. ARGS['email'].</Text>
