@@ -25,21 +25,17 @@ Security is the first vertical that gives it substance, not the ceiling.
 
 ## Status
 
-**Current focus:** the first real run on the GPU PC. Everything that doesn't need a model or a
-graphics card is built and merged: the M6 tools and loadouts ([[2026-12-03-agent-tool-layer]]),
-the M8 training-data plumbing ([[2026-12-03-m8-training-data-plumbing]]) and the network lock
-for proof scripts ([[2026-12-03-run-python-network-lock]]). The interface has a layout mockup,
-`docs/design/agent-lab-hud.html` ([[2026-12-02-agent-lab-hud-redesign]]), and since 2026-12-05 a
-design pipeline for the real build ([[2026-12-05-design-pipeline]]). The first real interface is
-built in `ui/`: arena, menu, Character, Bag, Socket, Run and Report windows
-([[2026-12-05-first-hud-interface]], [[2026-12-05-socket-run-report-windows]]). Since 2026-12-06 it
-starts real agent runs through the UI bridge, and falls back to sample data without it
-([[2026-12-06-connect-screen-to-lab]]), and has History, Transcript, Train, Metrics and Forge
-windows. Since 2026-12-07 I can make my own tools as small files ([[2026-12-07-forge-own-tools]]).
-**Next:** the first proven breach on the GPU PC, which is set up and verified; `qwen3:0.6b` proved
-none and `qwen3:8b` ran out of memory, so `qwen3:4b` next, or raise Docker's WSL2 memory cap.
-What's left until the end product: [[2026-12-06-whats-left]]. Status checked 2026-12-07. Things only the GPU PC can do are listed
-under "Next GPU PC session" on [[roadmap]].
+**Current focus:** the first real run on the GPU PC. Everything that doesn't need a model is built
+and merged: the M6 tools and bags ([[2026-12-03-agent-tool-layer]]), the M8 training-data plumbing
+([[2026-12-03-m8-training-data-plumbing]]), the network lock for proof scripts
+([[2026-12-03-run-python-network-lock]]), and the screen in `ui/` with 11 windows that starts real runs
+through the UI bridge ([[2026-12-06-connect-screen-to-lab]]). On 2026-12-07 the screen's edits became
+real (own tools, real model list, Add to scope, saved bags) and it gained a Sandbox window; the agent
+is now sent back to work when it quits early ([[2026-12-07-keep-going]]). Every part is tested with
+stand-ins only; no real model has run from the screen yet.
+**Next:** the checklist under "Next GPU PC session" on [[roadmap]]: save the 2026-12-03 leftovers,
+then `qwen3:4b` on Juice Shop for the first proven breach. What's left until the end product:
+[[2026-12-06-whats-left]]. Status checked 2026-12-07.
 
 The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
 This page doesn't repeat them.
@@ -180,8 +176,6 @@ Newest first. Each links to the log where it was made.
   for one session, or a different trainer ([[2026-12-06-train-window]])
 - What a drop-in package looks like: the environment, its scope entries and its win-checker in one
   place, so plugging in a repo or a dataset is as easy as Juice Shop
-- What format a custom tool should take so anyone can add one and it still can't get around
-  the scope guard (capability 4 on [[product-vision]])
 - Which other vertical to try second once security works, to prove the lab is general-purpose
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
 - Which of my projects to test first (the pilot)
