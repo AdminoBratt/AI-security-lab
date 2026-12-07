@@ -14,7 +14,7 @@ status: seed
 
 Build the M6 tools half from a laptop with no model and no Docker: give the agent the tools it
 lacked in the M3 baseline, each behind the scope guard, unit-tested in the cloud. Live runs wait
-for the GPU PC.
+for the HOME PC.
 
 ## What was done
 
@@ -45,7 +45,7 @@ for the GPU PC.
 
 - **No ZAP and no real headless browser yet.** Both are heavy, and Juice Shop breaches go
   through its web API, which `browse`, `http_request` and `run_python` reach. Add them only if
-  the GPU PC runs show the agent stuck without them.
+  the HOME PC runs show the agent stuck without them.
 - **The Python tool asks every time** (Admino's choice on 2026-12-03). A script could otherwise
   reach anything on the lab network; the guard inside Python plus the operator's yes plus the
   sandbox network make three locks ([[defense-in-depth]]). A script using `ctypes` could slip
@@ -63,7 +63,7 @@ for the GPU PC.
 
 ## Open questions / next steps
 
-- Run the agent with these tools against Juice Shop on the GPU PC and compare with the M3
+- Run the agent with these tools against Juice Shop on the HOME PC and compare with the M3
   baseline.
 - For the unattended M8 loop, the per-script approval needs a replacement (a network namespace
   or a proxy-only container) before `run_python` can run without a human.

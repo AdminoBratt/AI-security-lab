@@ -91,11 +91,11 @@ everything else hides in a menu. It ended with a new design baseline.
 
 ## Open questions / next steps
 
-- The tool budget numbers are guesses; real ones come from testing each model on the GPU PC.
+- The tool budget numbers are guesses; real ones come from testing each model on the HOME PC.
 - A typed win check is only text in the mockup. The real one needs a format a machine can run
   (a test command, "this URL returns this", "the answer matches"), which ties into the open
   question about the drop-in package on [[ai-security-lab-project]].
-- Next real step is unchanged: M3 baseline on the GPU PC ([[roadmap]]). The mockup becomes real UI
+- Next real step is unchanged: M3 baseline on the HOME PC ([[roadmap]]). The mockup becomes real UI
   in M7.
 
 ## Connections

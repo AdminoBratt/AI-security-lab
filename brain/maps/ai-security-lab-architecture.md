@@ -58,7 +58,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Part | Where | Job | Talks to |
 | --- | --- | --- | --- |
 | Sandbox network | `docker-compose.yml` | Internal `lab` network with no route to the internet: the first lock | Everything inside it |
-| Model server | `ollama` service | Runs the open-weight model (on the GPU PC), answers the agent | Agent; `egress` network only to download models |
+| Model server | `ollama` service | Runs the open-weight model (on the HOME PC), answers the agent | Agent; `egress` network only to download models |
 | Model settings | `model.yaml`, `agent/model_config.py` | The one place that picks the model, its server (`ollama` or `openai`-style) and context size; flags and `LLM_*` env vars override it for one run | Agent loop |
 | Hardware check | `scripts/check_hardware.py` | Reads RAM, CPU and GPU/VRAM and suggests a model that fits; `--write` puts it in `model.yaml` | Me, `model.yaml` |
 | Agent loop | `agent/agent.py`, `agent/llm.py` | Think → call a tool → read result → repeat, until done or `max_agent_steps` | Model, tool runner |
@@ -93,7 +93,7 @@ and the **network** is the room's walls. Everything the tester does is written d
   port. The screen can widen the scope only for a running project I typed "I own this" for, and only
   through `scripts/add_target.py` in the bridge, the same path as the command line; it can only pick built-in or forged tools
   (no MCP servers; a forged tool's script runs only in the locked prover), and its dev server refuses button presses from other websites.
-- **Heavy work on the GPU PC.** The model and training never run in cloud sessions. A tiny model
+- **Heavy work on the HOME PC.** The model and training never run in cloud sessions. A tiny model
   can run on the laptop to prove the plumbing (`docs/LAPTOP_SETUP.md`); the hardware check sizes it.
 
 ## How one run flows

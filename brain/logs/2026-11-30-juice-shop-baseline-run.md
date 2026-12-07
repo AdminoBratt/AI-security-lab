@@ -83,7 +83,7 @@ first, so the report only claims breaches that are proven.
   an accepted exception. Semgrep inside the toolbox also crashed on start (`pkg_resources`
   missing), which broke the agent's `code_scan` tool; the toolbox now installs `setuptools<81`.
   Rebuild it with `docker compose up -d --build toolbox`.
-- Next: M3 on the GPU PC, the first real baseline score.
+- Next: M3 on the HOME PC, the first real baseline score.
 
 ## Connections
 

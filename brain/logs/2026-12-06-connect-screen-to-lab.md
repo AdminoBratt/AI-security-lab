@@ -33,7 +33,7 @@ sandbox.
   `ui/src/lab.ts` checks every second whether the bridge is alive. If it is, the top bar says
   "Sandbox online" and the sample badge disappears; if not (or in the online preview), the screen
   plays the scripted sample run as before.
-- Tested end to end with a stand-in agent (the real model needs the GPU PC): Start, the approval
+- Tested end to end with a stand-in agent (the real model needs the HOME PC): Start, the approval
   card, Allow, and a "Breach proven" report all came through. Five new tests cover approvals, the
   stop button, the tool filter and the model name.
 
@@ -50,7 +50,7 @@ sandbox.
 
 ## Open questions / next steps
 
-- First real run from the screen on the GPU PC.
+- First real run from the screen on the HOME PC.
 - Tomorrow: the Circular Navigation Bar for the menu, then the next picks.
 - History window: list past runs from `runs/`, now that the screen can read them.
 

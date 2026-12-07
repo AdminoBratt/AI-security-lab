@@ -1,6 +1,7 @@
-# Setting up the GPU PC, step by step
+# Setting up the HOME PC, step by step
 
-Everything below happens on the PC with the good graphics card. Steps marked **(once)** are
+Everything below happens on the HOME PC, the machine that does the heavy work (it was called the
+GPU PC until 2026-12-07). Steps marked **(once)** are
 only needed the first time.
 
 ## 1. Install the basics (once)
