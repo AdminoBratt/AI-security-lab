@@ -38,7 +38,8 @@ bottleneck. `qwen3:8b` ran out of memory, because Docker's WSL2 VM gets about 8 
    screen or the command line; or raise the WSL2 memory cap to run `qwen3:8b`. Commit the two
    leftover files.
 2. **Smarter agent** (M6, second half): a recon, hypothesise, exploit, verify routine and playbooks,
-   if the stronger model still flounders.
+   if the stronger model still flounders. First step done 2026-12-07: a model that quits early is sent
+   back to work ([[2026-12-07-keep-going]]).
 3. **Many runs, then train** (M8 with M5): collect proven runs, build the dataset, fine-tune, load
    the new model in Ollama, and compare it with the baseline. First choose a training route,
    because Unsloth needs NVIDIA and the GPU PC has an AMD RX 5700.
