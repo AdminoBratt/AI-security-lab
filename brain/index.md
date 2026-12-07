@@ -42,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-07-sandbox-window]]: the Sandbox window shows who can talk to whom
 - [[2026-12-07-saved-bags]]: the Bag saves and equips bags of tools from the screen
 - [[2026-12-07-socket-scope-command]]: the Socket puts my own project in scope, no commands
 - [[2026-12-07-real-model-list]]: the Character lists the models really downloaded
