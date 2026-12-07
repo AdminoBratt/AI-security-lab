@@ -13,7 +13,7 @@ status: seed
 ## Goal
 
 Decide how to get from "the lab is built" to "the model is good at breaking in" on my own hardware,
-now that the GPU PC turned out to have an AMD card. A strategy talk, no code; the CPU trainer it led
+now that the HOME PC turned out to have an AMD card. A strategy talk, no code; the CPU trainer it led
 to was built separately ([[2026-12-07-cpu-training]]).
 
 ## What was done
@@ -57,11 +57,11 @@ to was built separately ([[2026-12-07-cpu-training]]).
 - colibri, if it comes back: how many tokens per second a big model streamed from disk really gives
   over a multi-step run; add it next to Ollama or replace Ollama; its benchmarks are its own and
   unchecked, so one real test on my hardware first.
-- How slow CPU training is for `Qwen/Qwen3-0.6B` and a handful of rows (GPU PC checklist step 6),
+- How slow CPU training is for `Qwen/Qwen3-0.6B` and a handful of rows (HOME PC checklist step 6),
   and whether Ollama takes the merged folder or needs a GGUF conversion first (step 7).
 
 ## Connections
 
 - [[expert-iteration]]: the loop whose training step the PoC proves
 - [[2026-12-07-cpu-training]]: the trainer this strategy needed, built the same day
-- [[roadmap]]: the strategy section, M5 and the GPU PC checklist
+- [[roadmap]]: the strategy section, M5 and the HOME PC checklist

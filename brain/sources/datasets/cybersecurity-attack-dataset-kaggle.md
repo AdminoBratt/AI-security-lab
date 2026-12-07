@@ -96,7 +96,7 @@ and look for repeated or templated wording.
 
 ## How it enters the pipeline
 
-1. Download into `training/data/raw/cybersecurity-attack-dataset-kaggle/` on the GPU PC (never
+1. Download into `training/data/raw/cybersecurity-attack-dataset-kaggle/` on the HOME PC (never
    pushed to GitHub).
 2. Spot-check 50 rows; record the result in this card and update the verdict.
 3. If it stays `reference`: index the Title, Attack Steps, Detection Method and Solution columns

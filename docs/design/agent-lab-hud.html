@@ -555,7 +555,7 @@
     <div class="loopline"><span>ATTACK</span><span>LOG</span><span class="teal">KEEP PROVEN ✓</span><span>FINE-TUNE</span><span>↻</span></div>
     <div class="ds">proven-breach transcripts<br><span class="teal">128 KEPT</span> <span class="dim">of 540 · win-checker</span></div>
     <div class="ds">juice-shop-xss.jsonl<br><span class="dim">warm-up · reference only</span></div>
-    <button class="btn hot" type="button">Start fine-tune on GPU PC</button>
+    <button class="btn hot" type="button">Start fine-tune on HOME PC</button>
   </div>
 </section>
 
@@ -648,7 +648,7 @@
   <div class="body" style="width:600px;max-width:100%">
     <h3>▚ Did training help? · proven breaches per version</h3>
     <div class="cmp" id="cmp"></div>
-    <p class="dim sockwhy" style="margin-bottom:16px">Every version runs the same drop-ins with the same win checks, so the bars compare like with like. Example numbers until the GPU PC runs exist.</p>
+    <p class="dim sockwhy" style="margin-bottom:16px">Every version runs the same drop-ins with the same win checks, so the bars compare like with like. Example numbers until the HOME PC runs exist.</p>
     <h3>▚ Runs · click one to open its report</h3>
     <div style="overflow-x:auto"><table class="hist"><thead><tr><th>when</th><th>target</th><th>model</th><th>result</th><th>steps</th><th>trained on</th></tr></thead><tbody id="hist"></tbody></table></div>
   </div>
@@ -800,7 +800,7 @@
     {n:'qwen3:0.6b', s:'522 MB', p:'0.6 B', h:'laptop · CPU', b:6},
     {n:'qwen3:1.7b', s:'1.4 GB', p:'1.7 B', h:'laptop · CPU', b:10},
     {n:'qwen3:4b',   s:'2.6 GB', p:'4 B',   h:'laptop · tight fit', b:16},
-    {n:'qwen3:14b',  s:'9.3 GB', p:'14 B',  h:'GPU PC only', b:32}
+    {n:'qwen3:14b',  s:'9.3 GB', p:'14 B',  h:'HOME PC only', b:32}
   ], current = 0;
   function renderModels(){
     document.getElementById('models').innerHTML = models.map(function(m, k){

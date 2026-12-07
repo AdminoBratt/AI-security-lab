@@ -17,7 +17,7 @@ everything runs on the CPU.
 
 ## What was done
 
-- `docs/GPU_PC_SETUP.md`: removed the NVIDIA driver, NVIDIA Container Toolkit and `nvidia-smi`
+- `docs/HOME_PC_SETUP.md`: removed the NVIDIA driver, NVIDIA Container Toolkit and `nvidia-smi`
   steps; the sandbox starts with the plain `docker compose up -d --build`.
 - Added a memory note: Docker's WSL2 share is about 8 GB, so `qwen3:4b` fits and `qwen3:8b`
   crashed; raising the `.wslconfig` cap is optional.

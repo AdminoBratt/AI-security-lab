@@ -32,7 +32,7 @@ check blocks the merge, instead of relying on each thread remembering the rules.
 - **Gate only objective things.** Whether code is truly dead is a judgment call; it stays with
   the threads and the coordinator.
 - **Docker checks stay manual.** The isolation check and live breach runs need real Docker and
-  the GPU PC, so they are not a cloud check.
+  the HOME PC, so they are not a cloud check.
 - **Leftover scan is a test, not a new workflow**, so it also runs with `python -m pytest -q`.
 - **Blocking needs branch protection.** GitHub shows red checks but only blocks the merge button
   when `main` has a rule requiring them. For a private repo on the free plan GitHub doesn't offer

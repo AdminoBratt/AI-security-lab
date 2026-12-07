@@ -25,11 +25,11 @@ today and the end product in [[product-vision]], split into backend and frontend
 
 ## Where things stand (as of 2026-12-06)
 
-The GPU PC is set up and verified (2026-12-03, recorded in project memory rather than a log): all
+The HOME PC is set up and verified (2026-12-03, recorded in project memory rather than a log): all
 containers build and run, the isolation check is green, and the M6 tools worked end to end. With
 `qwen3:0.6b` neither the baseline nor the tool run proved a breach; the small model is the
 bottleneck. `qwen3:8b` ran out of memory, because Docker's WSL2 VM gets about 8 GB of the PC's 16 GB;
-`qwen3:4b` fits. Two files from that session are still only on the GPU PC: `eval/history.csv` and
+`qwen3:4b` fits. Two files from that session are still only on the HOME PC: `eval/history.csv` and
 `loadouts/baseline-none.yaml`.
 
 ## What's left: backend
@@ -42,7 +42,7 @@ bottleneck. `qwen3:8b` ran out of memory, because Docker's WSL2 VM gets about 8 
    back to work ([[2026-12-07-keep-going]]).
 3. **Many runs, then train** (M8 with M5): collect proven runs, build the dataset, fine-tune, load
    the new model in Ollama, and compare it with the baseline. First choose a training route,
-   because Unsloth needs NVIDIA and the GPU PC has an AMD RX 5700.
+   because Unsloth needs NVIDIA and the HOME PC has an AMD RX 5700.
 4. **More drop-ins** (capability 7): DVWA, WebGoat and crAPI with their own win checks, then one of
    my own projects as the pilot. Best done as a drop-in format: environment, scope and win check in one place.
 5. **Custom tool format** (capability 4): a new tool as a small file that still passes the scope guard. Done 2026-12-07 ([[2026-12-07-forge-own-tools]]).
