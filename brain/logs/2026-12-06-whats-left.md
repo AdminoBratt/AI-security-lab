@@ -61,7 +61,8 @@ bottleneck. `qwen3:8b` ran out of memory, because Docker's WSL2 VM gets about 8 
    `scripts/add_target.py`, still behind "I own this". Done 2026-12-07 for projects already running at
    an address ([[2026-12-07-socket-scope-command]]).
 5. **Forge window**: once the backend has the custom tool format. Done 2026-12-07.
-6. **Live sandbox picture** (capability 2): show what may talk to what inside the arena.
+6. **Live sandbox picture** (capability 2): show what may talk to what inside the arena. Done 2026-12-07
+   as the Sandbox window ([[2026-12-07-sandbox-window]]).
 7. **Scheduling and a weights view**: last, after the backend parts exist.
 
 ## Decisions (and why)
