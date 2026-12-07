@@ -74,3 +74,24 @@ def test_only_known_tools_get_through(box):
 def test_model_name_cannot_be_a_flag(box):
     assert ui_bridge.agent_cmd({"tools": ["browse"], "model": "qwen3:4b"})[-2:] == ["--model", "qwen3:4b"]
     assert "--model" not in ui_bridge.agent_cmd({"tools": ["browse"], "model": "--auto-approve"})
+
+
+def test_installed_models_from_ollama_or_nothing(monkeypatch):
+    from agent.model_config import ModelConfig
+
+    class Answer:
+        def __init__(self, body):
+            self.body = body
+
+        def json(self):
+            return self.body
+
+    monkeypatch.setattr(ui_bridge.requests, "get", lambda url, timeout: Answer(
+        {"models": [{"name": "qwen3:4b", "size": 2_500_000_000}]} if url.endswith("/api/tags") else {"data": [{"id": "m"}]}))
+    assert ui_bridge.installed_models(ModelConfig()) == [{"name": "qwen3:4b", "gb": 2.5}]
+    assert ui_bridge.installed_models(ModelConfig(backend="openai")) == [{"name": "m", "gb": None}]
+
+    def down(url, timeout):
+        raise ui_bridge.requests.ConnectionError("no server")
+    monkeypatch.setattr(ui_bridge.requests, "get", down)
+    assert ui_bridge.installed_models(ModelConfig()) == []
