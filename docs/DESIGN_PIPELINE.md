@@ -68,8 +68,10 @@ agent with the tools equipped on the Character and the model picked there, the a
 answers the agent's ask-first questions, Stop kills the run, and Report shows the scoreboard proof
 and the full report. The History window (H) lists every run in `runs/` with its proof and
 whether it became training data, and Transcript (L) shows each step of a run (what the model
-thought, which tool it called, what came back), and Train (T) shows how many runs became training
-examples and the commands for each step of the loop; all three work without the bridge. The screen and the bridge swap small files in `runs/ui/`, so the sandbox gets
+thought, which tool it called, what came back), Train (T) shows how many runs became training
+examples and the commands for each step of the loop, and Metrics (M) shows benchmark recall over
+time from `eval/history.csv`; all four work without the bridge. The Run window has an instructions
+box: what you type is sent as the task, with the target and its win check always added. The screen and the bridge swap small files in `runs/ui/`, so the sandbox gets
 no new network port. Without the bridge (or in the static preview) the screen plays the scripted
 sample run.
 

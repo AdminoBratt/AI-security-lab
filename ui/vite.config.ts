@@ -63,6 +63,13 @@ function transcript(id: string) {
 
 // Rows in the training set that training/prepare_dataset.py last wrote; null = not built yet.
 const rows = (name: string) => read(`${LAB}training/data/${name}`)?.split('\n').filter(Boolean).length ?? null;
+// Benchmark rows that eval/score.py appended to eval/history.csv (csv.writer quotes a field only when it holds a comma).
+const cells = (line: string) => [...line.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].slice(0, -1).map((m) => m[1].replace(/^"|"$/g, '').replaceAll('""', '"'));
+function metrics() {
+  const [head, ...rows] = (read(`${LAB}eval/history.csv`) ?? '').split(/\r?\n/).filter(Boolean).map(cells);
+  return rows.map((r) => Object.fromEntries((head ?? []).map((h, i) => [h, r[i]])));
+}
+
 const dataset = () => ({train: rows('train.jsonl'), test: rows('test.jsonl')});
 
 function api(req: IncomingMessage, res: ServerResponse) {
@@ -74,6 +81,7 @@ function api(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET' && req.url === '/status') return send(200, status());
   if (req.method === 'GET' && req.url === '/runs') return send(200, history());
   if (req.method === 'GET' && req.url === '/dataset') return send(200, dataset());
+  if (req.method === 'GET' && req.url === '/metrics') return send(200, metrics());
   const report = req.method === 'GET' && req.url?.match(/^\/report\?id=([\w-]+)$/); // ids only, never a path
   if (report) return send(200, {report: read(`${LAB}reports/report-${report[1]}.md`)});
   const steps = req.method === 'GET' && req.url?.match(/^\/transcript\?id=([\w-]+)$/);
