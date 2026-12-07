@@ -5,7 +5,8 @@
 It opens no network port. The screen and the bridge talk through small files in runs/ui/ (the
 repo folder is shared with the container), so the sandbox stays sealed. All the screen can do is
 start an ordinary `python -m agent` run with the tools it picked, answer the run's approval
-questions, and stop it. The scope guard inside the agent checks every action, as always.
+questions, stop it, and put one of my own running projects in scope through scripts/add_target.py
+(only after I typed "I own this"; the script's own checks, such as no public IPs, still apply). The scope guard inside the agent checks every action, as always.
 
 Files in runs/ui/: status.json (written here), start.json, answer.json and stop (written by the screen).
 """
@@ -119,9 +120,21 @@ def run(cmd: list[str], status: dict) -> None:
     save(status)
 
 
+def add_scope(req: dict, status: dict) -> None:
+    """Put a project I own in scope, the same way the command line does. Its answer goes on the status."""
+    url = str(req.get("url") or "")
+    if str(req.get("own") or "").strip().lower() != "i own this" or not re.fullmatch(r"https?://[\w.:\[\]-]+/?", url):
+        status["scope_note"] = "Not added: type \"I own this\" and give a host:port."
+        return
+    done = subprocess.run([sys.executable, "scripts/add_target.py", str(req.get("name") or ""), "--url", url, "--i-own-this"],
+                          capture_output=True, text=True, timeout=60)
+    status["scope_note"] = f"Added {url} to scope." if done.returncode == 0 else f"Not added: {(done.stderr or done.stdout).strip()[-300:]}"
+    status.update(lab_info())  # the screen sees the new fence at once
+
+
 def main() -> int:
     BOX.mkdir(parents=True, exist_ok=True)
-    for stale in ("start.json", "answer.json", "stop"):
+    for stale in ("start.json", "answer.json", "stop", "scope.json"):
         (BOX / stale).unlink(missing_ok=True)
     status = {"state": "idle", **lab_info()}
     print("Bridge ready. Start the screen with `npm run dev` in ui/ on the host. Ctrl+C stops the bridge.")
@@ -134,6 +147,9 @@ def main() -> int:
                 run(agent_cmd(req), status)
             except ValueError as exc:
                 status.update(state="error", error=str(exc))
+        req = take("scope.json")
+        if req is not None and status["state"] not in ("running", "asking"):
+            add_scope(req, status)
         time.sleep(1)
 
 

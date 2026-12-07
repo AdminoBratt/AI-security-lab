@@ -132,7 +132,7 @@ export default function App() {
   const blocker = !socket
     ? 'Plug a drop-in into the Socket first.'
     : !inScope(socket)
-      ? `${socket.target} is not in scope.yaml. Add it with scripts/add_target.py first; this screen can't widen the fence.`
+      ? `${socket.target} is not in scope.yaml. Press Add to scope on it in the Socket first.`
       : socket.win === 'Not written yet'
         ? `${socket.name} has no win check yet, so a run couldn't be judged.`
         : !lab && socket.name !== 'Juice Shop'
@@ -272,10 +272,11 @@ export default function App() {
               <Text type="supporting" color="secondary">{d.kind}, {d.target}{inScope(d) ? '' : ', not in scope'}</Text>
               <Text type="supporting" color="secondary">Win check: {d.win}</Text>
               {d.own && !inScope(d) && <>
-                {/* The screen never widens the fence: it hands over the command, and you run it (it asks "I own this" again). */}
-                <Text type="supporting" color="secondary">To put it in scope, run this in the lab folder, then restart the sandbox:</Text>
-                <code className="cmd">python scripts/add_target.py {slug(d.name)} --url http://{d.target}</code>
-                <Text type="supporting" color="secondary">Has a Dockerfile instead? Use --build ./its-folder --port PORT; the target becomes {slug(d.name)}:PORT.</Text>
+                {/* The owner's choice: the screen may widen the fence for a project they own, through the bridge and scripts/add_target.py. */}
+                {lab
+                  ? <Button label="Add to scope" variant="secondary" size="sm" onClick={() => send('scope', {name: slug(d.name), url: `http://${d.target}`, own: 'I own this'})} />
+                  : <Text type="supporting" color="secondary">Start the lab (see docs/DESIGN_PIPELINE.md) to add it to scope from here.</Text>}
+                <Text type="supporting" color="secondary">Needs building from a Dockerfile instead? Run python scripts/add_target.py {slug(d.name)} --build ./its-folder --port PORT, then restart the sandbox.</Text>
               </>}
             </span>
             {socket?.name === d.name
@@ -284,6 +285,7 @@ export default function App() {
           </li>
         ))}
       </ul>
+      {lab?.scope_note && <Text type="supporting" color="secondary">{lab.scope_note}</Text>}
       {socket?.own && (
         <TextInput label={`Win check for ${socket.name}`} value={socket.win} onChange={(v) => {
           setSocket({...socket, win: v});

@@ -42,7 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
-- [[2026-12-07-socket-scope-command]]: the Socket hands me the command that puts my project in scope
+- [[2026-12-07-socket-scope-command]]: the Socket puts my own project in scope, no commands
 - [[2026-12-07-forge-own-tools]]: own tools as small files; the Forge window makes them
 - [[2026-12-07-metrics-and-instructions]]: Metrics window shows benchmark recall over time; the Run window takes typed instructions
 - [[2026-12-07-menu-ring-and-bag-cards]]: the menu becomes a ring and the Bag becomes cards, from my 21st picks
