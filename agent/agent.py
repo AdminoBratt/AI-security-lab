@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import requests
 
@@ -77,8 +77,18 @@ def _parse_args(raw: Any) -> dict:
         return {"_unparsed": raw}
 
 
+# Small models quit early (qwen3:0.6b stopped after 2 steps on 2026-12-03). When the model stops with no
+# breach proven, it gets sent back to work, a few times at most.
+NUDGE = ("You stopped, but no breach is proven yet: nothing new is solved. You have {left} steps left. "
+         "Pick the most promising lead you haven't tried yet (a login form, a search box, an API, a hidden path), "
+         "attack it, then check whether it worked. Stop only when a breach is proven or every lead is used up.")
+
+
 class Agent:
-    def __init__(self, scope: Scope, llm: LLMClient, runner: ToolRunner, audit: AuditLog):
+    def __init__(self, scope: Scope, llm: LLMClient, runner: ToolRunner, audit: AuditLog,
+                 proven: Callable[[], bool] | None = None, nudges: int = 0):
+        self.proven = proven or (lambda: False)  # has this run proven a breach yet?
+        self.nudges = nudges  # how many times a model that stops too early is sent back
         self.scope = scope
         self.llm = llm
         self.runner = runner
@@ -92,6 +102,7 @@ class Agent:
         ]
         self.audit.event("run_start", task=task, model=self.llm.model, project=self.scope.project)
         summary = "(stopped: step limit reached)"
+        nudged = 0
         for step in range(1, self.scope.max_agent_steps + 1):
             reply = self.llm.chat(self.messages, tools=self.runner.schemas())
             calls = reply.get("tool_calls") or []
@@ -100,6 +111,11 @@ class Agent:
             self.audit.event("model_reply", step=step, content=reply.get("content"), tool_calls=calls)
             if not calls:
                 summary = reply.get("content") or ""
+                if nudged < self.nudges and step < self.scope.max_agent_steps and not self.proven():
+                    nudged += 1
+                    self.audit.event("nudge", step=step)
+                    self.messages.append({"role": "user", "content": NUDGE.format(left=self.scope.max_agent_steps - step)})
+                    continue
                 break
             for call in calls:
                 fn = call.get("function", {})

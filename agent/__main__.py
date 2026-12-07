@@ -53,11 +53,12 @@ def main(argv: list[str] | None = None) -> int:
         approve = ask_operator
     runner = ToolRunner(scope, audit, approve=approve, tools=load_loadout(a.loadout) if a.loadout else None)
     model_cfg = load_model_config(a.model_config, name=a.model, base_url=a.base_url)
-    agent = Agent(scope, LLMClient(model_cfg), runner, audit)
 
     print(f"Run {audit.run_id} | project {scope.project} | model {model_cfg.name} ({model_cfg.backend}, "
           f"context {model_cfg.context_size})")
     before = juice_shop_solved(scope)
+    agent = Agent(scope, LLMClient(model_cfg), runner, audit, nudges=3,
+                  proven=lambda: before is not None and bool((juice_shop_solved(scope) or before) - before))
     summary = agent.run(a.task)
     after = juice_shop_solved(scope)
     proven = sorted(after - before) if before is not None and after is not None else None
