@@ -9,12 +9,13 @@ import {Kbd} from '@astryxdesign/core/Kbd';
 import {Icon} from '@astryxdesign/core/Icon';
 import {Button} from '@astryxdesign/core/Button';
 import {TextInput} from '@astryxdesign/core/TextInput';
+import {TextArea} from '@astryxdesign/core/TextArea';
 import {Banner} from '@astryxdesign/core/Banner';
 import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
 import {Window} from './Window';
-import {send, useDataset, useLab, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
-import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_HISTORY, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
+import {send, useDataset, useLab, useMetrics, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
+import {BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, SAMPLE_HISTORY, SAMPLE_METRICS, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
 
 // One line in the Run log per audit event the bridge passes on.
 const said = (e: LabEvent) =>
@@ -27,8 +28,8 @@ const said = (e: LabEvent) =>
 const GALAXY: [string, string, string] = ['#6a3fe0', '#2fc8a6', '#c04fd8']; // arcane violet, spectral teal, rift magenta
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-type WinId = 'character' | 'bag' | 'socket' | 'run' | 'report' | 'history' | 'transcript' | 'train';
-const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}, transcript: {x: 860, y: 100}, train: {x: 620, y: 140}};
+type WinId = 'character' | 'bag' | 'socket' | 'run' | 'report' | 'history' | 'transcript' | 'train' | 'metrics';
+const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}, transcript: {x: 860, y: 100}, train: {x: 620, y: 140}, metrics: {x: 520, y: 120}};
 type RunState = 'idle' | 'running' | 'paused' | 'asking' | 'done' | 'stopped' | 'error';
 const RUN_LABEL: Record<RunState, string> = {idle: 'idle', running: 'running', paused: 'paused', asking: 'waiting for you', done: 'finished', stopped: 'stopped', error: 'failed'};
 
@@ -40,6 +41,7 @@ export default function App() {
   const [model, setModel] = useState('qwen3:4b');
   const [dropins, setDropins] = useState(DROPINS);
   const [socket, setSocket] = useState<DropIn | null>(null);
+  const [orders, setOrders] = useState(''); // the instructions typed in the Run window
   const [draft, setDraft] = useState({name: '', target: '', win: '', own: ''});
   const lab = useLab(); // null: no bridge, so the screen runs the scripted sample
   const [sampleRun, setRun] = useState<RunState>('idle');
@@ -112,6 +114,8 @@ export default function App() {
   const models = [...new Set(history.map((r) => r.model))];
   const data = useDataset(open.includes('train'));
   const kept = history.filter((r) => r.trained).length;
+  const scores = useMetrics(open.includes('metrics'));
+  const shownScores = scores ?? SAMPLE_METRICS;
   // The Transcript follows the run opened from History, else the live run, else the newest one.
   const traced = viewing?.run.id ?? lab?.run_id ?? (pastRuns ?? [])[0]?.id;
   const liveSteps = useTranscript(open.includes('transcript') ? traced : undefined, `${run}${lab?.events?.length}`);
@@ -126,7 +130,8 @@ export default function App() {
         : !lab && socket.name !== 'Juice Shop'
           ? 'Only the Juice Shop sample run exists until the bridge is running (see docs/DESIGN_PIPELINE.md).'
           : null;
-  const task = socket && `Attack ${socket.name} at ${socket.target}. Prove a breach. Win check: ${socket.win}`;
+  // The target and its win check always go with the instructions, so the agent knows what counts.
+  const task = socket && `${orders.trim() || `Attack ${socket.name}. Prove a breach.`}\nTarget: ${socket.name} at ${socket.target}. Win check: ${socket.win}`;
   const start = () => {
     setViewing(null);
     if (lab) return void send('start', {tools: [...equipped], model, task});
@@ -271,6 +276,9 @@ export default function App() {
     </>),
     run: win('run', 'Run', 'R', 440, <>
       <Text type="supporting" color="secondary">{socket ? `Target: ${socket.name}. Win check: ${socket.win}` : 'No drop-in plugged in.'}</Text>
+      <TextArea label="Your instructions" rows={3} value={orders} onChange={setOrders} isDisabled={run === 'running' || run === 'asking'}
+        placeholder={socket ? `Attack ${socket.name}. Prove a breach.` : 'Plug in a drop-in first.'}
+        description="Optional. The target and its win check are always added, and the scope guard still checks every step." />
       <div className="actions">
         {lab && (run === 'running' || run === 'asking')
           ? null /* a real run can't pause, only stop */
@@ -386,6 +394,18 @@ export default function App() {
         ))}
       </ol>
       <Banner status="warning" title="Fine-tuning needs an NVIDIA graphics card" description="Unsloth (step 3) runs on NVIDIA cards. The GPU PC has an AMD Radeon RX 5700, so step 3 can't run there as is. Steps 1, 2 and 4 work today." />
+    </>),
+    metrics: win('metrics', 'Metrics', 'M', 520, <>
+      <Text type="supporting" color="secondary">Benchmark scores from eval/score.py: recall is the share of known Juice Shop bugs the findings mention. These are claims, not proof; proven breaches are in History.</Text>
+      {shownScores.length === 0 && <Text type="supporting" color="secondary">No scores yet. After a run: python eval/score.py runs/&lt;run-id&gt;/findings.json eval/juice_shop_expected.yaml --label &lt;model&gt;</Text>}
+      <ol className="log">
+        {shownScores.map((r) => (
+          <li key={`${r.date}${r.run}`} className="step">
+            <ProgressBar label={`${r.label || r.run}, ${r.date}`} value={Math.round(Number(r.recall) * 100)} max={100} hasValueLabel formatValueLabel={(v) => `recall ${v}%`} variant="accent" />
+            <Text type="supporting" color="secondary">Findings {r.findings || '-'}, matching nothing known {r.unmatched || '-'}, marked verified by the model {r.verified || '-'}</Text>
+          </li>
+        ))}
+      </ol>
     </>),
   };
 
