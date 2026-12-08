@@ -101,6 +101,18 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
   --edge: 0.45;
 }
 .panel:last-of-type { --edge: 1; }
+/* Opening and closing: Admino's 21st pick "Center Morph Modal" (beui.dev). The window unfolds outward
+   from its exact centre and folds back into it, as a clip-path, with the pick's timing and curve. */
+.panel { animation: unfold 0.43s cubic-bezier(0.2, 0, 0.2, 1); }
+.panel.folding { animation: fold 0.3s cubic-bezier(0.2, 0, 0.2, 1) forwards; pointer-events: none; }
+@keyframes unfold { from { clip-path: inset(48% round var(--panel-radius)); } to { clip-path: inset(0 round var(--panel-radius)); } }
+@keyframes fold { from { clip-path: inset(0 round var(--panel-radius)); } to { clip-path: inset(48% round var(--panel-radius)); } }
+@media (prefers-reduced-motion: reduce) {
+  .panel { animation: fade 0.14s ease-out; }
+  .panel.folding { animation: fade-out 0.14s ease-out forwards; }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes fade-out { to { opacity: 0; } }
+}
 .panel::before, .panel::before, .panel-glow::before { --ring: radial-gradient(calc(var(--spot) * 0.75) calc(var(--spot) * 0.75) at calc(var(--x, 0) * 1px) calc(var(--y, 0) * 1px), hsl(var(--hue) 100% 50%), transparent 100%); }
 /* The soft bloom outside the edge: a blurred copy of the ring. */
 .panel-glow { position: absolute; inset: 0; border-radius: var(--panel-radius); filter: blur(20px); pointer-events: none; opacity: var(--edge); }

@@ -103,12 +103,13 @@ sample run.
 - **Start and Stop** in the Run window use the pick [Induction Button](https://21st.dev/@mengto/components/induction-button)
   (21st id 25592, fetched 2026-12-08): electric arcs crawl around the edge, thicken on hover and flash on press;
   cyan for Start, red for Stop (`ui/src/InductionButton.tsx`, its button shader kept, the demo page around it dropped).
-- **Waiting to be fetched** (2 fetches a day; each thread fetches what the quota allows, then
-  removes its row here):
-
-  | Pick | 21st id | Where it goes |
-  | --- | --- | --- |
-  | [Tooltip](https://21st.dev/@originui/components/tooltip) | 206 | Hover cards for Bag items and gear slots (replaces the plain `title` text) |
+- **Opening and closing windows** uses the pick Center Morph Modal (beui.dev, code pasted by Admino
+  2026-12-08 in place of Tooltip, which is dropped): a window unfolds outward from its centre when its
+  key or menu item opens it, and folds back in when it closes (`.panel` animation in `ui/src/hud.css`).
+  Only the motion is kept, as a CSS clip-path with the pick's timing; the windows stay draggable game
+  windows, not one modal in the middle, so the pick's modal, Tailwind and motion library aren't added.
+- **Waiting to be fetched:** none. New picks get a row here (2 fetches a day; each thread fetches
+  what the quota allows, then removes its row).
 - `astryx init` wrote its guide to `ui/AGENTS.md`; it points agents at the Astryx CLI.
 - Window frames, the bag cards and the menu ring are custom-built around Astryx components, because
   Astryx has no game window. `astryx doctor` warns about those raw elements; that is expected.

@@ -33,7 +33,8 @@ Button ([[2026-12-07-menu-ring-and-bag-cards]] did the previous two).
 
 ## Open questions / next steps
 
-- Tooltip tomorrow, the last waiting pick.
+- Tooltip tomorrow, the last waiting pick. (Later the same day I swapped it for the window
+  unfold: [[2026-12-08-window-unfold]].)
 
 ## Connections
 
