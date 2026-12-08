@@ -29,3 +29,7 @@ brain/.trash/
 # Full texts of books/articles stay local (large, usually copyrighted)
 brain/sources/raw/*
 !brain/sources/raw/README.md
+
+# Referees for my own apps hold my secret markers; only the worked example is shared.
+referees/*.yaml
+!referees/example.yaml
