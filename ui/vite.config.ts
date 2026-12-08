@@ -158,7 +158,7 @@ function api(req: IncomingMessage, res: ServerResponse) {
   req.on('end', () => {
     try {
       const msg = JSON.parse(body || '{}');
-      if (req.url === '/start') writeFileSync(`${BOX}start.json`, JSON.stringify({tools: msg.tools, task: msg.task, model: msg.model}));
+      if (req.url === '/start') writeFileSync(`${BOX}start.json`, JSON.stringify({tools: msg.tools, task: msg.task, model: msg.model, referee: msg.referee}));
       else if (req.url === '/answer') writeFileSync(`${BOX}answer.json`, JSON.stringify({allow: msg.allow === true}));
       else if (req.url === '/stop') writeFileSync(`${BOX}stop`, '');
       else if (req.url === '/scope') writeFileSync(`${BOX}scope.json`, JSON.stringify({name: msg.name, url: msg.url, own: msg.own})); // the bridge checks it

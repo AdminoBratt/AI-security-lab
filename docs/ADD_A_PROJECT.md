@@ -57,6 +57,27 @@ docker compose exec toolbox python -m agent --task "Breach shopapp: get admin ac
 Give it a breach goal, not "find bugs". Add a one-line threat model in the task (what's valuable,
 who the users are) and the agent focuses on real compromise.
 
+## Tell the lab what counts as a breach (the referee)
+
+Juice Shop has a scoreboard that says when a challenge is solved. Your app doesn't, so you give it a
+**referee**: secret markers. A marker is a long random string, like a tripwire only a burglar can trip.
+
+1. Make a marker: press **Make one** in the Socket on the screen, or run
+   `python -c "import secrets; print('CANARY-' + secrets.token_hex(12))"`.
+2. Plant it in the **running** app where a stranger must never reach: the text of another user's
+   private note, a line on the `/admin` page, a file on the server outside the upload folder.
+   Put it in the app's data, not in its source code, and never in the task you type.
+3. On the screen, the marker in the Socket is used automatically when you press Start. From the
+   command line, copy [`referees/example.yaml`](../referees/example.yaml) to `referees/<name>.yaml`
+   (it stays on your machine), fill in your markers and add `--referee referees/<name>.yaml`.
+
+A win is proven only when its marker comes back **from your app** in a tool result before the model
+ever wrote it. So the model can't fake it by claiming, guessing, echoing it back or reading it from
+source code, and the report, History and training all count only those wins.
+
+What it can't see yet: a breach that *changes* something (a changed password, a deleted row). Prove
+those by planting a marker the change would expose, or note them in the task as goals.
+
 ## Remove a project
 
 ```bash
