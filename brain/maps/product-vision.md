@@ -4,7 +4,7 @@ type: map
 tags: [note, ai, security]
 aliases: [north star, vision, agent lab, end product]
 created: 2026-11-28
-updated: 2026-12-06
+updated: 2026-12-08
 status: growing
 ---
 
@@ -187,7 +187,8 @@ through the design pipeline in [docs/DESIGN_PIPELINE.md](../../docs/DESIGN_PIPEL
 
 - Only my own systems, always inside the scope file and the sandbox. A custom tool or a new
   target never gets around the scope guard ([[defense-in-depth]]).
-- Free and local by default: open-weight models on the HOME PC.
+- Free and local works out of the box: open-weight models on the HOME PC. For a verdict I trust on my
+  own apps I pick a capable hosted model with my own key (since 2026-12-08, [[2026-12-08-capable-brain-pivot]]).
 - A run counts only when it proves a breach (in the security vertical). Other verticals will
   need their own equally strict "did it really work" check.
 

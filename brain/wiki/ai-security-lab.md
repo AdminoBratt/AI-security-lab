@@ -4,21 +4,23 @@ type: wiki
 tags: [guide, security, ai]
 aliases: [the lab, security lab]
 created: 2026-11-27
-updated: 2026-12-07
+updated: 2026-12-08
 source: "[the repo README](../../README.md)"
 status: growing
 ---
 
 # AI security lab
 
-**A free, local AI that attacks my own projects inside a locked-down sandbox, so I can find and fix weaknesses before a real attacker does.**
+**An AI that attacks my own projects inside a locked-down sandbox, so I can find and fix weaknesses before a real attacker does.**
 
 ## Core idea
 
-An open-weight model runs on my own HOME PC and drives real security tools (nmap, nuclei, sqlmap,
-semgrep) inside Docker containers on a network with no internet. A scope file lists what it may
-touch; everything else is refused. Runs are scored against known bugs, so I can tell whether
-fine-tuning the model actually made it better.
+A model drives real security tools (nmap, nuclei, sqlmap, semgrep) inside Docker containers on a
+network with no internet. For my own apps it's a capable hosted model (Claude's API recommended,
+paid per use), reached only through a model gateway; a free open-weight model on my own PC is the
+proof of concept anyone can run. A scope file lists what it may
+touch; everything else is refused. A run counts only when it proves a breach: Juice Shop's scoreboard, or on my
+own apps a secret marker the app hands back.
 
 Security is the first use, not the only one. The end product is a general-purpose visual agent
 lab where any model can be given any tools, data and target ([[product-vision]]); security
@@ -31,6 +33,8 @@ comes first because it has clear, checkable wins.
 - Measure before training: record a baseline score first
 - Agent first, training second: better tools come before fine-tuning, and the training data is
   the agent's own proven breaches ([[expert-iteration]])
+- A capable brain for a verdict I can trust; local training is parked until hardware allows it.
+  A clean pass means "nothing this agent knew to try got through", not airtight
 - Heavy work (model, training) runs on the HOME PC; my daily PC can be weak, and runs a tiny
   model to prove the plumbing. Swapping models is one line in `model.yaml`
 

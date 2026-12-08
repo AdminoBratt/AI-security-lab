@@ -147,10 +147,6 @@ Keep the new model only if it beats your baseline.
 
 ## 10. Test one of your own projects
 
-1. Copy its code into `code/`: `git clone https://github.com/you/your-app code/your-app`
-2. Run a **staging copy** of it as another service in `docker-compose.yml`, on the `lab`
-   network only (ask for help with this step the first time).
-3. Add it to `scope.yaml` under `targets`, with its service name and port.
-4. Run the agent with a task: `docker compose exec toolbox python -m agent --task "Assess your-app"`.
-
-Never put your live production site in `scope.yaml`.
+Follow "The quick loop, from the screen" in [ADD_A_PROJECT.md](ADD_A_PROJECT.md): pick the brain,
+put your app in scope, plant a secret marker, Start, read the verdict. Never put your live
+production site in scope: test a staging copy.
