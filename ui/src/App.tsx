@@ -528,12 +528,12 @@ export default function App() {
         </div>
         <Text type="label" color="secondary">{socket ? `${socket.name} plugged in` : 'Socket empty'}</Text>
         <Text type="supporting" color="secondary">{socket ? `Win check: ${socket.win}` : 'Plug in a drop-in to give the agent something to attack.'}</Text>
-        <span className="arena-status">
-          <StatusDot variant={lab ? 'success' : 'neutral'} label={lab ? 'Sandbox online' : 'Sandbox offline'} /><Text type="label">{lab ? 'Sandbox online' : 'Sandbox offline'}</Text>
-          {(!lab || !pastRuns) && <Badge variant="warning" label="Sample data" />}
-        </span>
       </div>
 
+      <span className="arena-status">
+        <StatusDot variant={lab ? 'success' : 'neutral'} label={lab ? 'Sandbox online' : 'Sandbox offline'} /><Text type="label">{lab ? 'Sandbox online' : 'Sandbox offline'}</Text>
+        {(!lab || !pastRuns) && <Badge variant="warning" label="Sample data" />}
+      </span>
       <Heading level={1} className="sr-only">Agent Lab</Heading>
       <button type="button" className="menu-open" aria-expanded={menu} aria-controls="nav-ring" onClick={() => setMenu(true)} title="Open the menu (N)">
         <Text type="label">Menu</Text><Kbd keys="N" />
