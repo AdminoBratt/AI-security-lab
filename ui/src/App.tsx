@@ -15,7 +15,7 @@ import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
 import {GO, HALT, InductionButton} from './InductionButton';
 import {Window} from './Window';
-import {send, useBags, useSandbox, useDataset, useForged, useLab, useMetrics, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
+import {send, useBags, useSandbox, useDataset, useForged, useHosted, useLab, useMetrics, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
 import {budgetFor, BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, NET_SAYS, ROLE, SAMPLE_FORGED, SAMPLE_SANDBOX, SAMPLE_HISTORY, SAMPLE_METRICS, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
 
 // One line in the Run log per audit event the bridge passes on.
@@ -129,6 +129,11 @@ export default function App() {
   const [bagNote, setBagNote] = useState<string | null>(null); // what the last save said
   const nets = useSandbox(open.includes('sandbox')) ?? SAMPLE_SANDBOX;
   const bags = useBags(`${open.includes('bag')}${bagNote}`);
+  const [hosting, setHosting] = useState({name: '', url: 'https://api.anthropic.com/v1', key: ''}); // the hosted model being added
+  const [hostNote, setHostNote] = useState<string | null>(null); // what the last save said
+  const savedHosted = useHosted(`${open.includes('character')}${hostNote}`); // null: no dev server to save to
+  const hosted = savedHosted ?? [];
+  const noKey = hosted.find((h) => h.name === model && !h.hasKey);
   const bagTools = [...TOOLS, ...(own ?? SAMPLE_FORGED).map((f) => ({name: f.name, slot: 'Proof' as Slot, what: f.what}))];
   const shownScores = scores ?? SAMPLE_METRICS;
   // The Transcript follows the run opened from History, else the live run, else the newest one.
@@ -136,7 +141,9 @@ export default function App() {
   const liveSteps = useTranscript(open.includes('transcript') ? traced : undefined, `${run}${lab?.events?.length}`);
   const steps: Step[] = liveSteps ?? RUN_SCRIPT.slice(0, pastRuns ? 0 : RUN_SCRIPT.length).flatMap((s) => [{who: 'model', text: '', calls: [s.tool]}, {who: s.tool, text: s.did}]);
 
-  const blocker = !socket
+  const blocker = noKey
+    ? `No API key saved for ${model}. Add your key in the Character window.`
+    : !socket
     ? 'Plug a drop-in into the Socket first.'
     : !inScope(socket)
       ? `${socket.target} is not in scope.yaml. Press Add to scope on it in the Socket first.`
@@ -189,8 +196,9 @@ export default function App() {
   // The models the lab really has (from the bridge), else the sample list.
   const choices = lab?.models?.length ? lab.models.map((m) => ({value: m.name, label: `${m.name}${m.gb ? ` · ${m.gb} GB` : ''} · budget ${budgetFor(m.name)}`}))
     : MODELS.map((m) => ({value: m.name, label: `${m.name} · budget ${m.budget}`}));
+  choices.push(...hosted.map((h) => ({value: h.name, label: `${h.name} · hosted${h.hasKey ? '' : ' · add your key'}`})));
   useEffect(() => {
-    if (lab?.models?.length && !lab.models.some((m) => m.name === model)) setModel(lab.models.some((m) => m.name === lab.model) ? lab.model : lab.models[0].name);
+    if (lab?.models?.length && !lab.models.some((m) => m.name === model) && !hosted.some((h) => h.name === model)) setModel(lab.models.some((m) => m.name === lab.model) ? lab.model : lab.models[0].name);
   }, [lab?.models?.length]);
   const over = equipped.size > budget;
   const flip = (name: string) =>
@@ -238,7 +246,19 @@ export default function App() {
         <div className="sheet-foot">
           <Selector label="Model" value={model} onChange={(v: string) => setModel(v)} options={choices} />
           {lab && !lab.models?.length && <Text type="supporting" color="secondary">Couldn’t list the models: is Ollama running? Pull one with docker compose exec ollama ollama pull qwen3:4b, then restart the bridge.</Text>}
+          {noKey && <Banner status="warning" title={`Add your key for ${model}`} description={`Below, type ${model} as the model id, paste your API key and save. Runs with this model wait until it has one.`} />}
           <Text type="supporting" color="secondary">Weights: base model, no adapter yet. Temperature 0.2. Plugged in: {socket?.name ?? "nothing"}.</Text>
+          <Text type="label">Add a hosted model</Text>
+          <Text type="supporting" color="secondary">A capable model on someone else’s servers, such as Claude. It is paid per use and sees what the agent sees. The key stays in hosted_models.json on this PC (never committed) and only the model gateway sends it.</Text>
+          <TextInput label="Model id" description="As the provider names it, e.g. claude-sonnet-5-5" value={hosting.name} onChange={(v) => setHosting({...hosting, name: v})} />
+          <TextInput label="Endpoint" type="url" description="OpenAI-compatible, https only. Claude: https://api.anthropic.com/v1" value={hosting.url} onChange={(v) => setHosting({...hosting, url: v})} />
+          <TextInput label="API key" type="password" autoComplete="off" description="Leave empty to keep the saved key" value={hosting.key} onChange={(v) => setHosting({...hosting, key: v})} />
+          <Button label="Save hosted model" variant="secondary" isDisabled={!savedHosted || !hosting.name.trim() || !hosting.url.trim()} onClick={async () => {
+            const r = await send('hosted', hosting);
+            setHostNote(r.ok ? `Saved ${hosting.name.trim()}. Pick it in Model above.` : `Not saved: ${(await r.json().catch(() => ({}))).error ?? r.status}`);
+            if (r.ok) { setModel(hosting.name.trim()); setHosting({...hosting, key: ''}); }
+          }} />
+          {hostNote && <Text type="supporting" color="secondary">{hostNote}</Text>}
         </div>
       </>),
     bag: win('bag', 'Bag', 'B', 620, <>
