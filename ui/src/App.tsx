@@ -1,7 +1,6 @@
 import {useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {Text} from '@astryxdesign/core/Text';
 import {Heading} from '@astryxdesign/core/Heading';
-import {Badge} from '@astryxdesign/core/Badge';
 import {StatusDot} from '@astryxdesign/core/StatusDot';
 import {ProgressBar} from '@astryxdesign/core/ProgressBar';
 import {Selector} from '@astryxdesign/core/Selector';
@@ -526,13 +525,14 @@ export default function App() {
             <div className="dropin-orb"><GradientOrb hue={140} still={still} /></div>
           </>}
         </div>
-        <Text type="label" color="secondary">{socket ? `${socket.name} plugged in` : 'Socket empty'}</Text>
-        <Text type="supporting" color="secondary">{socket ? `Win check: ${socket.win}` : 'Plug in a drop-in to give the agent something to attack.'}</Text>
+        {socket && <>
+          <Text type="label" color="secondary">{socket.name} plugged in</Text>
+          <Text type="supporting" color="secondary">Win check: {socket.win}</Text>
+        </>}
       </div>
 
       <span className="arena-status">
         <StatusDot variant={lab ? 'success' : 'neutral'} label={lab ? 'Sandbox online' : 'Sandbox offline'} /><Text type="label">{lab ? 'Sandbox online' : 'Sandbox offline'}</Text>
-        {(!lab || !pastRuns) && <Badge variant="warning" label="Sample data" />}
       </span>
       <Heading level={1} className="sr-only">Agent Lab</Heading>
       <button type="button" className="menu-open" aria-expanded={menu} aria-controls="nav-ring" onClick={() => setMenu(true)} title="Open the menu (N)">

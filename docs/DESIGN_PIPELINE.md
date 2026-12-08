@@ -63,7 +63,7 @@ docker compose exec toolbox python -m agent.ui_bridge   # leave it running
 cd ui && npm run dev
 ```
 
-The top left corner then says "Sandbox online" (green dot) and the "Sample data" badge disappears: Start runs the real
+The top left corner then says "Sandbox online" (green dot): Start runs the real
 agent with the tools equipped on the Character and the model picked there (the Character lists the
 models Ollama really has, with their size; restart the bridge after pulling a new one), the approval card
 answers the agent's ask-first questions, Stop kills the run, and Report shows the scoreboard proof
