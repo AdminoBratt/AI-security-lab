@@ -100,13 +100,15 @@ sample run.
 - **The Bag** uses the pick [Dark Grid](https://21st.dev/@lyanchouss/components/dark-grid) (21st id 8712,
   fetched 2026-12-07): two columns of cards with an icon box, the tool's name, its slot or "Equipped",
   a line on what it does, and on hover a soft sheen and four glowing corner marks (`.bag-cell`).
+- **Start and Stop** in the Run window use the pick [Induction Button](https://21st.dev/@mengto/components/induction-button)
+  (21st id 25592, fetched 2026-12-08): electric arcs crawl around the edge, thicken on hover and flash on press;
+  cyan for Start, red for Stop (`ui/src/InductionButton.tsx`, its button shader kept, the demo page around it dropped).
 - **Waiting to be fetched** (2 fetches a day; each thread fetches what the quota allows, then
   removes its row here):
 
   | Pick | 21st id | Where it goes |
   | --- | --- | --- |
   | [Tooltip](https://21st.dev/@originui/components/tooltip) | 206 | Hover cards for Bag items and gear slots (replaces the plain `title` text) |
-  | [Induction Button](https://21st.dev/@mengto/components/induction-button) | 25592 | Start and Stop in the Run window |
 - `astryx init` wrote its guide to `ui/AGENTS.md`; it points agents at the Astryx CLI.
 - Window frames, the bag cards and the menu ring are custom-built around Astryx components, because
   Astryx has no game window. `astryx doctor` warns about those raw elements; that is expected.

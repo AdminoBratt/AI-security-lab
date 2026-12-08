@@ -216,7 +216,7 @@ parallel in the cloud, while the backend runs happen on the HOME PC ([[2026-12-0
 checklist below. The first PoC run ([[2026-12-07-home-pc-poc-run]]) proved the chain from run to
 trained adapter on the CPU; `qwen3:4b` proved no breach, and Ollama needs a GGUF conversion to load
 the trained model. Everything that runs without a model is built and merged. The screen (M7) is done
-except two look picks (Tooltip, Induction Button, scheduled for 2026-12-08) and the last items
+except one look pick (Tooltip; Induction Button done 2026-12-08, [[2026-12-08-induction-button]]) and the last items
 (scheduling, weights view), which wait for the backend: on 2026-12-07 it gained the Forge for own
 tools, the real model list, Add to scope for my own projects, saved bags and the Sandbox window
 ([[2026-12-07-forge-own-tools]], [[2026-12-07-real-model-list]], [[2026-12-07-socket-scope-command]],
