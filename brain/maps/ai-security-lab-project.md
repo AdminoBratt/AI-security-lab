@@ -49,6 +49,8 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-08: **Windows unfold from their centre instead of a Tooltip pick.** The Tooltip pick is
+  dropped; opening and closing get the Center Morph Modal motion ([[2026-12-08-window-unfold]]).
 - 2026-12-07: The PoC trains on the seed tasks when no run proved a breach; the pipeline is proven
   first, the model later. CPU training takes under a minute on the PoC set; Ollama 0.6.8 needs a GGUF
   conversion for Qwen3 ([[2026-12-07-home-pc-poc-run]])
@@ -205,6 +207,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-08-window-unfold]]
 - [[2026-12-08-induction-button]]
 - [[2026-12-07-home-pc-poc-run]]
 - [[2026-12-07-cpu-setup-guide]]

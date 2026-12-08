@@ -1,4 +1,5 @@
 // A game-style window: drag it by its title bar, click to bring it forward, close with the button or Esc.
+// It unfolds from its centre when opened and folds back into it when closed (Admino's pick, see hud.css).
 import {useRef, type ReactNode} from 'react';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Kbd} from '@astryxdesign/core/Kbd';
@@ -14,18 +15,21 @@ type Props = {
   onMove: (p: {x: number; y: number}) => void;
   onFocus: () => void;
   onClose: () => void;
+  folding: boolean; // closing: play the fold, then onFolded removes it
+  onFolded: () => void;
   children: ReactNode;
 };
 
-export function Window({title, hotkey, pos, z, width, onMove, onFocus, onClose, children}: Props) {
+export function Window({title, hotkey, pos, z, width, onMove, onFocus, onClose, folding, onFolded, children}: Props) {
   const grab = useRef<{dx: number; dy: number} | null>(null);
   return (
     <section
-      className="panel"
+      className={folding ? 'panel folding' : 'panel'}
       role="dialog"
       aria-label={title}
       style={{left: pos.x, top: pos.y, zIndex: z, width}}
-      onPointerDown={onFocus}
+      onPointerDown={folding ? undefined : onFocus}
+      onAnimationEnd={(e) => folding && e.target === e.currentTarget && onFolded()}
     >
       <div className="panel-glow" aria-hidden="true" />
       <header

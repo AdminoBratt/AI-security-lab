@@ -42,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-08-window-unfold]]: windows unfold from their centre, replacing the Tooltip pick
 - [[2026-12-08-induction-button]]: Start and Stop get my Induction Button pick
 - [[2026-12-07-home-pc-poc-run]]: first PoC run on the HOME PC; run to trained adapter works, Ollama needs GGUF
 - [[2026-12-07-cpu-setup-guide]]: the home PC setup guide runs everything on the CPU, no NVIDIA steps
