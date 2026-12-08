@@ -44,7 +44,7 @@ export function Window({title, hotkey, pos, z, width, onMove, onFocus, onClose, 
           // Keep the title bar on screen so a window can always be grabbed again.
           onMove({
             x: Math.min(Math.max(e.clientX - grab.current.dx, 60 - width), innerWidth - 60),
-            y: Math.min(Math.max(e.clientY - grab.current.dy, 48), innerHeight - 40),
+            y: Math.min(Math.max(e.clientY - grab.current.dy, 0), innerHeight - 40),
           });
         }}
         onPointerUp={() => (grab.current = null)}

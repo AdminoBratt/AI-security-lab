@@ -32,7 +32,6 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 type WinId = 'character' | 'bag' | 'forge' | 'socket' | 'run' | 'report' | 'history' | 'transcript' | 'train' | 'metrics' | 'sandbox';
 const START = {character: {x: 120, y: 90}, bag: {x: 700, y: 120}, forge: {x: 640, y: 90}, socket: {x: 160, y: 80}, run: {x: 760, y: 90}, report: {x: 300, y: 110}, history: {x: 420, y: 140}, transcript: {x: 860, y: 100}, train: {x: 620, y: 140}, metrics: {x: 520, y: 120}, sandbox: {x: 380, y: 100}};
 type RunState = 'idle' | 'running' | 'paused' | 'asking' | 'done' | 'stopped' | 'error';
-const RUN_LABEL: Record<RunState, string> = {idle: 'idle', running: 'running', paused: 'paused', asking: 'waiting for you', done: 'finished', stopped: 'stopped', error: 'failed'};
 
 export default function App() {
   const [open, setOpen] = useState<WinId[]>([]); // last = in front
@@ -529,20 +528,16 @@ export default function App() {
         </div>
         <Text type="label" color="secondary">{socket ? `${socket.name} plugged in` : 'Socket empty'}</Text>
         <Text type="supporting" color="secondary">{socket ? `Win check: ${socket.win}` : 'Plug in a drop-in to give the agent something to attack.'}</Text>
+        <span className="arena-status">
+          <StatusDot variant={lab ? 'success' : 'neutral'} label={lab ? 'Sandbox online' : 'Sandbox offline'} /><Text type="label">{lab ? 'Sandbox online' : 'Sandbox offline'}</Text>
+          {(!lab || !pastRuns) && <Badge variant="warning" label="Sample data" />}
+        </span>
       </div>
 
-      <header className="topbar">
-        <button type="button" className="menu-open" aria-expanded={menu} aria-controls="nav-ring" onClick={() => setMenu(true)} title="Open the menu (N)">
-          <Text type="label">Menu</Text><Kbd keys="N" />
-        </button>
-        <Heading level={1}>Agent Lab</Heading>
-        <span className="chip"><StatusDot variant={lab ? 'success' : 'neutral'} label={lab ? 'Sandbox online' : 'Sandbox offline'} /><Text type="label">{lab ? 'Sandbox online' : 'Sandbox offline'}</Text></span>
-        <span className="chip"><StatusDot variant="success" label="Scope guard on" /><Text type="label">Scope guard on</Text></span>
-        <span className="chip"><Text type="label" color="secondary">Socket</Text><Text type="label">{socket?.name ?? 'empty'}</Text></span>
-        <span className="chip"><Text type="label" color="secondary">Model</Text><Text type="label">{model}</Text></span>
-        <span className="chip"><Text type="label" color="secondary">Run</Text><Text type="label">{RUN_LABEL[run]}</Text></span>
-        {(!lab || !pastRuns) && <Badge variant="warning" label="Sample data" />}
-      </header>
+      <Heading level={1} className="sr-only">Agent Lab</Heading>
+      <button type="button" className="menu-open" aria-expanded={menu} aria-controls="nav-ring" onClick={() => setMenu(true)} title="Open the menu (N)">
+        <Text type="label">Menu</Text><Kbd keys="N" />
+      </button>
 
       {/* Admino's 21st pick "Circular Navigation Bar" (kaif-ui): the windows on a ring, close in the middle. */}
       {menu && (
