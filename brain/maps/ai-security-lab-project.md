@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-12-07
+updated: 2026-12-08
 status: growing
 ---
 
@@ -49,6 +49,9 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-08: **A hosted model is a button.** A hosted model (Claude's API or any OpenAI-compatible one) is added and picked in the
+  Character window; its key lives in the gitignored `hosted_models.json` and only a model gateway
+  uses it, so the agent stays without internet ([[2026-12-08-hosted-models]])
 - 2026-12-08: **Windows unfold from their centre instead of a Tooltip pick.** The Tooltip pick is
   dropped; opening and closing get the Center Morph Modal motion ([[2026-12-08-window-unfold]]).
 - 2026-12-07: The PoC trains on the seed tasks when no run proved a breach; the pipeline is proven
@@ -207,6 +210,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-08-hosted-models]]
 - [[2026-12-08-window-unfold]]
 - [[2026-12-08-induction-button]]
 - [[2026-12-07-home-pc-poc-run]]

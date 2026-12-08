@@ -25,6 +25,7 @@ import requests
 import yaml
 
 from .model_config import load as load_model_config
+from .model_gateway import PORT, hosted
 from .scope import Scope
 from .tools import TOOLS, forged_tool
 
@@ -86,8 +87,12 @@ def agent_cmd(req: dict) -> list[str]:
     loadout.write_text(yaml.safe_dump({"tools": tools}), encoding="utf-8")
     cmd = [sys.executable, "-m", "agent", "--loadout", str(loadout)]
     model = str(req.get("model") or "")
-    if re.fullmatch(r"\w[\w.:/-]{0,79}", model):  # an ollama model name, never a flag
+    if re.fullmatch(r"\w[\w.:/-]{0,79}", model):  # a model name, never a flag
         cmd += ["--model", model]
+        if model in hosted():  # a hosted model is reached through the gateway, which holds its key
+            if not str(hosted()[model].get("key") or "").strip():
+                raise ValueError(f"No API key saved for {model}. Add your key in the Character window.")
+            cmd += ["--backend", "openai", "--base-url", f"http://model-gateway:{PORT}"]
     task = str(req.get("task") or "")[:2000]
     return cmd + ["--task", task] if task else cmd
 

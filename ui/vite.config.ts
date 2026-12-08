@@ -130,6 +130,30 @@ function sandbox() {
   return Object.entries(nets).map(([name, n]) => ({name, ...n}));
 }
 
+// Hosted models (agent/model_gateway.py): saved in the gitignored hosted_models.json. The screen never gets a key back,
+// only whether one is saved. Same rules as the gateway: a name that can't be a flag, and an https endpoint.
+const HOSTED = `${LAB}hosted_models.json`;
+type Hosted = {name: string; url: string; key: string};
+const hostedRows = (): Hosted[] => {
+  try {
+    const rows = JSON.parse(read(HOSTED) ?? '[]');
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+};
+const hosted = () => hostedRows().map(({name, url, key}) => ({name, url, hasKey: !!String(key ?? '').trim()}));
+function saveHosted(msg: {name?: unknown; url?: unknown; key?: unknown}) {
+  const name = String(msg.name ?? '').trim(), url = String(msg.url ?? '').trim().replace(/\/+$/, ''), key = String(msg.key ?? '').trim();
+  if (!/^\w[\w.:/-]{0,79}$/.test(name)) throw new Error('name: the model id the provider uses, e.g. claude-sonnet-5-5');
+  if (!/^https:\/\/[\w.-]+(:\d+)?(\/[\w.~/-]*)?$/.test(url)) throw new Error('endpoint: an https:// address, e.g. https://api.anthropic.com/v1');
+  if (/\s/.test(key) || key.length > 500) throw new Error('the key has spaces or is too long: paste it again');
+  const rows = hostedRows();
+  const old = rows.find((r) => r.name === name);
+  const row = {name, url, key: key || old?.key || ''}; // an empty key field keeps the saved key
+  writeFileSync(HOSTED, JSON.stringify([...rows.filter((r) => r !== old), row], null, 2), {mode: 0o600});
+}
+
 const dataset = () => ({train: rows('train.jsonl'), test: rows('test.jsonl')});
 
 function api(req: IncomingMessage, res: ServerResponse) {
@@ -145,6 +169,7 @@ function api(req: IncomingMessage, res: ServerResponse) {
   if (req.method === 'GET' && req.url === '/forged') return send(200, forged());
   if (req.method === 'GET' && req.url === '/bags') return send(200, bags());
   if (req.method === 'GET' && req.url === '/sandbox') return send(200, sandbox());
+  if (req.method === 'GET' && req.url === '/hosted') return send(200, hosted());
   const report = req.method === 'GET' && req.url?.match(/^\/report\?id=([\w-]+)$/); // ids only, never a path
   if (report) return send(200, {report: read(`${LAB}reports/report-${report[1]}.md`)});
   const steps = req.method === 'GET' && req.url?.match(/^\/transcript\?id=([\w-]+)$/);
@@ -164,6 +189,7 @@ function api(req: IncomingMessage, res: ServerResponse) {
       else if (req.url === '/scope') writeFileSync(`${BOX}scope.json`, JSON.stringify({name: msg.name, url: msg.url, own: msg.own})); // the bridge checks it
       else if (req.url === '/forge') forge(msg);
       else if (req.url === '/bag') saveBag(msg);
+      else if (req.url === '/hosted') saveHosted(msg);
       else return send(404, {error: 'unknown'});
       send(200, {ok: true});
     } catch (e) {
