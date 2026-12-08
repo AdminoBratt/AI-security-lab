@@ -61,21 +61,23 @@ export default function App() {
   const [step, setStep] = useState(0); // steps finished
   const [allowed, setAllowed] = useState<boolean | null>(null); // the answer to the risky-step card
 
-  const toggle = (id: WinId) => setOpen((o) => (o.at(-1) === id ? o.filter((w) => w !== id) : [...o.filter((w) => w !== id), id]));
-  const front = (id: WinId) => setOpen((o) => [...o.filter((w) => w !== id), id]);
-  const close = (id: WinId) => setOpen((o) => o.filter((w) => w !== id));
+  const [folding, setFolding] = useState<WinId[]>([]); // windows playing their fold-away before they go
+  const front = (id: WinId) => { setFolding((f) => f.filter((w) => w !== id)); setOpen((o) => [...o.filter((w) => w !== id), id]); };
+  const close = (id: WinId) => setFolding((f) => (f.includes(id) ? f : [...f, id]));
+  const gone = (id: WinId) => { setFolding((f) => f.filter((w) => w !== id)); setOpen((o) => o.filter((w) => w !== id)); };
+  const toggle = (id: WinId) => (open.at(-1) === id && !folding.includes(id) ? close(id) : front(id));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input, textarea, [role="listbox"]')) return;
-      if (e.key === 'Escape') return menu ? setMenu(false) : setOpen((o) => o.slice(0, -1));
+      if (e.key === 'Escape') return menu ? setMenu(false) : open.length > 0 && close(open.at(-1)!);
       if (e.key.toUpperCase() === 'N') return setMenu((m) => !m);
       const item = MENU.find((m) => m.key === e.key.toUpperCase() && BUILT.has(m.id));
       if (item) toggle(item.id as WinId);
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [menu]);
+  }, [menu, open, folding]);
 
   // The window glow (Spotlight Card) follows the pointer: publish its position as CSS variables.
   useEffect(() => {
@@ -215,7 +217,8 @@ export default function App() {
 
   const win = (id: WinId, title: string, hotkey: string, width: number, body: ReactNode) => (
     <Window key={id} title={title} hotkey={hotkey} width={width} pos={pos[id]} z={10 + open.indexOf(id)}
-      onMove={(p) => setPos((o) => ({...o, [id]: p}))} onFocus={() => front(id)} onClose={() => close(id)}>
+      onMove={(p) => setPos((o) => ({...o, [id]: p}))} onFocus={() => front(id)} onClose={() => close(id)}
+      folding={folding.includes(id)} onFolded={() => gone(id)}>
       {body}
     </Window>
   );
