@@ -13,6 +13,7 @@ import {TextArea} from '@astryxdesign/core/TextArea';
 import {Banner} from '@astryxdesign/core/Banner';
 import {ParticleGalaxy} from './ParticleGalaxy';
 import {GradientOrb} from './GradientOrb';
+import {GO, HALT, InductionButton} from './InductionButton';
 import {Window} from './Window';
 import {send, useBags, useSandbox, useDataset, useForged, useLab, useMetrics, useRuns, useTranscript, type LabEvent, type PastRun, type Step} from './lab';
 import {budgetFor, BUILT, DROPINS, FIX, FLAGGED, MENU, MODELS, RUN_SCRIPT, NET_SAYS, ROLE, SAMPLE_FORGED, SAMPLE_SANDBOX, SAMPLE_HISTORY, SAMPLE_METRICS, SCOPE, SLOTS, TOOLS, TRAIN_STEPS, type DropIn, type Slot} from './data';
@@ -338,9 +339,10 @@ export default function App() {
           : run === 'running' || run === 'asking'
           ? <Button label="Pause" variant="secondary" isDisabled={run === 'asking'} onClick={() => setRun('paused')} />
           : run === 'paused'
-            ? <Button label="Resume" variant="primary" onClick={() => setRun('running')} />
-            : <Button label={run === 'idle' ? 'Start' : 'Run again'} variant="primary" isDisabled={!!blocker} onClick={start} />}
-        <Button label="Stop" variant="destructive" isDisabled={!['running', 'paused', 'asking'].includes(run)} onClick={stop} />
+            ? <InductionButton label="Resume" tint={GO} still={still} onClick={() => setRun('running')} />
+            : <InductionButton label={run === 'idle' ? 'Start' : 'Run again'} tint={GO} still={still} disabled={!!blocker} onClick={start} />}
+        {/* Admino's 21st pick "Induction Button": arcs on the edge, a flash on press. */}
+        <InductionButton label="Stop" tint={HALT} still={still} disabled={!['running', 'paused', 'asking'].includes(run)} onClick={stop} />
       </div>
       {blocker && run === 'idle' && <Text type="supporting" color="secondary">{blocker}</Text>}
       {run === 'asking' && lab && (
