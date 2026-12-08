@@ -59,8 +59,8 @@ Newest first. Each links to the log where it was made.
   stranger must never reach; a breach is proven only when the app itself hands it to the agent, before
   the model ever wrote it. One shape covers reading other users' data, reaching admin pages and
   reading server files; changes the agent makes (writes) aren't covered yet ([[2026-12-08-breach-referee]]).
-- 2026-12-08: **Menu button at the bottom centre, no top bar.** The sandbox online/offline line and the
-  "Sample data" badge moved to the top left corner ([[2026-12-08-menu-bottom-no-top-bar]]).
+- 2026-12-08: **Menu button at the bottom centre, no top bar.** The sandbox online/offline line moved to
+  the top left corner (green dot when online); the "Sample data" badge and empty-socket text are gone ([[2026-12-08-menu-bottom-no-top-bar]]).
 - 2026-12-08: **Windows unfold from their centre instead of a Tooltip pick.** The Tooltip pick is
   dropped; opening and closing get the Center Morph Modal motion ([[2026-12-08-window-unfold]]).
 - 2026-12-07: The PoC trains on the seed tasks when no run proved a breach; the pipeline is proven
