@@ -18,10 +18,10 @@ from __future__ import annotations
 import json
 import re
 import sys
-import urllib.error
-import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+import requests
 
 HOSTED = Path("hosted_models.json")  # relative to the repo, which every container mounts at its workdir
 PORT = 8890
@@ -67,15 +67,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._error(400, f"{name}: the endpoint must be an https:// address, got {url!r}")
         if not key:
             return self._error(401, f"No API key saved for {name}. Add your key in the Character window.")
-        req = urllib.request.Request(url.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(), method="POST",
-                                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
-        try:
-            with urllib.request.urlopen(req, timeout=900) as resp:
-                return self._say(resp.status, resp.read())
-        except urllib.error.HTTPError as exc:  # the provider's own answer (bad key, no credit, ...) goes back as is
-            return self._say(exc.code, exc.read())
-        except (urllib.error.URLError, OSError) as exc:
-            return self._error(502, f"cannot reach {url}: {getattr(exc, 'reason', exc)}")
+        try:  # the provider's own answer, error or not (bad key, no credit, ...), goes back as is
+            resp = requests.post(url.rstrip("/") + "/chat/completions", json=body, timeout=900,
+                                 headers={"Authorization": f"Bearer {key}"})
+        except requests.RequestException as exc:
+            return self._error(502, f"cannot reach {url}: {type(exc).__name__}")
+        return self._say(resp.status_code, resp.content)
 
 
 def main(argv: list[str] | None = None) -> int:
