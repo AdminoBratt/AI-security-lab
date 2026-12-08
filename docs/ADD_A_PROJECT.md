@@ -7,6 +7,30 @@ apply to every project automatically, so you never lower the safety bar to add o
 > You still only test what you own. The helper makes you confirm ownership, and public internet
 > addresses are refused. Put code you don't own nowhere near this.
 
+## The quick loop, from the screen
+
+The main use of the lab: point the agent at your own app and see if it can break in. No commands
+after step 1.
+
+1. **Start the lab** on the HOME PC: `docker compose up -d --build`, then the screen
+   (`docker compose exec toolbox python -m agent.ui_bridge`, and in a second window
+   `cd ui && npm run dev`).
+2. **Character (C): pick the brain.** A local model, or a hosted one such as Claude's API: paste
+   your API key and press **Save hosted model** ([MODEL_SETUP.md](MODEL_SETUP.md#using-a-hosted-model-claudes-api-or-any-openai-compatible-one)).
+3. **Socket (S): put your app in scope.** Add it as a drop-in with its address, type "I own this",
+   then press **Add to scope** on it.
+4. **Socket (S): make a secret marker.** Press **Make one** and plant the marker where a stranger
+   must never reach (see the referee section below).
+5. **Bag (B): equip `web-breach`.**
+6. **Run (R): Start.** Optionally type a goal first ("get into another user's account"). Watch the
+   steps in the Transcript (L).
+7. **Report (P): read the verdict.** A **proven breach** means your marker came back through the app;
+   anything else is a flagged warning that doesn't count.
+8. **History (H): compare runs**, proven breaches per run and per model.
+
+What a clean pass means: nothing this agent knew to try got through. That's confidence, not proof
+the app is airtight, and a stronger brain finds more than a weak one.
+
 ## The one command
 
 ```bash
