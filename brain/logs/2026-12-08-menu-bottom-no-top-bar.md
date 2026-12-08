@@ -23,6 +23,9 @@ Move the Menu button to the lower centre of the screen and remove the top bar.
   is grey when the sandbox is offline and green when it's online. The rest is already
   shown elsewhere: the socket in the arena, the model in the Character window, the run state in
   the Run window. "Scope guard on" was always on (it can't be switched off), so it was dropped.
+- The **item boxes** inside the windows (Character slots, Bag cards, the rows in Socket, History and
+  Sandbox) now use the same Spotlight Card frame as the windows: a faint tint and an edge that
+  lights up near the pointer. The Bag's old hover sheen and corner marks are gone.
 - Windows can now be dragged right up to the top edge, since no bar sits there any more.
 
 ## Decisions (and why)
