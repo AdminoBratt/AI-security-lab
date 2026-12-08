@@ -40,6 +40,7 @@ flowchart LR
   end
   pproxy -->|in scope only| targets
   gateway -->|https, saved endpoints only, adds the key| hostedapi(["Hosted model<br/>e.g. Claude's API"])
+  referee[("Referee<br/>referees/ + agent/referee.py")] -.->|secret markers, never shown to the model| agent
   agent --> audit[("Audit log<br/>runs/")]
   agent --> reports[("Reports<br/>reports/")]
   reports --> evalbox["Benchmark<br/>eval/"]
@@ -69,9 +70,10 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Tool runner and tools | `agent/tools.py`, `toolbox/` | Runs http requests and a cookie-keeping browse session, port scans, nuclei, a hidden-path finder, sqlmap, semgrep and a scoreboard check inside the toolbox container, with rate limits | Targets |
 | Loadouts and MCP plug | `loadouts/*.yaml`, `--loadout`, `agent/mcp.py` | The agent's bag of tools for one job (e.g. web breach, code review); delete a line to take a tool out. Without one it carries every built-in tool. The Bag window can equip a saved bag and save what's equipped as a new file. A bag can name forged tools too: my own tool as one Python file in `loadouts/forged/` (made in the Forge window or by hand), whose script runs in the prover like `run_python`, so the same network lock holds. A bag can also borrow tools from an MCP server started inside the sandbox; each such call asks me first. Only decides what the agent sees, never what it may touch | Tool runner |
 | Proof sandbox | `prover` and `proof-proxy` services, `agent/prover.py`, `agent/proof_proxy.py` | Runs the model's Python proof scripts in their own container, handed over through the `proof-queue` volume. That container sits alone on the internal `proof` network with the scope proxy, which forwards a request only if `scope.yaml` allows it. No `y` needed; keeps each script in `runs/<run-id>/proofs/` | Targets, through the proxy |
-| Audit log | `agent/audit.py` → `runs/<run-id>/` | Records every model message and tool call; saves the transcript, the tool list the model saw, and the scoreboard proof | Training (only runs with a proof become examples) |
+| Breach referee | `agent/referee.py`, `referees/`, `--referee` | The win check for my own apps, which have no scoreboard. A referee file lists wins, each with a secret marker I plant in the running app where a stranger must never reach. A win is proven only when its marker first appears in what a target-facing tool got back from the app (not in anything the model wrote or was told, not from reading code or an MCP tool). The Socket window's **Make one** button makes a marker for my own drop-in and the bridge writes it to `runs/ui/referee.yaml`. `referees/*.yaml` stay local; only `referees/example.yaml` is shared | Agent run, audit log |
+| Audit log | `agent/audit.py` → `runs/<run-id>/` | Records every model message and tool call; saves the transcript, the tool list the model saw, and the win check's proof (the scoreboard, or the referee) | Training (only runs with a proof become examples) |
 | Targets | `juice-shop`, `dvwa`, `targets/`, `code/` | Practice apps, plus copies of my own projects added with `scripts/add_target.py` | Attacked by tools |
-| Reports | `reports/` | Proven breaches (challenges newly solved on the Juice Shop scoreboard), then the model's unverified summary and findings | Me, benchmark |
+| Reports | `reports/` | Proven breaches (what the win check proved: challenges newly solved on the Juice Shop scoreboard, or my app's referee wins), then the model's unverified summary and findings | Me, benchmark |
 | Benchmark | `eval/` | Scores a run against known bugs, so training is measured | Reports |
 | Training | `training/` | Keeps only proven-breach runs, writes them as chat rows with tool calls, and fine-tunes a LoRA adapter: `train_cpu.py` on any CPU, `train_qlora.py` on an NVIDIA GPU | Produces an adapter, a merged model folder or a GGUF for Ollama |
 | CI scanners + merge gate | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push; on every PR, also checks the description has the ponytail and cleanup lines. Tests include the brain check and a leftover scan (stray to-do markers, malformed `shortcut:` comments). Red checks would lock the merge button only with a branch rule, which a free private repo doesn't get | GitHub |
@@ -91,7 +93,10 @@ and the **network** is the room's walls. Everything the tester does is written d
   reaches out, only to the endpoints in `hosted_models.json`, and only it holds the key.
 - **Target content is data, not instructions.** Pages and code the agent reads can try to trick
   the model, which is why the locks live outside the model.
-- **Private stays local.** `runs/`, `reports/`, `code/`, `scope.d/*.yaml`, `targets/*.compose.yml`,
+- **The model never grades its own homework.** Only the win check decides a breach: the Juice Shop
+  scoreboard, or my app's referee, whose secret markers never reach the model and count only when
+  the app itself hands them over.
+- **Private stays local.** `runs/`, `reports/`, `code/`, `scope.d/*.yaml`, `targets/*.compose.yml`, `referees/*.yaml`,
   training outputs and `brain/sources/raw/` are gitignored.
 - **The interface never goes around the locks.** The screen starts runs through the UI bridge,
   which runs the same `python -m agent` as the command line, so the scope guard checks every
@@ -109,16 +114,18 @@ and the **network** is the room's walls. Everything the tester does is written d
    the screen is asked through the model gateway instead.
 2. The agent sends the scope and the goal to the model.
 3. The model asks for a tool; the scope guard checks it; the tool runs; the result goes back. If the
-   model stops while the scoreboard shows nothing newly solved, it is sent back to work (3 times at most).
-4. The agent reads the Juice Shop scoreboard before and after (through the scope guard); only newly
-   solved breach challenges count as proven. The report goes to `reports/`, every step to `runs/`.
-5. `eval/score.py` grades the run. `training/prepare_dataset.py` turns only the runs with a scoreboard
+   model stops while the win check shows nothing proven, it is sent back to work (3 times at most).
+4. The win check decides what is proven. On Juice Shop the agent reads the scoreboard before and after
+   (through the scope guard); only newly solved breach challenges count. On my own app (`--referee`,
+   or a marker set in the Socket) only the referee's markers that came back from the app count. The report goes to `reports/`, every step to `runs/`.
+5. `eval/score.py` grades the run. `training/prepare_dataset.py` turns only the runs with a win-check
    proof into `training/data/*.jsonl`, which `training/train_cpu.py` (any PC) or
    `training/train_qlora.py` (NVIDIA GPU) trains on.
 
 ## Logs
 
 - [[2026-12-08-hosted-models]]: a hosted model (e.g. Claude) picked from the Character window, through a gateway
+- [[2026-12-08-breach-referee]]: a referee of secret markers proves breaches on my own apps
 - [[2026-12-07-keep-going]]: a model that quits early is sent back to work
 - [[2026-12-07-sandbox-window]]: the screen draws the networks from the compose files
 - [[2026-12-07-saved-bags]]: the Bag saves and equips bags from the screen

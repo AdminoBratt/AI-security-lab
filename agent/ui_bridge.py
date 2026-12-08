@@ -24,6 +24,7 @@ from pathlib import Path
 import requests
 import yaml
 
+from . import referee
 from .model_config import load as load_model_config
 from .model_gateway import PORT, hosted
 from .scope import Scope
@@ -93,6 +94,11 @@ def agent_cmd(req: dict) -> list[str]:
             if not str(hosted()[model].get("key") or "").strip():
                 raise ValueError(f"No API key saved for {model}. Add your key in the Character window.")
             cmd += ["--backend", "openai", "--base-url", f"http://model-gateway:{PORT}"]
+    if req.get("referee"):  # my own app's win check from the Socket; referee.load rejects a bad marker
+        path = BOX / "referee.yaml"
+        path.write_text(yaml.safe_dump({"wins": req["referee"]}), encoding="utf-8")
+        referee.load(path)
+        cmd += ["--referee", str(path)]
     task = str(req.get("task") or "")[:2000]
     return cmd + ["--task", task] if task else cmd
 

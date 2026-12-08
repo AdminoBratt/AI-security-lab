@@ -108,3 +108,11 @@ def test_installed_models_from_ollama_or_nothing(monkeypatch):
         raise ui_bridge.requests.ConnectionError("no server")
     monkeypatch.setattr(ui_bridge.requests, "get", down)
     assert ui_bridge.installed_models(ModelConfig()) == []
+
+
+def test_socket_marker_becomes_the_runs_referee(box):
+    cmd = ui_bridge.agent_cmd({"tools": ["browse"], "referee": [{"name": "Read bob's note", "marker": "CANARY-0123456789abcdef"}]})
+    assert cmd[cmd.index("--referee") + 1] == str(box / "referee.yaml")
+    assert "CANARY" not in " ".join(cmd)  # the marker stays out of the agent's task
+    with pytest.raises(ValueError):
+        ui_bridge.agent_cmd({"tools": ["browse"], "referee": [{"name": "x", "marker": "guessable"}]})

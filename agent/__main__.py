@@ -10,6 +10,7 @@ import json
 import sys
 
 from .agent import Agent, juice_shop_solved, write_report
+from . import referee
 from .audit import AuditLog
 from .llm import LLMClient
 from .model_config import load as load_model_config
@@ -39,6 +40,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--backend", default=None, choices=("ollama", "openai"), help="one-off override of the server kind")
     p.add_argument("--loadout", default=None,
                    help="the agent's bag of tools for this job, e.g. loadouts/web-breach.yaml (default: every tool)")
+    p.add_argument("--referee", default=None,
+                   help="my app's win check, e.g. referees/myapp.yaml (default: the Juice Shop scoreboard)")
     p.add_argument("--auto-deny", action="store_true", help="deny every action that needs approval")
     p.add_argument("--auto-approve", action="store_true",
                    help="approve risky actions without asking (only in a throwaway lab)")
@@ -57,12 +60,20 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"Run {audit.run_id} | project {scope.project} | model {model_cfg.name} ({model_cfg.backend}, "
           f"context {model_cfg.context_size})")
-    before = juice_shop_solved(scope)
-    agent = Agent(scope, LLMClient(model_cfg), runner, audit, nudges=3,
-                  proven=lambda: before is not None and bool((juice_shop_solved(scope) or before) - before))
-    summary = agent.run(a.task)
-    after = juice_shop_solved(scope)
-    proven = sorted(after - before) if before is not None and after is not None else None
+    llm = LLMClient(model_cfg)
+    if a.referee:  # my own app: secret markers the agent can only get by breaking in
+        wins = referee.load(a.referee)
+        kinds = {t.name: t.kind for t in runner.tools.values()}
+        agent = Agent(scope, llm, runner, audit, nudges=3, proven=lambda: bool(referee.judge(wins, agent.messages, kinds)))
+        summary = agent.run(a.task)
+        proven = referee.judge(wins, agent.messages, kinds)
+    else:  # Juice Shop: challenges newly solved on its own scoreboard
+        before = juice_shop_solved(scope)
+        agent = Agent(scope, llm, runner, audit, nudges=3,
+                      proven=lambda: before is not None and bool((juice_shop_solved(scope) or before) - before))
+        summary = agent.run(a.task)
+        after = juice_shop_solved(scope)
+        proven = sorted(after - before) if before is not None and after is not None else None
     audit.event("proof", scoreboard_readable=proven is not None, newly_solved=proven or [])
     report = write_report(scope, runner.findings, summary, "reports", audit.run_id, proven=proven)
     print(f"\nDone. {len(proven or [])} proven breaches, {len(runner.findings)} unverified findings. "

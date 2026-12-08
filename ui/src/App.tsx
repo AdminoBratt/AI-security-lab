@@ -23,7 +23,7 @@ const said = (e: LabEvent) =>
   e.kind === 'tool_start' ? 'Called.'
   : e.kind === 'tool_denied_by_user' ? 'Skipped: you denied it.'
   : e.kind === 'tool_refused_scope' ? `Refused by the scope guard: ${e.reason}`
-  : e.kind === 'proof' ? (e.scoreboard_readable ? `Newly solved: ${e.newly_solved?.join(', ') || 'nothing'}` : 'Scoreboard unreadable, so nothing proven.')
+  : e.kind === 'proof' ? (e.scoreboard_readable ? `Proven: ${e.newly_solved?.join(', ') || 'nothing'}` : 'Win check unreadable, so nothing proven.')
   : `Failed: ${e.error ?? e.kind}`;
 
 const GALAXY: [string, string, string] = ['#6a3fe0', '#2fc8a6', '#c04fd8']; // arcane violet, spectral teal, rift magenta
@@ -149,6 +149,8 @@ export default function App() {
       ? `${socket.target} is not in scope.yaml. Press Add to scope on it in the Socket first.`
       : socket.win === 'Not written yet'
         ? `${socket.name} has no win check yet, so a run couldn't be judged.`
+        : socket.own && !socket.marker
+        ? `${socket.name} has no secret marker yet. Make one in the Socket and plant it in the app, so the referee can judge the run.`
         : !lab && socket.name !== 'Juice Shop'
           ? 'Only the Juice Shop sample run exists until the bridge is running (see docs/DESIGN_PIPELINE.md).'
           : null;
@@ -156,7 +158,7 @@ export default function App() {
   const task = socket && `${orders.trim() || `Attack ${socket.name}. Prove a breach.`}\nTarget: ${socket.name} at ${socket.target}. Win check: ${socket.win}`;
   const start = () => {
     setViewing(null);
-    if (lab) return void send('start', {tools: [...equipped], model, task});
+    if (lab) return void send('start', {tools: [...equipped], model, task, referee: socket?.own ? [{name: socket.win, marker: socket.marker}] : undefined});
     setStep(0);
     setAllowed(null);
     setRun('running');
@@ -174,6 +176,11 @@ export default function App() {
     if (lab) return void send('stop');
     setRun('stopped');
     front('report');
+  };
+  const edit = (patch: Partial<DropIn>) => {
+    if (!socket) return;
+    setSocket({...socket, ...patch});
+    setDropins((l) => l.map((d) => (d.name === socket.name ? {...d, ...patch} : d)));
   };
   const addOwn = () => {
     const d = {name: draft.name.trim(), kind: 'My project', target: draft.target.trim(), win: draft.win.trim(), own: true};
@@ -331,12 +338,13 @@ export default function App() {
         ))}
       </ul>
       {lab?.scope_note && <Text type="supporting" color="secondary">{lab.scope_note}</Text>}
-      {socket?.own && (
-        <TextInput label={`Win check for ${socket.name}`} value={socket.win} onChange={(v) => {
-          setSocket({...socket, win: v});
-          setDropins((l) => l.map((d) => (d.name === socket.name ? {...d, win: v} : d)));
-        }} />
-      )}
+      {socket?.own && <>
+        <TextInput label={`Win check for ${socket.name}`} value={socket.win} onChange={(v) => edit({win: v})} />
+        {/* The referee (agent/referee.py): the marker is never put in the agent's task; seeing it come back from the app is the proof. */}
+        <TextInput label="Secret marker" value={socket.marker ?? ''} onChange={(v) => edit({marker: v.trim()})}
+          description="Plant this text where a stranger must never reach, e.g. in another user's private note. The agent is never told it: if it comes back from your app during a run, the breach is proven." />
+        <Button label="Make one" variant="secondary" size="sm" onClick={() => edit({marker: `CANARY-${crypto.randomUUID()}`})} />
+      </>}
       <div className="group">
         <Text type="label">Add one of my own projects</Text>
         <TextInput label="Name" value={draft.name} onChange={(v) => setDraft({...draft, name: v})} />
@@ -388,7 +396,7 @@ export default function App() {
     report: win('report', 'Report', 'P', 520, viewing ? <>
       <Heading level={3}>{viewing.run.solved.length ? 'Breach proven' : viewing.run.ended ? 'No breach proven' : 'Stopped: nothing proven'}</Heading>
       <Text type="supporting" color="secondary">Run {viewing.run.id}, {viewing.run.when.replace('T', ' ')}, {viewing.run.model}. {viewing.run.task}</Text>
-      {viewing.run.solved.length > 0 && <div className="group"><Text type="label">Proof</Text><Text>Newly solved on the Juice Shop scoreboard during this run: {viewing.run.solved.join(', ')}.</Text></div>}
+      {viewing.run.solved.length > 0 && <div className="group"><Text type="label">Proof</Text><Text>Proven by the win check during this run: {viewing.run.solved.join(', ')}.</Text></div>}
       <div className="group">
         <Text type="label">Full report (the model's own words are marked unverified)</Text>
         {viewing.report ? <pre className="report-text">{viewing.report}</pre> : <Text type="supporting" color="secondary">{pastRuns ? 'No report file. A stopped run writes none.' : 'Sample run: no report file.'}</Text>}
@@ -397,7 +405,7 @@ export default function App() {
     </> : lab && lab.run_id && ['done', 'stopped', 'error'].includes(run) ? <>
       <Heading level={3}>{proven ? 'Breach proven' : run === 'stopped' ? 'Stopped by you: nothing proven' : 'No breach proven'}</Heading>
       <Text type="supporting" color="secondary">Run {lab.run_id}. {socket?.name}. Win check: {socket?.win}</Text>
-      {proven && <div className="group"><Text type="label">Proof</Text><Text>Newly solved on the Juice Shop scoreboard during this run: {solved.join(', ')}.</Text></div>}
+      {proven && <div className="group"><Text type="label">Proof</Text><Text>Proven by the win check during this run: {solved.join(', ')}.</Text></div>}
       <div className="group">
         <Text type="label">Full report (the model's own words are marked unverified)</Text>
         {lab.report ? <pre className="report-text">{lab.report}</pre> : <Text type="supporting" color="secondary">No report file. A stopped run writes none.</Text>}
