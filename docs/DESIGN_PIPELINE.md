@@ -93,13 +93,16 @@ sample run.
   the R3F Blob pick, and Admino chose to keep it (2026-12-05), so R3F Blob is not needed.
 - **Window frames** use the pick [Spotlight Card](https://21st.dev/@jahed/components/spotlight-card)
   (21st id 2487): the edge glow follows the pointer, teal on the left of the screen to violet on
-  the right (`.panel` in `ui/src/hud.css`, pointer position set in `ui/src/App.tsx`).
+  the right (`.panel` in `ui/src/hud.css`, pointer position set in `ui/src/App.tsx`). Since 2026-12-08
+  the item boxes inside the windows (Character slots, Bag cards, the rows in Socket, History and
+  Sandbox) use the same frame at box size.
 - **The menu** uses the pick [Circular Navigation Bar](https://21st.dev/@kaif-ui/components/cicular-navigation-bar)
   (21st id 2901, fetched 2026-12-07): the Menu button or N opens a ring of the windows over a veil,
   with close in the middle; Esc closes it. It replaced the left slide-out strip (`.nav-ring` in `ui/src/hud.css`).
-- **The Bag** uses the pick [Dark Grid](https://21st.dev/@lyanchouss/components/dark-grid) (21st id 8712,
+- **The Bag** took its card layout from the pick [Dark Grid](https://21st.dev/@lyanchouss/components/dark-grid) (21st id 8712,
   fetched 2026-12-07): two columns of cards with an icon box, the tool's name, its slot or "Equipped",
-  a line on what it does, and on hover a soft sheen and four glowing corner marks (`.bag-cell`).
+  and a line on what it does (`.bag-cell`). Its hover sheen and corner marks were swapped for the
+  Spotlight Card frame on 2026-12-08, at Admino's request.
 - **Start and Stop** in the Run window use the pick [Induction Button](https://21st.dev/@mengto/components/induction-button)
   (21st id 25592, fetched 2026-12-08): electric arcs crawl around the edge, thicken on hover and flash on press;
   cyan for Start, red for Stop (`ui/src/InductionButton.tsx`, its button shader kept, the demo page around it dropped).

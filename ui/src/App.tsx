@@ -273,7 +273,7 @@ export default function App() {
             const Figure = SLOTS[t.slot];
             return (
               <li key={t.name}>
-                {/* Admino's 21st pick "Dark Grid" (lyanchouss): icon box, title, a line of text, corner marks on hover. */}
+                {/* Card layout from Admino's 21st pick "Dark Grid" (lyanchouss); framed with the Spotlight Card edge. */}
                 <button type="button" className="bag-cell" aria-pressed={equipped.has(t.name)} onClick={() => flip(t.name)}>
                   <span className="bag-head">
                     <span className="bag-icon"><Figure className="bag-figure" label={t.slot} /></span>
