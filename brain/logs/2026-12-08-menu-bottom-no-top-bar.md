@@ -19,7 +19,8 @@ Move the Menu button to the lower centre of the screen and remove the top bar.
 - The **Menu button** now sits at the bottom centre of the screen. It still opens the menu ring;
   N still toggles it and Esc still closes it.
 - The **top bar is gone**. Of what it showed, only "Sandbox online / offline" and the "Sample data"
-  badge had no other home, so they moved into the arena, under the socket line. The rest is already
+  badge had no other home, so they moved to the top left corner of the screen; the small dot
+  is grey when the sandbox is offline and green when it's online. The rest is already
   shown elsewhere: the socket in the arena, the model in the Character window, the run state in
   the Run window. "Scope guard on" was always on (it can't be switched off), so it was dropped.
 - Windows can now be dragged right up to the top edge, since no bar sits there any more.

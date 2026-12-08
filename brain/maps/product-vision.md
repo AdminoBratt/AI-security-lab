@@ -154,7 +154,7 @@ through the design pipeline in [docs/DESIGN_PIPELINE.md](../../docs/DESIGN_PIPEL
 ([[2026-12-05-design-pipeline]]).
 
 - **Layout:** the sandbox (the "arena") fills the screen, with no top bar (dropped 2026-12-08). The
-  arena says what's plugged in and whether the sandbox is online. Everything else hides in a
+  arena says what's plugged in; the top left corner says whether the sandbox is online. Everything else hides in a
   **menu ring** opened by the Menu button at the bottom centre of the screen (or N).
 - **Windows:** each menu item opens a solid, draggable, closable window layered over the arena,
   with game-style keys (C, B, F, S, R, P, H, L, M, T, K; Esc closes). Character, Bag, Forge, Socket,
