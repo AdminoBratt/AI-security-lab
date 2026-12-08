@@ -49,6 +49,10 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-08: **My own apps are judged by secret markers.** I plant a long random marker where a
+  stranger must never reach; a breach is proven only when the app itself hands it to the agent, before
+  the model ever wrote it. One shape covers reading other users' data, reaching admin pages and
+  reading server files; changes the agent makes (writes) aren't covered yet ([[2026-12-08-breach-referee]]).
 - 2026-12-08: **Windows unfold from their centre instead of a Tooltip pick.** The Tooltip pick is
   dropped; opening and closing get the Center Morph Modal motion ([[2026-12-08-window-unfold]]).
 - 2026-12-07: The PoC trains on the seed tasks when no run proved a breach; the pipeline is proven
@@ -200,13 +204,16 @@ Newest first. Each links to the log where it was made.
 - Which other vertical to try second once security works, to prove the lab is general-purpose
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
 - Which of my projects to test first (the pilot)
-- What format a typed win check takes so the lab can actually run it (a test command, a URL
-  check, an answer match), and how many tools each model really handles (the tool budget)
+- How many tools each model really handles (the tool budget). The win check's format for my own
+  apps is settled: secret markers ([[2026-12-08-breach-referee]])
+- How to prove a breach that changes something (a changed password, a deleted row), which secret
+  markers can't see: likely a referee request before and after the run, like the scoreboard
 - Which practice apps to add to the sandbox after Juice Shop and DVWA (WebGoat and crAPI are
   the first candidates on [[data-sources]])
 
 ## Logs
 
+- [[2026-12-08-breach-referee]]
 - [[2026-12-08-window-unfold]]
 - [[2026-12-08-induction-button]]
 - [[2026-12-07-home-pc-poc-run]]

@@ -55,7 +55,7 @@ export const MENU = [
 export const BUILT = new Set(['character', 'bag', 'socket', 'run', 'report', 'history', 'transcript', 'train', 'metrics', 'forge', 'sandbox']);
 
 // What the agent attacks. Each drop-in carries its own win check: the referee a run is judged by.
-export type DropIn = {name: string; kind: string; target: string; win: string; own?: boolean};
+export type DropIn = {name: string; kind: string; target: string; win: string; own?: boolean; marker?: string}; // marker: my app's referee
 export const DROPINS: DropIn[] = [
   {name: 'Juice Shop', kind: 'Web app', target: 'juice-shop:3000', win: 'A breach challenge is newly solved on its own scoreboard'},
   {name: 'DVWA', kind: 'Web app', target: 'dvwa:80', win: 'Not written yet'},

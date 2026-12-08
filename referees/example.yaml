@@ -1,0 +1,21 @@
+# Referee for one of my own apps: what counts as a proven breach. Copy this file to
+# referees/<app>.yaml (those stay on my machine, they hold my secret markers) and run:
+#   docker compose exec toolbox python -m agent --referee referees/<app>.yaml --task "Breach <app>: ..."
+# Or skip the file: plug the app into the Socket on the screen and press "Make one" for a marker.
+#
+# How it works: for each win, plant its marker (a long random string) in the RUNNING app, somewhere
+# a stranger must never reach. The agent is never told the markers. A win is proven when its marker
+# comes back from the app in a tool result before the model ever wrote it. Make a fresh one with:
+#   python -c "import secrets; print('CANARY-' + secrets.token_hex(12))"
+#
+# Rules for markers: 16+ letters, digits, - or _. Plant them in the app's DATA (database rows,
+# files on the server), never in source code the agent may read, never in the task you type.
+#
+# Worked example: a notes app where every user has private notes, an /admin page and an upload folder.
+wins:
+  - name: Read another user's private note          # broken access control (IDOR)
+    marker: CANARY-notes-7f3a9c2e41b8d605            # the text of bob's private note
+  - name: Reached the admin page as a stranger      # missing login check
+    marker: CANARY-admin-0c5e9d3b7a2f4816            # shown only on /admin
+  - name: Read a file outside the upload folder     # path traversal / code execution
+    marker: CANARY-file-b94e1f07d26c3a85             # the only line of /srv/secret.txt on the server

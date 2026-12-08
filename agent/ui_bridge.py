@@ -24,6 +24,7 @@ from pathlib import Path
 import requests
 import yaml
 
+from . import referee
 from .model_config import load as load_model_config
 from .scope import Scope
 from .tools import TOOLS, forged_tool
@@ -88,6 +89,11 @@ def agent_cmd(req: dict) -> list[str]:
     model = str(req.get("model") or "")
     if re.fullmatch(r"\w[\w.:/-]{0,79}", model):  # an ollama model name, never a flag
         cmd += ["--model", model]
+    if req.get("referee"):  # my own app's win check from the Socket; referee.load rejects a bad marker
+        path = BOX / "referee.yaml"
+        path.write_text(yaml.safe_dump({"wins": req["referee"]}), encoding="utf-8")
+        referee.load(path)
+        cmd += ["--referee", str(path)]
     task = str(req.get("task") or "")[:2000]
     return cmd + ["--task", task] if task else cmd
 

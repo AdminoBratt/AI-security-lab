@@ -4,7 +4,7 @@ type: wiki
 tags: [framework, ai, security]
 aliases: [self-improvement loop, keep the wins, breach gym loop]
 created: 2026-11-28
-updated: 2026-12-07
+updated: 2026-12-08
 source: own thinking
 status: seed
 ---
@@ -42,6 +42,10 @@ more often, which gives the loop more to learn from, so they come before any tra
 - The filter is code, not judgment: a run is kept only if its saved scoreboard proof lists a newly
   solved challenge. A run where the model *claimed* a critical bug but the scoreboard shows
   nothing is dropped ([[2026-12-03-m8-training-data-plumbing]]).
+- My own apps have no scoreboard, so their checker is a referee of secret markers: text planted where
+  a stranger must never reach, which counts only when the app itself hands it to the agent. Its wins go
+  into the same proof the filter reads, so the loop can learn on my apps too
+  ([[2026-12-08-breach-referee]]).
 - The loop runs on a small model first, to see how far rounds of it can push a small model before
   paying for a bigger one; the first round is a proof of concept of the software on the CPU
   ([[2026-12-07-small-model-strategy]]).

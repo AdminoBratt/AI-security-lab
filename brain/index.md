@@ -42,6 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-08-breach-referee]]: a referee of secret markers proves breaches on my own apps
 - [[2026-12-08-window-unfold]]: windows unfold from their centre, replacing the Tooltip pick
 - [[2026-12-08-induction-button]]: Start and Stop get my Induction Button pick
 - [[2026-12-07-home-pc-poc-run]]: first PoC run on the HOME PC; run to trained adapter works, Ollama needs GGUF
@@ -85,3 +86,4 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 Links here may point to pages that don't exist yet. Remove a line once its page is written.
 
 - [[threat-modeling]]: STRIDE and friends, for planning attacks on a target
+- [[canary-token]]: a planted secret whose appearance proves someone got where they shouldn't (the breach referee)

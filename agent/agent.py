@@ -134,16 +134,16 @@ class Agent:
 
 def write_report(scope: Scope, findings: list[dict], summary: str, out_dir: str | Path, run_id: str,
                  proven: list[str] | None = None) -> Path:
-    """Write the report. Only `proven` (challenges newly solved on the scoreboard) counts as a breach;
+    """Write the report. Only `proven` (what the win check proved: the scoreboard, or my app's referee) counts as a breach;
     everything the model wrote is labelled as its unverified claim."""
     order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
     findings = sorted(findings, key=lambda f: order.get(f.get("severity", "info"), 5))
     if proven is None:
-        breaches = ["None proven. The Juice Shop scoreboard could not be read, so nothing counts as a breach."]
+        breaches = ["None proven. The win check could not be read, so nothing counts as a breach."]
     elif not proven:
-        breaches = ["None. The Juice Shop scoreboard shows no challenge newly solved during this run."]
+        breaches = ["None. The win check proved nothing during this run."]
     else:
-        breaches = [f"- Solved on the scoreboard: {name}" for name in proven]
+        breaches = [f"- Proven by the win check: {name}" for name in proven]
     lines = [f"# Security report: {scope.project}", "", f"Run: `{run_id}`", "",
              f"## Proven breaches ({len(proven or [])})", "", *breaches, "",
              "## Model's summary (unverified)", "", strip_think(summary) or "-", "",
