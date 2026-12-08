@@ -2,7 +2,8 @@
 #
 # Networks:
 #   lab     -> internal: true, meaning NO route to the internet. The agent lives only here.
-#   egress  -> normal network, used only by the model server to download models.
+#   egress  -> normal network, used only by the model server to download models and by the
+#              model gateway to reach a hosted model you saved in the Character window.
 #   viewer  -> lets YOU open Juice Shop in a browser at http://localhost:3000
 #   proof   -> internal: true, and holds only the prover and the scope proxy. The agent's Python
 #              proof scripts run in the prover, so their only way out is the proxy, which
@@ -50,6 +51,20 @@ services:
     volumes:
       - ollama-models:/root/.ollama
       - ./training/outputs:/models:ro   # your fine-tuned GGUF files
+    restart: unless-stopped
+
+  # ---- the door to a hosted model (Claude's API or any OpenAI-compatible one) --
+  # Forwards the agent's chat requests only to the endpoints in hosted_models.json (gitignored,
+  # written by the Character window) and adds the API key itself, so the agent never holds it.
+  model-gateway:
+    build: ./toolbox
+    command: ["python", "-m", "agent.model_gateway", "8890"]
+    networks: [lab, egress]
+    volumes:
+      - ./:/workspace/lab:ro            # reads hosted_models.json fresh on every request
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
     restart: unless-stopped
 
   # ---- the sandbox where the agent and attack tools run ----------------------

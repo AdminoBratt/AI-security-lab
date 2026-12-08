@@ -18,6 +18,8 @@ name: qwen3:1.7b
 # Which kind of model server answers the agent.
 #   ollama  -> the `ollama` service in docker-compose.yml (default, free, local)
 #   openai  -> any OpenAI-compatible server you run yourself (llama.cpp server, vLLM)
+# A hosted model (Claude's API etc.) isn't set here: add it in the screen's Character window,
+# which keeps the API key out of git (docs/MODEL_SETUP.md).
 backend: ollama
 
 # Where that server is. Inside the sandbox the Ollama service is called "ollama".

@@ -36,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--model-config", default=None, help="settings file that picks the model (default model.yaml)")
     p.add_argument("--model", default=None, help="one-off override of the model name, e.g. qwen3:4b")
     p.add_argument("--base-url", default=None, help="one-off override of the model server URL")
+    p.add_argument("--backend", default=None, choices=("ollama", "openai"), help="one-off override of the server kind")
     p.add_argument("--loadout", default=None,
                    help="the agent's bag of tools for this job, e.g. loadouts/web-breach.yaml (default: every tool)")
     p.add_argument("--auto-deny", action="store_true", help="deny every action that needs approval")
@@ -52,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         approve = ask_operator
     runner = ToolRunner(scope, audit, approve=approve, tools=load_loadout(a.loadout) if a.loadout else None)
-    model_cfg = load_model_config(a.model_config, name=a.model, base_url=a.base_url)
+    model_cfg = load_model_config(a.model_config, name=a.model, base_url=a.base_url, backend=a.backend)
 
     print(f"Run {audit.run_id} | project {scope.project} | model {model_cfg.name} ({model_cfg.backend}, "
           f"context {model_cfg.context_size})")
