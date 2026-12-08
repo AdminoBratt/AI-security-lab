@@ -7,7 +7,6 @@
   --glow: #6fe8c8;
   --rift: #c04fd8;
   --veil: rgb(7 6 12 / 0.7);
-  --bar: rgb(19 16 28 / 0.9);
   --shade: rgb(0 0 0 / 0.7);
   --spark: rgb(255 255 255 / 0.9);
   --sheen: rgb(255 255 255 / 0.07); /* the Dark Grid hover sheen */
@@ -42,19 +41,13 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
 @keyframes lean { to { transform: translateX(24px); } }
 @media (prefers-reduced-motion: reduce) { .arena-pair[data-run='running'] .arena-orb { animation: none; } }
 
-/* Top bar */
-.topbar {
-  position: absolute; inset: 0 0 auto 0; height: 48px; z-index: 50;
-  display: flex; align-items: center; gap: var(--spacing-3); padding-inline: var(--spacing-4) var(--spacing-4);
-  background: var(--bar);
-  border-bottom: 1px solid var(--color-border-emphasized);
-}
-.topbar h1 { font-size: var(--text-heading-5-size); margin-right: auto; color: var(--color-text-accent); }
-.chip { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--spacing-1-5); padding: var(--spacing-1) var(--spacing-2);
-  border: 1px solid var(--color-border); background: var(--color-background-card); }
+.arena-status { display: inline-flex; align-items: center; gap: var(--spacing-1-5); margin-top: var(--spacing-2); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Menu: Admino's 21st pick "Circular Navigation Bar" (kaif-ui). A ring of windows over a veil, close in the middle. */
+/* Menu button sits at the bottom centre of the screen. */
 .menu-open {
+  position: fixed; bottom: var(--spacing-4); left: 50%; transform: translateX(-50%); z-index: 50;
   display: inline-flex; align-items: center; gap: var(--spacing-1-5); padding: var(--spacing-1) var(--spacing-2);
   color: inherit; cursor: pointer; background: var(--color-background-card); border: 1px solid var(--color-border-emphasized);
 }
@@ -212,7 +205,6 @@ html, body, #root { height: 100%; margin: 0; background: var(--color-background-
   .arena-orb { width: 120px; height: 120px; }
   .dropin-orb { width: 80px; height: 80px; }
   .beam { width: 48px; }
-  .chip:nth-of-type(n + 2) { display: none; }
   .bag-grid { grid-template-columns: 1fr; }
 }
 
