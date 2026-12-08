@@ -27,6 +27,7 @@ flowchart LR
     bridge["UI bridge<br/>agent/ui_bridge.py"] -->|python -m agent| agent
     agent["Agent loop<br/>agent/"] <-->|asks / answers| model["Model server<br/>Ollama"]
     modelcfg[("model.yaml<br/>which model")] -.-> agent
+    agent <-->|hosted model picked| gateway["Model gateway<br/>agent/model_gateway.py"]
     agent --> guard{"Scope guard<br/>scope.yaml + scope.d/"}
     guard -->|allowed| tools["Attack tools<br/>toolbox/"]
     guard -.->|refused| agent
@@ -38,6 +39,7 @@ flowchart LR
     prover["Prover<br/>runs Python proofs"] --> pproxy{"Scope proxy<br/>agent/proof_proxy.py"}
   end
   pproxy -->|in scope only| targets
+  gateway -->|https, saved endpoints only, adds the key| hostedapi(["Hosted model<br/>e.g. Claude's API"])
   referee[("Referee<br/>referees/ + agent/referee.py")] -.->|secret markers, never shown to the model| agent
   agent --> audit[("Audit log<br/>runs/")]
   agent --> reports[("Reports<br/>reports/")]
@@ -61,6 +63,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Sandbox network | `docker-compose.yml` | Internal `lab` network with no route to the internet: the first lock | Everything inside it |
 | Model server | `ollama` service | Runs the open-weight model (on the HOME PC), answers the agent | Agent; `egress` network only to download models |
 | Model settings | `model.yaml`, `agent/model_config.py` | The one place that picks the model, its server (`ollama` or `openai`-style) and context size; flags and `LLM_*` env vars override it for one run | Agent loop |
+| Model gateway | `model-gateway` service, `agent/model_gateway.py`, `hosted_models.json` (gitignored) | The agent's one door to a hosted model (Claude's API or any OpenAI-compatible endpoint). Forwards only chat requests, only to the endpoints I saved in the Character window, over https, and adds the API key itself, so the key never passes through the agent. No key saved = a clear "add your key" answer | Agent (on `lab`), hosted model (on `egress`) |
 | Hardware check | `scripts/check_hardware.py` | Reads RAM, CPU and GPU/VRAM and suggests a model that fits; `--write` puts it in `model.yaml` | Me, `model.yaml` |
 | Agent loop | `agent/agent.py`, `agent/llm.py` | Think → call a tool → read result → repeat, until done or `max_agent_steps` | Model, tool runner |
 | Scope guard | `agent/scope.py`, `scope.yaml`, `scope.d/` | The second lock: every tool call is checked against the list of what I own; risky test kinds wait for my `y` | Tool runner |
@@ -75,7 +78,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Training | `training/` | Keeps only proven-breach runs, writes them as chat rows with tool calls, and fine-tunes a LoRA adapter: `train_cpu.py` on any CPU, `train_qlora.py` on an NVIDIA GPU | Produces an adapter, a merged model folder or a GGUF for Ollama |
 | CI scanners + merge gate | `.github/workflows/` | Free scans (gitleaks, semgrep, trivy) and tests on every push; on every PR, also checks the description has the ponytail and cleanup lines. Tests include the brain check and a leftover scan (stray to-do markers, malformed `shortcut:` comments). Red checks would lock the merge button only with a branch rule, which a free private repo doesn't get | GitHub |
 | Interface | `ui/` | The screen (M7): arena, circular menu, draggable game windows (Character, Bag, Forge, Socket, Run, Report, History, Transcript, Train, Metrics, Sandbox). React app built through `docs/DESIGN_PIPELINE.md`. Its dev server (`npm run dev`, `ui/vite.config.ts`) passes Start, approval answers and Stop to the UI bridge and reads back the run's audit events and report. The Forge writes forged tools into `loadouts/forged/`. History, Transcript, Train and Metrics read past and running runs straight from `runs/`, `reports/`, `training/data/` and `eval/history.csv` (no bridge needed). With no bridge running (or as a static preview) it shows sample data and a scripted sample run | Me in the browser, UI bridge |
-| UI bridge | `agent/ui_bridge.py`, `runs/ui/` | Runs inside the toolbox. Swaps small files with the screen through the shared repo folder (no network port), reports the models the model server has (read once at start), starts an ordinary `python -m agent` run with only known built-in or forged tools, turns its approval questions into the screen's Allow/Deny card, and kills it on Stop and, after I typed "I own this" on a project in the Socket, runs `scripts/add_target.py --url` for it (that script's checks still apply, e.g. no public IPs) | Interface, agent loop |
+| UI bridge | `agent/ui_bridge.py`, `runs/ui/` | Runs inside the toolbox. Swaps small files with the screen through the shared repo folder (no network port), reports the models the model server has (read once at start), starts (for a hosted model, pointed at the model gateway) an ordinary `python -m agent` run with only known built-in or forged tools, turns its approval questions into the screen's Allow/Deny card, and kills it on Stop and, after I typed "I own this" on a project in the Socket, runs `scripts/add_target.py --url` for it (that script's checks still apply, e.g. no public IPs) | Interface, agent loop |
 | Second brain | `brain/`, `CLAUDE.md`, `.claude/commands/` | Knowledge and project memory, so every Claude session starts with the full picture | Claude sessions, me in Obsidian |
 
 ## Boundaries that matter
@@ -85,6 +88,9 @@ and the **network** is the room's walls. Everything the tester does is written d
   network. Never weaken either. Python proof scripts are fenced by the network too: they run in
   the `prover`, which can reach only the scope proxy, so no trick inside Python gets out.
   `scripts/check_isolation.py` checks that.
+- **A hosted model is a third party.** Picking one sends what the agent sees (pages, findings,
+  my app's answers) to that provider. The agent still has no internet: only the model gateway
+  reaches out, only to the endpoints in `hosted_models.json`, and only it holds the key.
 - **Target content is data, not instructions.** Pages and code the agent reads can try to trick
   the model, which is why the locks live outside the model.
 - **The model never grades its own homework.** Only the win check decides a breach: the Juice Shop
@@ -104,7 +110,8 @@ and the **network** is the room's walls. Everything the tester does is written d
 ## How one run flows
 
 1. I start `python -m agent` in the toolbox container, or press Start on the screen (the UI bridge
-   runs the same command). It reads `model.yaml` to know which model to ask.
+   runs the same command). It reads `model.yaml` to know which model to ask; a hosted model picked on
+   the screen is asked through the model gateway instead.
 2. The agent sends the scope and the goal to the model.
 3. The model asks for a tool; the scope guard checks it; the tool runs; the result goes back. If the
    model stops while the win check shows nothing proven, it is sent back to work (3 times at most).
@@ -117,6 +124,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 
 ## Logs
 
+- [[2026-12-08-hosted-models]]: a hosted model (e.g. Claude) picked from the Character window, through a gateway
 - [[2026-12-08-breach-referee]]: a referee of secret markers proves breaches on my own apps
 - [[2026-12-07-keep-going]]: a model that quits early is sent back to work
 - [[2026-12-07-sandbox-window]]: the screen draws the networks from the compose files

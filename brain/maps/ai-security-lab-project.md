@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-12-07
+updated: 2026-12-08
 status: growing
 ---
 
@@ -49,6 +49,9 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-08: **A hosted model is a button.** A hosted model (Claude's API or any OpenAI-compatible one) is added and picked in the
+  Character window; its key lives in the gitignored `hosted_models.json` and only a model gateway
+  uses it, so the agent stays without internet ([[2026-12-08-hosted-models]])
 - 2026-12-08: **My own apps are judged by secret markers.** I plant a long random marker where a
   stranger must never reach; a breach is proven only when the app itself hands it to the agent, before
   the model ever wrote it. One shape covers reading other users' data, reaching admin pages and
@@ -213,6 +216,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-08-hosted-models]]
 - [[2026-12-08-breach-referee]]
 - [[2026-12-08-window-unfold]]
 - [[2026-12-08-induction-button]]

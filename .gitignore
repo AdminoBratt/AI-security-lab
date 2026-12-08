@@ -13,6 +13,8 @@ training/outputs/
 *.gguf
 *.safetensors
 .env
+# Hosted models and their API keys, saved from the Character window. Never commit.
+hosted_models.json
 code/*
 !code/README.md
 

@@ -1,11 +1,12 @@
-"""Talks to a local model server. Which model and server come from model.yaml.
+"""Talks to the model server. Which model and server come from model.yaml (or the Character window).
 
-Two backends, both free and local:
+Two backends:
   ollama  -> Ollama's own chat API, which lets us set the context size per request.
-  openai  -> the OpenAI-compatible API that llama.cpp's server and vLLM speak.
+  openai  -> the OpenAI-compatible API that llama.cpp's server and vLLM speak, and that the
+             model gateway (agent/model_gateway.py) speaks for hosted models such as Claude's API.
 
 Either way the agent gets the same reply shape back, so you can swap the model
-or the server without touching the agent. Nothing here calls a paid service.
+or the server without touching the agent. No API key ever passes through here: the gateway adds it.
 """
 
 from __future__ import annotations
@@ -39,7 +40,8 @@ class LLMClient:
         if tools:
             payload["tools"] = tools
         resp = requests.post(f"{self.base_url}/chat/completions", json=payload, timeout=self.config.timeout)
-        resp.raise_for_status()
+        if not resp.ok:  # say why (e.g. "No API key saved"), not only the status code
+            raise RuntimeError(f"Model server said {resp.status_code}: {resp.text[:500]}")
         return resp.json()["choices"][0]["message"]
 
     def _chat_ollama(self, messages, tools, temperature) -> dict:
