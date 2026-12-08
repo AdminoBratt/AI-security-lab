@@ -22,7 +22,7 @@ milestone below serves one of that page's eight capabilities; this page is the o
 
 ## TL;DR
 
-**Chosen path: fully free and local.** An open-weight model you run and fine-tune on your own PC drives real security tools inside a sealed sandbox. No API costs.
+**Chosen path (changed 2026-12-08): a capable brain in my own sandbox.** For a result I can trust on my own apps, a capable hosted model (Claude's API recommended, paid per use with my own key) drives real security tools inside the sealed sandbox. The fully free, local path (an open-weight model run and fine-tuned on my own PC) stays as a working proof of concept for anyone with better hardware; its training is parked ([[2026-12-08-capable-brain-pivot]]).
 
 **The lab is built and on GitHub:** [AdminoBratt/AI-security-lab](https://github.com/AdminoBratt/AI-security-lab). Milestones M0 to M6 and the M8 plumbing are coded and tested in the cloud. The next real step is on your HOME PC: start the sandbox, download a model, and record the first baseline score.
 
@@ -44,7 +44,18 @@ when it runs well.** Think of an apprentice locksmith: you don't hand them a tex
 give them good tools and practice locks, let them try, and keep a notebook of every lock they
 actually opened and how. That notebook is the training material.
 
-### Small model first, proof of concept first
+### A capable brain for my own apps; local training parked
+
+Decided 2026-12-08 ([[2026-12-08-capable-brain-pivot]]). My hardware can't run or train a model strong
+enough to give a verdict I'd trust, so the local train-and-fine-tune path is **parked**. For my own
+use, a capable hosted model (Claude's API is the recommended default; any OpenAI-compatible endpoint
+works) is picked in the Character window and hunts for holes where a stranger's input meets my app:
+sign-up, login, payments, file uploads, admin pages. A secret-marker referee proves the breach. The
+rig is complete; what's left is horsepower (an API key, or better hardware / a rented GPU), not
+software. A clean pass means "nothing this agent knew to try got through": confidence, not a
+guarantee. The section below and the training milestones stay valid for the local proof of concept.
+
+### Small model first, proof of concept first (parked 2026-12-08)
 
 Decided 2026-12-07 ([[2026-12-07-small-model-strategy]]). Train a **small** model to be as good as
 possible at one thing, breaching systems, and find out how far it gets. Only then pick the next
@@ -203,54 +214,52 @@ session (rule in the repo's `CLAUDE.md`).
 | M2 Agent on the untrained base model | Code built | First full run against Juice Shop on the HOME PC |
 | M3 Benchmark before training | Scorer built (`eval/score.py`); report proves breaches with the Juice Shop scoreboard, and on my own apps with a referee of secret markers ([[2026-12-08-breach-referee]]); laptop run done and merged, 0 proven (2026-11-30) | Record the baseline score (about three runs) |
 | M4 Warm-up datasets (optional) | Builder built (`training/prepare_dataset.py`); 4 datasets judged, none fit for training | Only if a warm-up helps; not a prerequisite |
-| M5 Fine-tune on the loop's wins | Two trainers built: `training/train_cpu.py` runs on any PC's CPU (tested in CI with a tiny model, [[2026-12-07-cpu-training]]) and `training/train_qlora.py` on an NVIDIA GPU; the Train window shows the steps ([[2026-12-06-train-window]]) Proof of concept on the HOME PC's CPU: dataset, training (49 s on `Qwen3-0.6B`) and saving work ([[2026-12-07-home-pc-poc-run]]); left: load it into Ollama (needs a GGUF conversion) and run it once; then push that small model as far as it goes before trying a bigger one ([[2026-12-07-small-model-strategy]]); a rented NVIDIA GPU only for serious training; later, a "Save this model" export |
+| M5 Fine-tune on the loop's wins | Two trainers built: `training/train_cpu.py` runs on any PC's CPU (tested in CI with a tiny model, [[2026-12-07-cpu-training]]) and `training/train_qlora.py` on an NVIDIA GPU; the Train window shows the steps ([[2026-12-06-train-window]]) Proof of concept on the HOME PC's CPU: dataset, training (49 s on `Qwen3-0.6B`) and saving work ([[2026-12-07-home-pc-poc-run]]); **Parked 2026-12-08** ([[2026-12-08-capable-brain-pivot]]): if picked back up, load it into Ollama (needs a GGUF conversion) and run it once; then push that small model as far as it goes before trying a bigger one ([[2026-12-07-small-model-strategy]]); a rented NVIDIA GPU only for serious training; later, a "Save this model" export |
 | M6 Attack tools (pulled forward) and fix loop | Tools mostly built: http, nmap, nuclei, sqlmap, code scan, file read, plus (2026-12-03) a browser session, hidden-path finder, scoreboard check and a Python proof tool locked in its own network ([[2026-12-03-run-python-network-lock]]) ([[2026-12-03-agent-tool-layer]]); a model that stops before proving a breach is sent back up to 3 times ([[2026-12-07-keep-going]]); not yet run live | Run them on Juice Shop on the HOME PC and score against M3; then the scaffolding (recon, hypothesise, exploit, verify) and playbooks; ZAP and a headless browser only if runs show the need |
-| M7 Interface and scheduling | Design baseline set (2026-12-02): full-screen sandbox, slide-out menu of windows, drop-in socket with win checks, tool budget; Run (kill switch, permission prompts), Report, History and scope fence added 2026-12-03; mockup in `docs/design/agent-lab-hud.html`, see [[product-vision]] and [[2026-12-02-agent-lab-hud-redesign]]; 2026-12-05: the mockup is a layout reference only (its look is dropped) and the design pipeline is set up (`docs/DESIGN_PIPELINE.md`, [[2026-12-05-design-pipeline]]); first real build the same day: the app in `ui/` with the arena, slide-out menu, draggable Character and Bag windows, sample data only ([[2026-12-05-first-hud-interface]]); Socket, Run and Report windows added the same day with a scripted sample run ([[2026-12-05-socket-run-report-windows]]) | Restyle from my `AI-LAB` picks, one or two fetches a day: window frames done ([[2026-12-06-spotlight-window-frames]]), menu ring and Bag cards done ([[2026-12-07-menu-ring-and-bag-cards]]), Induction Button and window unfold done ([[2026-12-08-induction-button]], [[2026-12-08-window-unfold]]); Metrics window and an instructions box in Run added ([[2026-12-07-metrics-and-instructions]]); Forge window makes own tools as small files ([[2026-12-07-forge-own-tools]]); the Socket puts my own project in scope with one button ([[2026-12-07-socket-scope-command]]); the Character lists the models really downloaded ([[2026-12-07-real-model-list]]); the Bag saves and equips bags ([[2026-12-07-saved-bags]]); the Sandbox window shows who can talk to whom ([[2026-12-07-sandbox-window]]); the Character adds and picks a hosted model such as Claude, its key saved later from the screen and used only by a model gateway ([[2026-12-08-hosted-models]]); Run is wired to `agent/` through the UI bridge ([[2026-12-06-connect-screen-to-lab]]), History, Transcript ([[2026-12-06-history-window]]) and Train ([[2026-12-06-train-window]]) windows built; next: first real run from the screen on the HOME PC, the waiting picks. Full list: [[2026-12-06-whats-left]] |
+| M7 Interface and scheduling | Design baseline set (2026-12-02): full-screen sandbox, slide-out menu of windows, drop-in socket with win checks, tool budget; Run (kill switch, permission prompts), Report, History and scope fence added 2026-12-03; mockup in `docs/design/agent-lab-hud.html`, see [[product-vision]] and [[2026-12-02-agent-lab-hud-redesign]]; 2026-12-05: the mockup is a layout reference only (its look is dropped) and the design pipeline is set up (`docs/DESIGN_PIPELINE.md`, [[2026-12-05-design-pipeline]]); first real build the same day: the app in `ui/` with the arena, slide-out menu, draggable Character and Bag windows, sample data only ([[2026-12-05-first-hud-interface]]); Socket, Run and Report windows added the same day with a scripted sample run ([[2026-12-05-socket-run-report-windows]]) | Restyle from my `AI-LAB` picks, one or two fetches a day: window frames done ([[2026-12-06-spotlight-window-frames]]), menu ring and Bag cards done ([[2026-12-07-menu-ring-and-bag-cards]]), Induction Button and window unfold done ([[2026-12-08-induction-button]], [[2026-12-08-window-unfold]]); Metrics window and an instructions box in Run added ([[2026-12-07-metrics-and-instructions]]); Forge window makes own tools as small files ([[2026-12-07-forge-own-tools]]); the Socket puts my own project in scope with one button ([[2026-12-07-socket-scope-command]]); the Character lists the models really downloaded ([[2026-12-07-real-model-list]]); the Bag saves and equips bags ([[2026-12-07-saved-bags]]); the Sandbox window shows who can talk to whom ([[2026-12-07-sandbox-window]]); the Character adds and picks a hosted model such as Claude, its key saved later from the screen and used only by a model gateway ([[2026-12-08-hosted-models]]); Run is wired to `agent/` through the UI bridge ([[2026-12-06-connect-screen-to-lab]]), History, Transcript ([[2026-12-06-history-window]]) and Train ([[2026-12-06-train-window]]) windows built; next: first real run from the screen on the HOME PC (no look picks wait any more). Full list: [[2026-12-06-whats-left]] |
 | M8 Expert-iteration loop (the core engine) | Plumbing built (2026-12-03, [[2026-12-03-m8-training-data-plumbing]]): each run saves its transcript and tool list, `training/prepare_dataset.py` keeps only runs whose win check proved a breach (a newly solved scoreboard challenge, or on my own apps a referee win, [[2026-12-08-breach-referee]]), and writes them as Hugging Face chat rows with tool calls that `train_qlora.py` reads; not run live | The proof scripts' network lock is built too ([[2026-12-03-run-python-network-lock]]), so runs no longer need my `y` per script. Next on the HOME PC: many runs, build the dataset, fine-tune, score |
 
 **Work order (2026-11-28):** M3 → M6 tools → M8 loop (with M5 inside it) → M6 fixes → M7.
 M4 is optional. Why: see the strategy section above. Since 2026-12-05 the M7 interface is built in
 parallel in the cloud, while the backend runs happen on the HOME PC ([[2026-12-05-design-pipeline]]).
 
-**Current focus (2026-12-07):** the first proven breach (M3/M6) on the HOME PC; the steps are in the
-checklist below. The first PoC run ([[2026-12-07-home-pc-poc-run]]) proved the chain from run to
-trained adapter on the CPU; `qwen3:4b` proved no breach, and Ollama needs a GGUF conversion to load
-the trained model. Everything that runs without a model is built and merged. The screen (M7) is done
-with all my look picks in (Induction Button and the window unfold on 2026-12-08, [[2026-12-08-window-unfold]]) except the last items
-(scheduling, weights view), which wait for the backend: on 2026-12-07 it gained the Forge for own
-tools, the real model list, Add to scope for my own projects, saved bags and the Sandbox window
-([[2026-12-07-forge-own-tools]], [[2026-12-07-real-model-list]], [[2026-12-07-socket-scope-command]],
-[[2026-12-07-saved-bags]], [[2026-12-07-sandbox-window]]). The agent now gets sent back to work when it
-quits before proving a breach ([[2026-12-07-keep-going]]). My own apps now have a win check too: a
-referee of secret markers, set from the Socket with one button ([[2026-12-08-breach-referee]]). On 2026-12-08 a
-capable hosted model (e.g. Claude's API) also became a choice in the Character picker, through a model gateway
-that holds the key ([[2026-12-08-hosted-models]]). Earlier history: the laptop baseline
-([[2026-11-30-juice-shop-baseline-run]]), the tools and training plumbing built in the cloud
-([[2026-12-03-agent-tool-layer]], [[2026-12-03-m8-training-data-plumbing]],
-[[2026-12-03-run-python-network-lock]]), and the HOME PC set up and verified on 2026-12-03, where
-`qwen3:0.6b` proved nothing and `qwen3:8b` ran out of memory. What's left: [[2026-12-06-whats-left]].
-**Blocked on:** the HOME PC. The rest of the backend list (more targets with win checks, the fix loop,
-unattended runs, training) can't be tested without a real model, so it waits for the first real run
-instead of piling up untested code. Training runs on the CPU now ([[2026-12-07-cpu-training]]), and the
-plan is a small model first, with a proof of concept of the software before any serious training
-([[2026-12-07-small-model-strategy]]).
+**Current focus (2026-12-08):** the first proven breach on one of **my own apps**, driven by a capable
+hosted brain ([[2026-12-08-capable-brain-pivot]]). The rig is complete: the Character picks a hosted
+model such as Claude's API through a model gateway that holds the key ([[2026-12-08-hosted-models]]),
+the Socket puts my app in scope and sets a referee of secret markers ([[2026-12-08-breach-referee]]),
+and Report and History show the proven breaches. The steps are "The quick loop, from the screen" in
+`docs/ADD_A_PROJECT.md`. The screen (M7) has all my look picks in ([[2026-12-08-induction-button]],
+[[2026-12-08-window-unfold]]); scheduling and the weights view wait for real runs. The local
+train-and-fine-tune path is parked as a proof of concept: it proved the chain from run to trained
+adapter on the CPU ([[2026-12-07-home-pc-poc-run]]), but `qwen3:4b` proved no breach. Earlier history:
+the laptop baseline ([[2026-11-30-juice-shop-baseline-run]]), the tools and training plumbing built in
+the cloud ([[2026-12-03-agent-tool-layer]], [[2026-12-03-m8-training-data-plumbing]],
+[[2026-12-03-run-python-network-lock]]), and the HOME PC set up on 2026-12-03. What's left:
+[[2026-12-06-whats-left]].
+**Blocked on:** horsepower, not software. Either my own API key for the hosted brain (fastest, paid
+per run) or better hardware / a rented cloud GPU. The free local model runs today but finds little
+because it's weak. The rest of the backend list (more targets, write-type breaches for the referee,
+the fix loop, unattended runs) waits for the first real run, instead of piling up untested code.
 
 ### Next HOME PC session (checklist)
 
 Things only the HOME PC can do, in order. Cloud sessions add to this list; tick an item off by
 deleting it once done.
 
-1. **Save the leftovers from 2026-12-03**: commit `eval/history.csv` and `loadouts/baseline-none.yaml`
+1. **First run on my own app with the capable brain**: add my API key in the Character window, then
+   follow "The quick loop, from the screen" in `docs/ADD_A_PROJECT.md`. Start the sandbox with
+   `docker compose up -d --build` so the model gateway runs.
+2. **Save the leftovers from 2026-12-03**: commit `eval/history.csv` and `loadouts/baseline-none.yaml`
    (still only on the HOME PC) in a PR, so Metrics shows the real scores.
-2. **First proven breach**: the first try on 2026-12-07 proved nothing (`qwen3:4b` mapped pages for
+3. **First proven breach**: the first try on 2026-12-07 proved nothing (`qwen3:4b` mapped pages for
    10 steps and stopped, [[2026-12-07-home-pc-poc-run]]). Try again with a more focused task. Run `qwen3:4b` on Juice Shop with the web-breach bag, from the screen
    (`docker compose exec toolbox python -m agent.ui_bridge`, then `cd ui && npm run dev`, Start) or
    the command line. This is also the first real test of the screen's bridge, and of the
    "sent back to work" nudge: watch whether the model uses the extra chances.
-3. **Optional, for `qwen3:8b`**: raise Docker's memory in `%UserProfile%\.wslconfig` (e.g. `memory=12GB`),
+4. **Optional, for `qwen3:8b`**: raise Docker's memory in `%UserProfile%\.wslconfig` (e.g. `memory=12GB`),
    then restart Docker. See `docs/MODEL_SETUP.md`.
-4. **Score it**: `python eval/score.py runs/<run-id>/findings.json eval/juice_shop_expected.yaml --label <model>`.
-5. **Load the trained model back into Ollama**: the CPU training ran on 2026-12-07 (49 seconds, adapter
+5. **Score it**: `python eval/score.py runs/<run-id>/findings.json eval/juice_shop_expected.yaml --label <model>`.
+6. **Parked 2026-12-08, only if the local path is picked back up. Load the trained model back into Ollama**: the CPU training ran on 2026-12-07 (49 seconds, adapter
    saved and loads back in Python, `training/outputs/poc-v1`), but the pinned Ollama 0.6.8 refuses
    the merged folder (`unsupported architecture "Qwen3ForCausalLM"`, [[2026-12-07-home-pc-poc-run]]).
    Convert it to GGUF with llama.cpp's `convert_hf_to_gguf.py` (needs my OK to download llama.cpp),
@@ -391,7 +400,7 @@ Enforce scope in code and network, never only in the prompt, because a model can
 | Decision | Recommended default | Revisit when |
 | --- | --- | --- |
 | Where it runs | Your GPU machine for the model; scanners in Docker or a VM, isolated from your daily files | You need it in CI only |
-| Hosted vs local model | Local open model (free, your choice) | A training run needs more VRAM than you have: rent a GPU for a few hours |
+| Hosted vs local model | For my own apps: a capable hosted model, Claude's API recommended, paid per run with my own key (since 2026-12-08). Local open model stays the free proof of concept | Local hardware gets strong enough, or a rented GPU makes training worth it |
 | First interface | Terminal first, then a web dashboard | After M3 works end to end |
 | What to test first | Your most exposed web app or API | Each new project gets a threat model first |
 | Autonomy level | Agent proposes, you approve exploitation and fix PRs | Once false positives are under ~10% |
@@ -406,4 +415,6 @@ Enforce scope in code and network, never only in the prompt, because a model can
 - *Damaging staging data*: Fix: disposable environments rebuilt per run.
 - *Over-trust*: AI testing complements, not replaces, a professional pentest before a major launch.
 
-**Next step:** on your HOME PC, `git pull`, start the sandbox (`docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build`), run `scripts/check_isolation.py`, run `scripts/check_hardware.py --write` to pick a model sized to your GPU and download it, run the agent against Juice Shop about three times, and record a baseline with `eval/score.py`. The M6 tools are already built, so this run uses them; after it comes the M8 loop, not hand-picked training data. The full steps are in `docs/HOME_PC_SETUP.md`; on a laptop, `docs/LAPTOP_SETUP.md` proves the plumbing first with a tiny model.
+**Next step:** see "Current focus" and the "Next HOME PC session" checklist above. The steps for
+pointing the agent at my own app are "The quick loop, from the screen" in `docs/ADD_A_PROJECT.md`; the
+full setup is in `docs/HOME_PC_SETUP.md`.

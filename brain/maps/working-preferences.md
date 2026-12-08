@@ -4,7 +4,7 @@ type: map
 tags: [note, knowledge-management]
 aliases: [working preferences, working style, how admino works]
 created: 2026-11-27
-updated: 2026-12-07
+updated: 2026-12-08
 status: growing
 ---
 
@@ -32,6 +32,9 @@ with the date they were added.
 - **Proof of concept first, then rent if it's worth it.** Prove the software works end to end on my
   own hardware (slow is fine, a small model is fine). Only rent a cloud GPU when I want to train
   seriously. (2026-12-07)
+- **Trust beats free for my own apps.** For testing my own apps I'll pay for a capable hosted brain
+  (Claude's API) with my own key, added when I'm ready to run; build it key-agnostic and leave the
+  key empty until then. The free local setup stays as the proof of concept. (2026-12-08)
 
 ## What counts as success
 

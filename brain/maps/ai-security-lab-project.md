@@ -16,8 +16,9 @@ decided and why. Claude keeps it current at the end of every work session (see t
 
 ## Goal
 
-A free, local, open-weight AI that attacks my own projects inside an isolated sandbox and
-helps me harden them, plus an interface to point it at any of my projects.
+An AI that attacks my own projects inside an isolated sandbox and helps me harden them, plus an
+interface to point it at any of my projects. For my own apps the brain is a capable hosted model;
+the free, local, open-weight version stays a working proof of concept (changed 2026-12-08).
 
 **North star: [[product-vision]].** The end product is a general-purpose, visual agent lab:
 pick a model, sandbox it, give it tools, train it, tune it, drop in targets, instruct it.
@@ -25,22 +26,18 @@ Security is the first vertical that gives it substance, not the ceiling.
 
 ## Status
 
-**Current focus:** the first real run on the HOME PC. Everything that doesn't need a model is built
-and merged: the M6 tools and bags ([[2026-12-03-agent-tool-layer]]), the M8 training-data plumbing
-([[2026-12-03-m8-training-data-plumbing]]), the network lock for proof scripts
-([[2026-12-03-run-python-network-lock]]), and the screen in `ui/` with 11 windows that starts real runs
-through the UI bridge ([[2026-12-06-connect-screen-to-lab]]). On 2026-12-07 the screen's edits became
-real (own tools, real model list, Add to scope, saved bags) and it gained a Sandbox window; the agent
-is now sent back to work when it quits early ([[2026-12-07-keep-going]]), and fine-tuning runs on
-the CPU so the training loop can be proven on my own PC ([[2026-12-07-cpu-training]]). The plan for
-training: find the small model's ceiling first, with a proof of concept of the software before any
-serious run ([[2026-12-07-small-model-strategy]]). The first PoC run on the HOME PC
-([[2026-12-07-home-pc-poc-run]]) proved the chain from agent run to a trained, saved adapter on the
-CPU; `qwen3:4b` proved no breach, and Ollama 0.6.8 needs a GGUF conversion to load the trained model.
-No real model has run from the screen yet.
-**Next:** the checklist under "Next HOME PC session" on [[roadmap]]: get `poc-v1` into Ollama (GGUF
-conversion), then another try at the first proven breach. What's left until the end product:
-[[2026-12-06-whats-left]]. Status checked 2026-12-07.
+**Current focus:** the first proven breach on one of my own apps, with a capable brain. On 2026-12-08
+the local train-and-fine-tune path was parked: my hardware can't give a verdict I'd trust, so running
+everything on my own PC stays a proof of concept for anyone with better hardware
+([[2026-12-08-capable-brain-pivot]]). The rig is complete: the Character picks a hosted model such as
+Claude's API, its key held by a model gateway ([[2026-12-08-hosted-models]]); the Socket puts my app in
+scope and sets a referee of secret markers ([[2026-12-08-breach-referee]]); Report and History show the
+proven breaches. Everything below the brain is built and merged: the tools and bags, the training
+plumbing and network locks, and the screen in `ui/` with all my look picks in.
+**Next:** add my API key and run "The quick loop, from the screen" (`docs/ADD_A_PROJECT.md`) against
+one of my own apps on the HOME PC. What's left is horsepower (the key, or better hardware), not
+software. A clean pass means "nothing this agent knew to try got through", not airtight. Status
+checked 2026-12-08.
 
 The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
 This page doesn't repeat them.
@@ -49,6 +46,12 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-08: **A capable brain for my own apps; local training parked.** For a verdict I can trust,
+  a capable hosted model drives the agent, hunting where a stranger's input meets my app (sign-up,
+  login, payments, uploads, admin). Claude's API is the recommended default: paid per use, billed
+  apart from a Pro plan, with my own key added when I want to run. Local running and training stay a
+  proof of concept; the GGUF step and the small-model ceiling are parked. The rig is complete; what's
+  left is horsepower. A clean pass is confidence, not a guarantee ([[2026-12-08-capable-brain-pivot]])
 - 2026-12-08: **A hosted model is a button.** A hosted model (Claude's API or any OpenAI-compatible one) is added and picked in the
   Character window; its key lives in the gitignored `hosted_models.json` and only a model gateway
   uses it, so the agent stays without internet ([[2026-12-08-hosted-models]])
@@ -63,7 +66,7 @@ Newest first. Each links to the log where it was made.
   conversion for Qwen3 ([[2026-12-07-home-pc-poc-run]])
 - 2026-12-07: **The GPU PC is renamed the HOME PC.** Its AMD card can't be used for training, so the
   name now says what it is, not what it does ([[2026-12-07-home-pc-rename]]).
-- 2026-12-07: **Find the small model's ceiling first, and the proof of concept proves the software,
+- 2026-12-07 (parked 2026-12-08, see above): **Find the small model's ceiling first, and the proof of concept proves the software,
   not the model.** Train a small model to be as good as it can get at breaching; only then choose a
   bigger model, another model, more data or deeper weight changes. The PoC shows the chain works
   end to end (run, keep proven runs, train on the CPU, export, load back); a rented GPU only for the
@@ -176,7 +179,7 @@ Newest first. Each links to the log where it was made.
   ([[2026-11-27-set-up-second-brain]])
 - 2026-11-27: Second brain lives in `brain/` inside the lab repo, browsed in Obsidian, rules
   in [[CONVENTIONS]] ([[2026-11-27-set-up-second-brain]])
-- 2026-11-26: Open-weight model trained on my own HOME PC, not a paid API: free, and I have time
+- 2026-11-26 (changed 2026-12-08, see above): Open-weight model trained on my own HOME PC, not a paid API: free, and I have time
 - 2026-11-26: Every action goes through a scope guard on an internet-less network
 
 ## How I work on it
@@ -199,9 +202,10 @@ Newest first. Each links to the log where it was made.
 
 ## Open questions
 
-- How far a small trained model gets at breaching before a bigger one is needed, and if it falls
-  short, whether colibri can run a big model fast enough on my AMD card for a multi-step run
-  ([[2026-12-07-small-model-strategy]])
+- How much a capable hosted brain finds on my own apps, and what a run costs
+  ([[2026-12-08-capable-brain-pivot]])
+- Parked with the local path: how far a small trained model gets at breaching, and whether colibri
+  can run a big model fast enough on my AMD card ([[2026-12-07-small-model-strategy]])
 - What a drop-in package looks like: the environment, its scope entries and its win-checker in one
   place, so plugging in a repo or a dataset is as easy as Juice Shop
 - Which other vertical to try second once security works, to prove the lab is general-purpose
@@ -216,6 +220,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-08-capable-brain-pivot]]
 - [[2026-12-08-hosted-models]]
 - [[2026-12-08-breach-referee]]
 - [[2026-12-08-window-unfold]]
