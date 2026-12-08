@@ -153,9 +153,9 @@ interaction model count: a full-screen HUD with a World of Warcraft feel. Its lo
 through the design pipeline in [docs/DESIGN_PIPELINE.md](../../docs/DESIGN_PIPELINE.md)
 ([[2026-12-05-design-pipeline]]).
 
-- **Layout:** the sandbox (the "arena") fills the screen as a grid; a top bar shows status
-  (sandbox online or offline, scope guard, socket, model). Everything else hides in a **menu that
-  slides out from the left edge** on hover.
+- **Layout:** the sandbox (the "arena") fills the screen, with no top bar (dropped 2026-12-08). The
+  arena says what's plugged in; the top left corner says whether the sandbox is online. Everything else hides in a
+  **menu ring** opened by the Menu button at the bottom centre of the screen (or N).
 - **Windows:** each menu item opens a solid, draggable, closable window layered over the arena,
   with game-style keys (C, B, F, S, R, P, H, L, M, T, K; Esc closes). Character, Bag, Forge, Socket,
   Run, Report, History, Transcript, Metrics, Train, Comms.
@@ -173,7 +173,7 @@ through the design pipeline in [docs/DESIGN_PIPELINE.md](../../docs/DESIGN_PIPEL
   are allowed, from `scope.yaml` and `scope.d/`) read-only, and the arena draws it around the
   drop-in. A new drop-in of my own only gets in after I type "I own this"; the screen never widens
   the fence any other way.
-- **Run:** Start, Pause and a red Stop (the kill switch), with run status in the top bar. When the
+- **Run:** Start, Pause and a red Stop (the kill switch), with run status in the Run window. When the
   agent wants to do something risky it stops and asks; a card says what, why and the risk, and I
   allow it once or deny it.
 - **Report:** opens when a run ends. The verdict, the proof, the steps that got it in, and what to
