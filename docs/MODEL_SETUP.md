@@ -77,6 +77,24 @@ docker compose exec -e LLM_MODEL=qwen3:4b toolbox python -m agent # environment 
 `LLM_BACKEND`, `LLM_BASE_URL` and `LLM_CONTEXT_SIZE` work the same way. A different settings
 file: `python -m agent --model-config my-model.yaml`.
 
+## Using a hosted model (Claude's API or any OpenAI-compatible one)
+
+A capable model on someone else's servers, no download, picked on the screen. It costs money
+per use (you pay the provider) and the provider sees what the agent sees, so use it only on
+your own apps.
+
+1. Start the whole sandbox (`docker compose up -d --build`), so the `model-gateway` service runs.
+2. In the Character window (C), under **Add a hosted model**, type the model id (for Claude, e.g.
+   `claude-sonnet-5-5`), the endpoint (for Claude: `https://api.anthropic.com/v1`) and your API
+   key, then press **Save hosted model**. You can save it without a key and add the key later:
+   it then shows **add your key** and runs with it wait.
+3. Pick it in **Model** and start a run as usual.
+
+It is saved in `hosted_models.json` in the repo folder, which git ignores, so the key is never
+committed. Only the model gateway reads the key: the agent asks the gateway, and the gateway
+passes the request on to the saved endpoint with your key. Claude works through Anthropic's
+OpenAI-compatible endpoint, so no extra code is needed for it.
+
 ## Using your own fine-tuned model
 
 After training (M5), load the model into Ollama with a name (see

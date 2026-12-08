@@ -38,7 +38,7 @@ export function useLab(): Lab | null {
   return lab;
 }
 
-export const send = (what: 'start' | 'answer' | 'stop' | 'forge' | 'scope' | 'bag', body: object = {}) =>
+export const send = (what: 'start' | 'answer' | 'stop' | 'forge' | 'scope' | 'bag' | 'hosted', body: object = {}) =>
   fetch(`./api/${what}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
 
 // One past run, as the dev server reads it from runs/<id>/audit.jsonl.
@@ -118,4 +118,16 @@ export function useSandbox(again: unknown): Net[] | null {
     fetch('./api/sandbox').then((r) => r.json()).then(setNets, () => setNets(null));
   }, [again]);
   return nets;
+}
+
+// A hosted model saved from the Character window (agent/model_gateway.py). The screen only learns whether a key is saved.
+export type Hosted = {name: string; url: string; hasKey: boolean};
+
+/** Saved hosted models, or null without a dev server. Reloads when `again` changes. */
+export function useHosted(again: unknown): Hosted[] | null {
+  const [rows, setRows] = useState<Hosted[] | null>(null);
+  useEffect(() => {
+    fetch('./api/hosted').then((r) => r.json()).then(setRows, () => setRows(null));
+  }, [again]);
+  return rows;
 }
