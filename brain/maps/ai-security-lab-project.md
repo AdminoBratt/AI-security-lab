@@ -46,7 +46,7 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
-- 2026-12-10: the README is the recruiter-facing project overview, the first thing GitHub shows; the setup manual moved to `docs/GETTING_STARTED.md` ([[2026-12-10-recruiter-overview]])
+- 2026-12-10: the README is the project overview, the first thing GitHub shows; the setup manual moved to `docs/GETTING_STARTED.md`
 - 2026-12-08: **A capable brain for my own apps; local training parked.** For a verdict I can trust,
   a capable hosted model drives the agent, hunting where a stranger's input meets my app (sign-up,
   login, payments, uploads, admin). Claude's API is the recommended default: paid per use, billed
@@ -223,7 +223,6 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
-- [[2026-12-10-recruiter-overview]]
 - [[2026-12-08-capable-brain-pivot]]
 - [[2026-12-08-hosted-models]]
 - [[2026-12-08-breach-referee]]
