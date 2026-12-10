@@ -42,7 +42,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
-- [[2026-12-10-recruiter-overview]]: a one-page project overview for recruiters, linked from the README
+- [[2026-12-10-recruiter-overview]]: the README is now a one-page project overview for recruiters; setup moved to docs/GETTING_STARTED.md
 - [[2026-12-08-menu-bottom-no-top-bar]]: Menu button at the bottom centre, top bar removed
 - [[2026-12-08-capable-brain-pivot]]: local training parked; a capable hosted brain plus my own app's referee is the path, and the rig is complete
 - [[2026-12-08-hosted-models]]: a hosted model (e.g. Claude) picked from the Character window, through a gateway
