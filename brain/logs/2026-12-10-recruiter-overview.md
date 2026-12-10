@@ -26,6 +26,10 @@ engineering is heading (agents, harnesses, evals).
   `docs/GETTING_STARTED.md`, with its quick start fixed for a CPU-only PC (plain compose,
   `qwen3:4b`); `docs/OVERVIEW.md` was removed so the overview lives in one file.
 
+- Item 4 of the plan: added "What a clean pass means (and what it doesn't)" to the README. A win
+  is strong evidence (the app handed over a marker); a clean pass is bounded by what the agent
+  tried and by where markers sit, so it raises confidence but is no certificate.
+
 ## Decisions (and why)
 
 - First a separate page linked from the README, to keep the README as the setup manual; then
@@ -37,7 +41,7 @@ engineering is heading (agents, harnesses, evals).
 
 ## Open questions / next steps
 
-- Follow-ups planned in separate threads: a fuller trust-ceiling write-up and trade-off stories.
+- Next: trade-off stories (item 5).
 
 ## Connections
 
