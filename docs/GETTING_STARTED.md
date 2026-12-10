@@ -36,7 +36,7 @@ current ones? See [ADD_A_PROJECT.md](ADD_A_PROJECT.md).
 | `brain/` | The second brain: notes, ideas and work logs. Open it in Obsidian for the graph: see [SECOND_BRAIN.md](SECOND_BRAIN.md) |
 | `CLAUDE.md` | What every Claude Code session reads first, so it already knows the project |
 
-## Quick start (on the HOME PC)
+## Quick start
 
 ```bash
 git clone https://github.com/AdminoBratt/AI-security-lab.git
