@@ -107,6 +107,28 @@ answer every time. That makes it useful three ways at once:
 - **Documented decisions.** The `brain/` folder is a knowledge base kept up to date with every
   change: roadmap, architecture, dated work logs and the reasoning behind each decision.
 
+## The second brain: how the project remembers
+
+`brain/` is a knowledge base kept in the repo as plain Markdown (an Obsidian vault). It is part of
+the engineering, not a side notebook:
+
+- **What's in it.** The product vision (the north star every milestone traces back to), the
+  roadmap as the single source of truth for milestone status, the architecture page, about 40
+  dated work logs recording each decision and why, wiki pages for the ideas the project uses (for
+  example expert iteration and defense in depth), and cards judging each candidate training
+  dataset with a verdict.
+- **How it's wired in.** `CLAUDE.md` tells every AI coding session to read it first and to update
+  it at the end of every piece of work: write the log, move the roadmap row, record the decision.
+  Slash commands (`/brain-log`, `/brain-ingest`, `/brain-ask`, `/brain-lint`) do the routine parts.
+  A checker (`scripts/check_brain.py`) enforces its conventions and runs inside the test suite, so
+  a pull request that breaks a link or skips the format fails CI. Another test fails if a
+  top-level folder is missing from the architecture page.
+- **Why it matters.** When AI agents write much of the code, the scarce thing is context: each new
+  session starts with no memory. The brain is that memory, kept current as a side effect of the
+  work, so any session (or any person) can pick the project up with the full picture and the
+  reasons behind it. It is the same discipline as design docs and decision records on a team,
+  enforced by the merge gate rather than by good intentions.
+
 ## Where it stands (honest status)
 
 - **The frame runs end to end.** On real hardware: target loaded, agent attacks inside the
@@ -127,3 +149,4 @@ answer every time. That makes it useful three ways at once:
 - [Architecture, every part and boundary](../brain/maps/ai-security-lab-architecture.md)
 - [Roadmap and milestone status](../brain/maps/roadmap.md)
 - [Product vision](../brain/maps/product-vision.md)
+- [The second brain: setup and conventions](SECOND_BRAIN.md)

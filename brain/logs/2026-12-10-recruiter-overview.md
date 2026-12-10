@@ -19,7 +19,7 @@ engineering is heading (agents, harnesses, evals).
 
 - Wrote `docs/OVERVIEW.md`: an architecture diagram first, then the eval story (a run counts only
   when the referee proves a breach), a table mapping the lab to the field's vocabulary, the
-  engineering practices, and an honest status with the trust ceiling.
+  engineering practices, how the second brain is part of the project, and an honest status with the trust ceiling.
 - Added a "Reviewing this project?" link at the top of the README.
 
 ## Decisions (and why)
