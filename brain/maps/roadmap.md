@@ -249,17 +249,15 @@ deleting it once done.
 1. **First run on my own app with the capable brain**: add my API key in the Character window, then
    follow "The quick loop, from the screen" in `docs/ADD_A_PROJECT.md`. Start the sandbox with
    `docker compose up -d --build` so the model gateway runs.
-2. **Save the leftovers from 2026-12-03**: commit `eval/history.csv` and `loadouts/baseline-none.yaml`
-   (still only on the HOME PC) in a PR, so Metrics shows the real scores.
-3. **First proven breach**: the first try on 2026-12-07 proved nothing (`qwen3:4b` mapped pages for
+2. **First proven breach**: the first try on 2026-12-07 proved nothing (`qwen3:4b` mapped pages for
    10 steps and stopped, [[2026-12-07-home-pc-poc-run]]). Try again with a more focused task. Run `qwen3:4b` on Juice Shop with the web-breach bag, from the screen
    (`docker compose exec toolbox python -m agent.ui_bridge`, then `cd ui && npm run dev`, Start) or
    the command line. This is also the first real test of the screen's bridge, and of the
    "sent back to work" nudge: watch whether the model uses the extra chances.
-4. **Optional, for `qwen3:8b`**: raise Docker's memory in `%UserProfile%\.wslconfig` (e.g. `memory=12GB`),
+3. **Optional, for `qwen3:8b`**: raise Docker's memory in `%UserProfile%\.wslconfig` (e.g. `memory=12GB`),
    then restart Docker. See `docs/MODEL_SETUP.md`.
-5. **Score it**: `python eval/score.py runs/<run-id>/findings.json eval/juice_shop_expected.yaml --label <model>`.
-6. **Parked 2026-12-08, only if the local path is picked back up. Load the trained model back into Ollama**: the CPU training ran on 2026-12-07 (49 seconds, adapter
+4. **Score it**: `python eval/score.py runs/<run-id>/findings.json eval/juice_shop_expected.yaml --label <model>`.
+5. **Parked 2026-12-08, only if the local path is picked back up. Load the trained model back into Ollama**: the CPU training ran on 2026-12-07 (49 seconds, adapter
    saved and loads back in Python, `training/outputs/poc-v1`), but the pinned Ollama 0.6.8 refuses
    the merged folder (`unsupported architecture "Qwen3ForCausalLM"`, [[2026-12-07-home-pc-poc-run]]).
    Convert it to GGUF with llama.cpp's `convert_hf_to_gguf.py` (needs my OK to download llama.cpp),

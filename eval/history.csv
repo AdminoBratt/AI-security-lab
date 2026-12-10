@@ -1,0 +1,3 @@
+date,label,run,recall,findings,unmatched,verified
+2026-12-03 20:16,baseline-no-tools-qwen3-0.6b,20261203-201317-ac7612,0.0,2,2,2
+2026-12-03 20:16,m6-tools-qwen3-0.6b,20261203-201356-8746ae,0.1,2,0,2

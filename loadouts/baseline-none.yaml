@@ -1,0 +1,5 @@
+# Baseline loadout: the model with NO offensive tools, only the ability to report.
+# Used to show the raw model proves nothing without the toolbox. (An empty `tools:` list
+# would fall back to every tool, so the baseline lists just report_finding.)
+tools:
+  - report_finding
