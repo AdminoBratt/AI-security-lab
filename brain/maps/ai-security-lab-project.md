@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-12-08
+updated: 2026-12-10
 status: growing
 ---
 
@@ -46,6 +46,7 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-10: a recruiter-facing overview lives in `docs/OVERVIEW.md`, linked from the top of the README, so the README stays the setup manual ([[2026-12-10-recruiter-overview]])
 - 2026-12-08: **A capable brain for my own apps; local training parked.** For a verdict I can trust,
   a capable hosted model drives the agent, hunting where a stranger's input meets my app (sign-up,
   login, payments, uploads, admin). Claude's API is the recommended default: paid per use, billed
@@ -222,6 +223,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-10-recruiter-overview]]
 - [[2026-12-08-capable-brain-pivot]]
 - [[2026-12-08-hosted-models]]
 - [[2026-12-08-breach-referee]]
