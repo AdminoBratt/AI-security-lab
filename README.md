@@ -167,8 +167,7 @@ the engineering, not a side notebook:
 ## Read more
 
 - [Getting started: quick start, folders and setup guides](docs/GETTING_STARTED.md)
-- [How it works, in plain words](docs/HOW_IT_WORKS.md)
+- [How it works, ](docs/HOW_IT_WORKS.md)
 - [Architecture, every part and boundary](brain/maps/ai-security-lab-architecture.md)
 - [Roadmap and milestone status](brain/maps/roadmap.md)
-- [Product vision](brain/maps/product-vision.md)
 - [The second brain: setup and conventions](docs/SECOND_BRAIN.md)
