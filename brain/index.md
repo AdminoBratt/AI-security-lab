@@ -3,7 +3,7 @@ title: Brain index
 type: map
 tags: [note, knowledge-management]
 created: 2026-11-27
-updated: 2026-12-08
+updated: 2026-12-10
 status: growing
 ---
 
@@ -22,6 +22,7 @@ are in [[CONVENTIONS]]; read them before adding anything.
 - [[roadmap]]: the plan, milestone by milestone, with live status
 - [[ai-security-lab-architecture]]: the main parts and how they fit together, with a diagram
 - [[ai-security-lab]]: what the AI security lab is, how its parts fit, and where to read more
+- [[tradeoffs]]: five trade-offs weighed while building the lab, and the decision on each
 
 ## Maps by domain
 
@@ -42,7 +43,6 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
-- [[2026-12-10-recruiter-overview]]: the README is now a one-page project overview for recruiters; setup moved to docs/GETTING_STARTED.md
 - [[2026-12-08-menu-bottom-no-top-bar]]: Menu button at the bottom centre, top bar removed
 - [[2026-12-08-capable-brain-pivot]]: local training parked; a capable hosted brain plus my own app's referee is the path, and the rig is complete
 - [[2026-12-08-hosted-models]]: a hosted model (e.g. Claude) picked from the Character window, through a gateway
