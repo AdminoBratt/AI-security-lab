@@ -150,7 +150,7 @@ the engineering, not a side notebook:
   reasons behind it. It is the same discipline as design docs and decision records on a team,
   enforced by the merge gate rather than by good intentions.
 
-## Where it stands (honest status)
+## Where it stands
 
 - **The frame runs end to end.** On real hardware: target loaded, agent attacks inside the
   sandbox, referee decides, result lands in History. The training chain was also proven once on a
