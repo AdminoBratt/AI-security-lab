@@ -115,7 +115,7 @@ measured.
 | **Sandbox / guardrails** | Two independent locks. The Docker network has no route to the internet, and the scope guard refuses any target not in `scope.yaml`. Code the agent writes runs in a separate *prover* container whose only exit is a proxy that re-checks scope. The locks live outside the model, because pages the agent reads can try to trick it (prompt injection). |
 | **Evals** | The breach referee above, a benchmark scorer (`eval/score.py`) and a History view of proven breaches per run and per model. |
 | **Expert iteration / RLVR** | Only referee-confirmed runs become training rows (chat with tool calls); a LoRA adapter is fine-tuned on them (`training/train_cpu.py` on any CPU, `train_qlora.py` on an NVIDIA GPU). |
-| **Model-agnostic backend** | One setting picks the model. Local open-weight models run through Ollama; any hosted OpenAI-compatible endpoint (Claude's API recommended) is reached through a *model gateway* that holds the API key, so the key never passes through the agent. |
+| **Model-agnostic backend** | One setting picks the model. Local open-weight models run through Ollama; any hosted OpenAI-compatible endpoint is reached through a *model gateway* that holds the API key, so the key never passes through the agent. |
 | **Interface** | A React app (`ui/`) where every action is a button: pick the model, equip a loadout, add a target to scope, set a referee, start and stop runs, read the report. It drives the same command-line agent, so the same checks apply. |
 
 ## Engineering practices
