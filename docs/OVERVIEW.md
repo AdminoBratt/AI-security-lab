@@ -84,7 +84,7 @@ answer every time. That makes it useful three ways at once:
    referee confirmed, fine-tune on those, and repeat. The plumbing for that loop is built
    (`training/`); a full RL algorithm on top of the same reward would be a later step.
 
-## How it maps to the field's vocabulary
+## techniques used 
 
 | Term | In this project |
 | --- | --- |
