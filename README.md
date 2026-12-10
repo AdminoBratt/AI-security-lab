@@ -1,94 +1,153 @@
-# AI Security Lab
+# AI Security Lab: project overview
 
-> **Reviewing this project?** Start with the [project overview](docs/OVERVIEW.md): the architecture,
-> how a breach is proven, and where it stands.
+An autonomous security-testing agent, plus the harness, sandbox and evaluation loop around it.
+The agent attacks software I own inside a sealed sandbox, and a run only counts when an
+independent referee confirms the agent actually broke in.
 
-A free, local AI security tester for **your own** projects. An open-weight model that you
-run (and later fine-tune) on your own PC drives real security tools inside a locked-down
-sandbox. It finds weaknesses, proves them and suggests fixes, so you can fix them before a
-real attacker finds them.
+Want to run it? [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) has the quick start and every setup guide.
 
-> **Only test systems you own or have written permission to test.** The lab enforces this
-> with a scope file and an isolated network, but you are responsible for what you put in scope.
+## Architecture
 
-New to this? Read [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) first. Ready to set it up on
-your HOME PC? Follow [docs/HOME_PC_SETUP.md](docs/HOME_PC_SETUP.md) step by step. Only have an
-ordinary laptop? [docs/LAPTOP_SETUP.md](docs/LAPTOP_SETUP.md) runs the whole lab with a tiny
-model. Picking or swapping the model: [docs/MODEL_SETUP.md](docs/MODEL_SETUP.md). Choosing training
-data? See [docs/DATASETS.md](docs/DATASETS.md). Want to attack a project that isn't one of your
-current ones? See [docs/ADD_A_PROJECT.md](docs/ADD_A_PROJECT.md).
+```mermaid
+flowchart LR
+  subgraph harness["Harness"]
+    loop["Agent loop<br/>think, call a tool, read result, repeat"]
+    bag["Tool layer<br/>loadouts (bags of tools) + MCP plug"]
+    loop --> bag
+  end
 
-## What's in here
+  subgraph backend["Model backend (swappable)"]
+    ollama["Local open-weight model<br/>Ollama"]
+    gateway["Model gateway<br/>holds the API key"]
+    hosted(["Hosted model<br/>e.g. Claude's API"])
+    gateway --> hosted
+  end
+  loop <--> ollama
+  loop <--> gateway
 
-| Folder / file | What it is |
+  subgraph sandbox["Sandbox: Docker network with no internet"]
+    guard{"Scope guard<br/>scope.yaml"}
+    tools["Attack tools<br/>http, browser, nmap, nuclei, sqlmap, semgrep"]
+    subgraph proofnet["Locked proof network"]
+      prover["Prover container<br/>runs the agent's Python"]
+      proxy{"Gatekeeper proxy<br/>checks scope.yaml"}
+      prover --> proxy
+    end
+    target["Target<br/>Juice Shop or my own app"]
+    guard -->|allowed| tools --> target
+    guard -->|proof script| prover
+    proxy -->|in scope only| target
+  end
+  bag --> guard
+
+  subgraph evals["Evaluation"]
+    referee{"Breach referee<br/>scoreboard flip or secret marker"}
+    history[("Audit log, report, History")]
+    train["Training data<br/>proven runs only"]
+    referee --> history --> train
+  end
+  target -.->|what the app hands back| referee
+  train -.->|fine-tune a better model| ollama
+```
+
+The full component list, with every boundary, is in the
+[architecture page](brain/maps/ai-security-lab-architecture.md).
+
+## The core idea: a run counts only when the breach is proven
+
+Most security scanners produce a list of *possible* problems: a weak header, an outdated
+library, a suspicious-looking query. Language-model agents make this worse, because a model can
+write a confident report about a vulnerability it never actually exploited.
+
+So the lab never lets the model grade its own homework. A run is scored by an objective
+check that sits outside the model:
+
+- **On a practice target (OWASP Juice Shop)** the referee reads the app's own scoreboard before
+  and after the run. Only challenges that flipped to "solved" during the run count.
+- **On my own apps**, which have no scoreboard, I plant a long random *secret marker* somewhere a
+  stranger must never reach (another user's record, an admin page). The model is never told the
+  marker. A breach is proven only when the marker comes back *through the app* in a tool
+  response: not from the model's own text, not from reading source code.
+
+Everything else the agent reports is shown as "flagged, does not count".
+
+**Why this matters.** An outcome-based check is cheap to run, hard to fool, and gives the same
+answer every time. That makes it useful three ways at once:
+
+1. **Evaluation.** Comparing models, tools or prompts is meaningful, because "proven breaches per
+   run" can't be inflated by a model that writes convincing prose.
+2. **Safety of the claim.** A report I act on is backed by evidence the app itself produced.
+3. **Training signal.** The same check is a *verifiable reward*. This is the idea behind
+   reinforcement learning from verifiable rewards (RLVR), where a model is trained against a
+   checker (unit tests, a math answer key) instead of a human's opinion. The lab uses its
+   simplest form, **expert iteration**: run the agent many times, keep only the transcripts the
+   referee confirmed, fine-tune on those, and repeat. The plumbing for that loop is built
+   (`training/`); a full RL algorithm on top of the same reward would be a later step.
+
+## Techniques used 
+
+| Term | In this project |
 | --- | --- |
-| `docker-compose.yml` | The sandbox: practice targets, the model server and the toolbox, on an internal network with no internet |
-| `docker-compose.gpu.yml` | Add-on that lets the model server use your NVIDIA GPU |
-| `scope.yaml` | The list of what the AI may touch. Everything else is refused |
-| `model.yaml` | The one setting that picks the AI model. Change `name:` to swap models |
-| `agent/` | The AI agent: scope guard, audit log, tools, and the think-act loop |
-| `toolbox/Dockerfile` | The sandbox container with nmap, nuclei, sqlmap and semgrep |
-| `code/` | Put read-only copies of your own projects here for code scanning |
-| `eval/` | Benchmark: scores a run against known bugs, so you can tell if training helped |
-| `training/` | Dataset builder and QLoRA fine-tuning script (runs on the HOME PC) |
-| `.github/workflows/` | Free scanners and tests on every push, plus a PR description check; together the merge gate (copy `security-scans.yml` into your other projects) |
-| `scripts/check_hardware.py` | Looks at your PC and suggests a model that will run on it |
-| `scripts/check_isolation.py` | Proves the sandbox cannot reach the internet, and that proof scripts can only go through the scope proxy |
-| `ui/` | The interface (M7): arena, circular menu and game windows. Runs the real agent when the bridge is running (`docker compose exec toolbox python -m agent.ui_bridge`), sample data otherwise. `cd ui && npm install && npm run dev`; see [docs/DESIGN_PIPELINE.md](docs/DESIGN_PIPELINE.md) |
-| `tests/` | Tests for the safety layer (run anywhere) |
-| `brain/` | The second brain: notes, ideas and work logs. Open it in Obsidian for the graph: see [docs/SECOND_BRAIN.md](docs/SECOND_BRAIN.md) |
-| `CLAUDE.md` | What every Claude Code session reads first, so it already knows the project |
+| **Agent** | A tool-using loop (`agent/agent.py`): the model picks a tool, the harness runs it, the result goes back, until done or out of steps. If it stops without a proven breach it is sent back to work (up to 3 times). |
+| **Harness** | Everything around the model: the loop, tool runner, scope guard, audit log, run limits and the operator approval prompts for risky actions. |
+| **Tools / MCP** | Built-in tools plus *loadouts*: a YAML file per job listing which tools the agent carries. A loadout can also borrow tools from an MCP server, each call needing operator approval. |
+| **Sandbox / guardrails** | Two independent locks. The Docker network has no route to the internet, and the scope guard refuses any target not in `scope.yaml`. Code the agent writes runs in a separate *prover* container whose only exit is a proxy that re-checks scope. The locks live outside the model, because pages the agent reads can try to trick it (prompt injection). |
+| **Evals** | The breach referee above, a benchmark scorer (`eval/score.py`) and a History view of proven breaches per run and per model. |
+| **Expert iteration / RLVR** | Only referee-confirmed runs become training rows (chat with tool calls); a LoRA adapter is fine-tuned on them (`training/train_cpu.py` on any CPU, `train_qlora.py` on an NVIDIA GPU). |
+| **Model-agnostic backend** | One setting picks the model. Local open-weight models run through Ollama; any hosted OpenAI-compatible endpoint (Claude's API recommended) is reached through a *model gateway* that holds the API key, so the key never passes through the agent. |
+| **Interface** | A React app (`ui/`) where every action is a button: pick the model, equip a loadout, add a target to scope, set a referee, start and stop runs, read the report. It drives the same command-line agent, so the same checks apply. |
 
-## Quick start (on the HOME PC)
+## Engineering practices
 
-```bash
-git clone https://github.com/AdminoBratt/AI-security-lab.git
-cd AI-security-lab
+- **CI as the merge gate.** Every push runs the test suite (114 tests: safety layer, referee,
+  gateway, training data, scorer) plus free scanners (gitleaks, semgrep, trivy). Pull requests
+  must state how the change was kept minimal and what it made obsolete.
+- **Private data stays local.** Run logs, reports, targets, referee markers and API keys are
+  git-ignored by design.
+- **Documented decisions.** The `brain/` folder is a knowledge base kept up to date with every
+  change: roadmap, architecture, dated work logs and the reasoning behind each decision.
 
-# 1. Start the sandbox (drop the -f docker-compose.gpu.yml part if you have no NVIDIA GPU)
-docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+## The second brain: how the project remembers
 
-# 2. Check that the sandbox is sealed
-python scripts/check_isolation.py
+`brain/` is a knowledge base kept in the repo as plain Markdown (an Obsidian vault). It is part of
+the engineering, not a side notebook:
 
-# 3. Pick a model sized for your PC (writes it into model.yaml), then download it
-python scripts/check_hardware.py --write
-docker compose exec ollama ollama pull qwen3:8b      # the name the check suggested
+- **What's in it.** The product vision (the north star every milestone traces back to), the
+  roadmap as the single source of truth for milestone status, the architecture page, about 40
+  dated work logs recording each decision and why, wiki pages for the ideas the project uses (for
+  example expert iteration and defense in depth), and cards judging each candidate training
+  dataset with a verdict.
+- **How it's wired in.** `CLAUDE.md` tells every AI coding session to read it first and to update
+  it at the end of every piece of work: write the log, move the roadmap row, record the decision.
+  Slash commands (`/brain-log`, `/brain-ingest`, `/brain-ask`, `/brain-lint`) do the routine parts.
+  A checker (`scripts/check_brain.py`) enforces its conventions and runs inside the test suite, so
+  a pull request that breaks a link or skips the format fails CI. Another test fails if a
+  top-level folder is missing from the architecture page.
+- **Why it matters.** When AI agents write much of the code, the scarce thing is context: each new
+  session starts with no memory. The brain is that memory, kept current as a side effect of the
+  work, so any session (or any person) can pick the project up with the full picture and the
+  reasons behind it. It is the same discipline as design docs and decision records on a team,
+  enforced by the merge gate rather than by good intentions.
 
-# 4. Run the agent against the practice apps
-docker compose exec toolbox python -m agent
-#    ...or with a smaller bag of tools for one job (delete lines in the file to remove tools)
-docker compose exec toolbox python -m agent --loadout loadouts/web-breach.yaml
+## Where it stands (honest status)
 
-# 5. Score the run
-docker compose exec toolbox python eval/score.py runs/<run-id>/findings.json eval/juice_shop_expected.yaml --label base-qwen3-8b
-```
+- **The frame runs end to end.** On real hardware: target loaded, agent attacks inside the
+  sandbox, referee decides, result lands in History. The training chain was also proven once on a
+  CPU: proven runs filtered into a dataset, a small model (Qwen3-0.6B) fine-tuned in 49 seconds,
+  the adapter saved and loaded back.
+- **No proven breach yet.** The free local models that fit my hardware (up to `qwen3:4b`) were
+  too weak to break in, and the referee correctly scored those runs as zero. Any numbers shown in
+  the History window today are examples.
+- **Next step:** plug a capable hosted model into the gateway and point the agent at one of my own
+  apps. The rig needs no new software for that, only an API key.
+- **Trust ceiling.** A clean run means "nothing this agent knew to try got through". It raises
+  confidence; it is not a certificate that the app is secure.
 
-Reports land in `reports/`, and full logs of every step in `runs/<run-id>/`. Both folders stay
-on your PC and are never pushed to GitHub.
+## Read more
 
-## Which model for your GPU
-
-| GPU memory (VRAM) | Run (inference) | Fine-tune with QLoRA | Try first |
-| --- | --- | --- | --- |
-| None (CPU only) | 3B to 8B, slow | Not practical | `qwen3:4b` |
-| 8 GB | up to 8B | 7B to 8B | `qwen3:8b` |
-| 12 to 16 GB | up to 14B | up to 14B | `qwen3:14b` |
-| 24 GB | up to 32B | up to about 32B | `qwen3:32b` |
-| 48 GB+ | up to 70B | up to about 70B | a 70B class model |
-
-These are approximate; `python scripts/check_hardware.py` works it out for your PC, and
-[docs/MODEL_SETUP.md](docs/MODEL_SETUP.md) explains how to swap. Start small even on a big GPU: training runs are faster, so you learn
-the whole pipeline quicker.
-
-## The plan, milestone by milestone
-
-The roadmap, with the live status of every milestone, is in
-[brain/maps/roadmap.md](brain/maps/roadmap.md). It's updated as the work moves.
-
-## Running the tests
-
-```bash
-pip install -r requirements.txt -r requirements-dev.txt
-python -m pytest -q
-```
+- [Getting started: quick start, folders and setup guides](docs/GETTING_STARTED.md)
+- [How it works, in plain words](docs/HOW_IT_WORKS.md)
+- [Architecture, every part and boundary](brain/maps/ai-security-lab-architecture.md)
+- [Roadmap and milestone status](brain/maps/roadmap.md)
+- [Product vision](brain/maps/product-vision.md)
+- [The second brain: setup and conventions](docs/SECOND_BRAIN.md)

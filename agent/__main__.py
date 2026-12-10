@@ -1,6 +1,6 @@
 """Command line entry point:  python -m agent --task "Test the Juice Shop login"
 
-Run it inside the toolbox container (see README), so the network sandbox applies.
+Run it inside the toolbox container (see docs/GETTING_STARTED.md), so the network sandbox applies.
 """
 
 from __future__ import annotations

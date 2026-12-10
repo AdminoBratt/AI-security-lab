@@ -25,7 +25,7 @@ from pathlib import Path
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--base", default="unsloth/Qwen3-8B-unsloth-bnb-4bit",
-                   help="Hugging Face model id (pick a size that fits your VRAM, see README)")
+                   help="Hugging Face model id (pick a size that fits your VRAM, see docs/GETTING_STARTED.md)")
     p.add_argument("--data", type=Path, default=Path("training/data"))
     p.add_argument("--out", type=Path, default=Path("training/outputs/sec-model-v1"))
     p.add_argument("--max-seq-len", type=int, default=4096)
