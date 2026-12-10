@@ -1,0 +1,129 @@
+# AI Security Lab: project overview
+
+An autonomous security-testing agent, plus the harness, sandbox and evaluation loop around it.
+The agent attacks software I own inside a sealed sandbox, and a run only counts when an
+independent referee confirms the agent actually broke in.
+
+This page is the short tour for reviewers. The setup manual is the [README](../README.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph harness["Harness"]
+    loop["Agent loop<br/>think, call a tool, read result, repeat"]
+    bag["Tool layer<br/>loadouts (bags of tools) + MCP plug"]
+    loop --> bag
+  end
+
+  subgraph backend["Model backend (swappable)"]
+    ollama["Local open-weight model<br/>Ollama"]
+    gateway["Model gateway<br/>holds the API key"]
+    hosted(["Hosted model<br/>e.g. Claude's API"])
+    gateway --> hosted
+  end
+  loop <--> ollama
+  loop <--> gateway
+
+  subgraph sandbox["Sandbox: Docker network with no internet"]
+    guard{"Scope guard<br/>scope.yaml"}
+    tools["Attack tools<br/>http, browser, nmap, nuclei, sqlmap, semgrep"]
+    subgraph proofnet["Locked proof network"]
+      prover["Prover container<br/>runs the agent's Python"]
+      proxy{"Gatekeeper proxy<br/>checks scope.yaml"}
+      prover --> proxy
+    end
+    target["Target<br/>Juice Shop or my own app"]
+    guard -->|allowed| tools --> target
+    guard -->|proof script| prover
+    proxy -->|in scope only| target
+  end
+  bag --> guard
+
+  subgraph evals["Evaluation"]
+    referee{"Breach referee<br/>scoreboard flip or secret marker"}
+    history[("Audit log, report, History")]
+    train["Training data<br/>proven runs only"]
+    referee --> history --> train
+  end
+  target -.->|what the app hands back| referee
+  train -.->|fine-tune a better model| ollama
+```
+
+The full component list, with every boundary, is in the
+[architecture page](../brain/maps/ai-security-lab-architecture.md).
+
+## The core idea: a run counts only when the breach is proven
+
+Most security scanners produce a list of *possible* problems: a weak header, an outdated
+library, a suspicious-looking query. Language-model agents make this worse, because a model can
+write a confident report about a vulnerability it never actually exploited.
+
+So the lab never lets the model grade its own homework. A run is scored by an objective
+check that sits outside the model:
+
+- **On a practice target (OWASP Juice Shop)** the referee reads the app's own scoreboard before
+  and after the run. Only challenges that flipped to "solved" during the run count.
+- **On my own apps**, which have no scoreboard, I plant a long random *secret marker* somewhere a
+  stranger must never reach (another user's record, an admin page). The model is never told the
+  marker. A breach is proven only when the marker comes back *through the app* in a tool
+  response: not from the model's own text, not from reading source code.
+
+Everything else the agent reports is shown as "flagged, does not count".
+
+**Why this matters.** An outcome-based check is cheap to run, hard to fool, and gives the same
+answer every time. That makes it useful three ways at once:
+
+1. **Evaluation.** Comparing models, tools or prompts is meaningful, because "proven breaches per
+   run" can't be inflated by a model that writes convincing prose.
+2. **Safety of the claim.** A report I act on is backed by evidence the app itself produced.
+3. **Training signal.** The same check is a *verifiable reward*. This is the idea behind
+   reinforcement learning from verifiable rewards (RLVR), where a model is trained against a
+   checker (unit tests, a math answer key) instead of a human's opinion. The lab uses its
+   simplest form, **expert iteration**: run the agent many times, keep only the transcripts the
+   referee confirmed, fine-tune on those, and repeat. The plumbing for that loop is built
+   (`training/`); a full RL algorithm on top of the same reward would be a later step.
+
+## How it maps to the field's vocabulary
+
+| Term | In this project |
+| --- | --- |
+| **Agent** | A tool-using loop (`agent/agent.py`): the model picks a tool, the harness runs it, the result goes back, until done or out of steps. If it stops without a proven breach it is sent back to work (up to 3 times). |
+| **Harness** | Everything around the model: the loop, tool runner, scope guard, audit log, run limits and the operator approval prompts for risky actions. |
+| **Tools / MCP** | Built-in tools plus *loadouts*: a YAML file per job listing which tools the agent carries. A loadout can also borrow tools from an MCP server, each call needing operator approval. |
+| **Sandbox / guardrails** | Two independent locks. The Docker network has no route to the internet, and the scope guard refuses any target not in `scope.yaml`. Code the agent writes runs in a separate *prover* container whose only exit is a proxy that re-checks scope. The locks live outside the model, because pages the agent reads can try to trick it (prompt injection). |
+| **Evals** | The breach referee above, a benchmark scorer (`eval/score.py`) and a History view of proven breaches per run and per model. |
+| **Expert iteration / RLVR** | Only referee-confirmed runs become training rows (chat with tool calls); a LoRA adapter is fine-tuned on them (`training/train_cpu.py` on any CPU, `train_qlora.py` on an NVIDIA GPU). |
+| **Model-agnostic backend** | One setting picks the model. Local open-weight models run through Ollama; any hosted OpenAI-compatible endpoint (Claude's API recommended) is reached through a *model gateway* that holds the API key, so the key never passes through the agent. |
+| **Interface** | A React app (`ui/`) where every action is a button: pick the model, equip a loadout, add a target to scope, set a referee, start and stop runs, read the report. It drives the same command-line agent, so the same checks apply. |
+
+## Engineering practices
+
+- **CI as the merge gate.** Every push runs the test suite (114 tests: safety layer, referee,
+  gateway, training data, scorer) plus free scanners (gitleaks, semgrep, trivy). Pull requests
+  must state how the change was kept minimal and what it made obsolete.
+- **Private data stays local.** Run logs, reports, targets, referee markers and API keys are
+  git-ignored by design.
+- **Documented decisions.** The `brain/` folder is a knowledge base kept up to date with every
+  change: roadmap, architecture, dated work logs and the reasoning behind each decision.
+
+## Where it stands (honest status)
+
+- **The frame runs end to end.** On real hardware: target loaded, agent attacks inside the
+  sandbox, referee decides, result lands in History. The training chain was also proven once on a
+  CPU: proven runs filtered into a dataset, a small model (Qwen3-0.6B) fine-tuned in 49 seconds,
+  the adapter saved and loaded back.
+- **No proven breach yet.** The free local models that fit my hardware (up to `qwen3:4b`) were
+  too weak to break in, and the referee correctly scored those runs as zero. Any numbers shown in
+  the History window today are examples.
+- **Next step:** plug a capable hosted model into the gateway and point the agent at one of my own
+  apps. The rig needs no new software for that, only an API key.
+- **Trust ceiling.** A clean run means "nothing this agent knew to try got through". It raises
+  confidence; it is not a certificate that the app is secure.
+
+## Read more
+
+- [How it works, in plain words](HOW_IT_WORKS.md)
+- [Architecture, every part and boundary](../brain/maps/ai-security-lab-architecture.md)
+- [Roadmap and milestone status](../brain/maps/roadmap.md)
+- [Product vision](../brain/maps/product-vision.md)
