@@ -84,6 +84,27 @@ answer every time. That makes it useful three ways at once:
    referee confirmed, fine-tune on those, and repeat. The plumbing for that loop is built
    (`training/`); a full RL algorithm on top of the same reward would be a later step.
 
+## What a clean pass means (and what it doesn't)
+
+The referee makes the two possible outcomes of a run very different in strength.
+
+**A win is strong evidence.** A proven breach means the app itself handed over something a stranger
+must never see: a secret marker, or a scoreboard challenge flipped to solved. The model can't fake
+that, so a positive result can be trusted and acted on.
+
+**A clean pass is bounded evidence.** No win means "nothing *this* agent, with *these* tools, *this*
+model and *this* step budget, knew to try got through". It says nothing about attacks the agent
+never thought of, and the referee only sees breaches that reach a planted marker: a flaw that
+changes state without leaking anything (say, resetting someone else's password) isn't caught yet.
+It is the same asymmetry as any test suite: testing can show that bugs are there, never that they
+aren't.
+
+So a clean pass raises confidence; it is not a certificate that the app is secure. That confidence
+grows with a stronger model, more tools, repeated runs and more markers in more places, and it sits
+alongside the usual defences (code review, the scanners in CI), not instead of them. Reporting it
+this way is a design choice: an eval is only useful if its claims never exceed what it actually
+measured.
+
 ## Techniques used 
 
 | Term | In this project |
@@ -140,8 +161,8 @@ the engineering, not a side notebook:
   the History window today are examples.
 - **Next step:** plug a capable hosted model into the gateway and point the agent at one of my own
   apps. The rig needs no new software for that, only an API key.
-- **Trust ceiling.** A clean run means "nothing this agent knew to try got through". It raises
-  confidence; it is not a certificate that the app is secure.
+- **Trust ceiling.** A clean run is confidence, not a certificate: see
+  [what a clean pass means](#what-a-clean-pass-means-and-what-it-doesnt).
 
 ## Read more
 
