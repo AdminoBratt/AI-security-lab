@@ -1,5 +1,8 @@
 # AI Security Lab
 
+> **Reviewing this project?** Start with the [project overview](docs/OVERVIEW.md): the architecture,
+> how a breach is proven, and where it stands.
+
 A free, local AI security tester for **your own** projects. An open-weight model that you
 run (and later fine-tune) on your own PC drives real security tools inside a locked-down
 sandbox. It finds weaknesses, proves them and suggests fixes, so you can fix them before a
