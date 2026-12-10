@@ -135,7 +135,7 @@ the engineering, not a side notebook:
 
 - **What's in it.** The product vision (the north star every milestone traces back to), the
   roadmap as the single source of truth for milestone status, the architecture page, about 40
-  dated work logs recording each decision and why, wiki pages for the ideas the project uses (for
+  ##dated work logs recording each decision and why,## wiki pages for the ideas the project uses (for
   example expert iteration and defense in depth), and cards judging each candidate training
   dataset with a verdict.
 - **How it's wired in.** `CLAUDE.md` tells every AI coding session to read it first and to update
