@@ -214,6 +214,7 @@ Newest first. Each links to the log where it was made.
 - Which other vertical to try second once security works, to prove the lab is general-purpose
 - How to make the win-checker trustworthy enough that it can't be fooled, before RL is tried
 - Which of my projects to test first (the pilot)
+- Which licence the repo gets now that it is going public ([[2026-12-11-pre-public-audit]])
 - How many tools each model really handles (the tool budget). The win check's format for my own
   apps is settled: secret markers ([[2026-12-08-breach-referee]])
 - How to prove a breach that changes something (a changed password, a deleted row), which secret
@@ -223,6 +224,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-11-pre-public-audit]]
 - [[2026-12-08-capable-brain-pivot]]
 - [[2026-12-08-hosted-models]]
 - [[2026-12-08-breach-referee]]

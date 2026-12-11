@@ -43,6 +43,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-11-pre-public-audit]]: repo checked before going public, no secrets found, authorized-use note added
 - [[2026-12-08-menu-bottom-no-top-bar]]: Menu button at the bottom centre, top bar removed
 - [[2026-12-08-capable-brain-pivot]]: local training parked; a capable hosted brain plus my own app's referee is the path, and the rig is complete
 - [[2026-12-08-hosted-models]]: a hosted model (e.g. Claude) picked from the Character window, through a gateway
