@@ -34,8 +34,7 @@ git clone https://github.com/AdminoBratt/AI-security-lab.git
 cd AI-security-lab
 ```
 
-The repo is private, so a GitHub sign-in window pops up the first time. Later, to get updates:
-`git pull`.
+Later, to get updates: `git pull`.
 
 ## 3. Give Docker enough memory (once)
 

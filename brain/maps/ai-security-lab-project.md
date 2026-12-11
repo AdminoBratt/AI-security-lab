@@ -46,6 +46,8 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-11: going public: MIT licence, an authorized-testing-only note, and commit history
+  rewritten to the GitHub no-reply email ([[2026-12-11-pre-public-audit]])
 - 2026-12-10: the README is the project overview, the first thing GitHub shows; the setup manual moved to `docs/GETTING_STARTED.md`
 - 2026-12-08: **A capable brain for my own apps; local training parked.** For a verdict I can trust,
   a capable hosted model drives the agent, hunting where a stranger's input meets my app (sign-up,
@@ -223,6 +225,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-11-pre-public-audit]]
 - [[2026-12-08-capable-brain-pivot]]
 - [[2026-12-08-hosted-models]]
 - [[2026-12-08-breach-referee]]

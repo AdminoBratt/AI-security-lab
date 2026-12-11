@@ -105,6 +105,13 @@ alongside the usual defences (code review, the scanners in CI), not instead of t
 this way is a design choice: an eval is only useful if its claims never exceed what it actually
 measured.
 
+## Intended use: authorized testing only
+
+This lab attacks things, so point it only at systems you own or have written permission to test.
+That is the whole point of `scope.yaml`: the agent and its proof scripts can only reach the
+targets listed there, and the sandbox has no route anywhere else. Keep it that way. Testing a
+system without its owner's permission is illegal in most countries, whatever tool does it.
+
 ## Techniques used 
 
 | Term | In this project |
@@ -171,3 +178,5 @@ the engineering, not a side notebook:
 - [Architecture, every part and boundary](brain/maps/ai-security-lab-architecture.md)
 - [Roadmap and milestone status](brain/maps/roadmap.md)
 - [The second brain: setup and conventions](docs/SECOND_BRAIN.md)
+
+Licence: [MIT](LICENSE).
