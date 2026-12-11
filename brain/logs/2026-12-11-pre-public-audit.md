@@ -21,6 +21,7 @@ paths, and a clear "authorized testing only" note.
   git-ignored files (hosted model keys, raw training data, run output, own-app referees and
   scope files) were never committed.
 - Searched the files and the history for personal machine paths: none found.
+- Added an MIT `LICENSE`.
 - Added an "Intended use: authorized testing only" section to the README, next to the
   clean-pass section, pointing at `scope.yaml` as the fence.
 - Removed the "the repo is private" line from the laptop setup guide.
@@ -28,11 +29,14 @@ paths, and a clear "authorized testing only" note.
 ## Decisions (and why)
 
 - History was not rewritten: nothing secret was found, and rewriting is the owner's call.
-- No licence added yet: which licence is the owner's choice.
+- MIT licence, copyright held under the GitHub name rather than a personal name: the usual
+  open licence, and it keeps the real name out of the repo.
+- Commit history rewritten so every commit shows the GitHub no-reply address instead of a
+  personal email. The owner approved it knowing it can't be undone and local copies need a
+  fresh clone.
 
 ## Open questions / next steps
 
-- Pick a licence before or right after going public.
 - Once public, GitHub's free branch rules can make CI a real merge lock instead of a warning.
 
 ## Connections
