@@ -178,3 +178,5 @@ the engineering, not a side notebook:
 - [Architecture, every part and boundary](brain/maps/ai-security-lab-architecture.md)
 - [Roadmap and milestone status](brain/maps/roadmap.md)
 - [The second brain: setup and conventions](docs/SECOND_BRAIN.md)
+
+Licence: [MIT](LICENSE).
