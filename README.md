@@ -173,10 +173,10 @@ the engineering, not a side notebook:
   too weak and, on a CPU, too slow: it never found Juice Shop's real login endpoint before a model
   call timed out. `qwen3:8b` does not fit in the 8 GB of memory the sandbox has.
 - **Three paths forward,** with no new software needed for the first two:
-  1. a capable hosted model from a provider whose terms permit authorized security testing,
+  . a capable hosted model from a provider whose terms permit authorized security testing,
      plugged into the existing gateway;
-  2. a rented cloud GPU running a bigger open model (14B parameters or more);
-  3. staying local and fine-tuning a small model for this one job (the training loop above).
+  . a rented cloud GPU running a bigger open model (14B parameters or more);
+  . staying local and fine-tuning a small model for this one job (the training loop above).
 
   Details in the [roadmap](brain/maps/roadmap.md) and the
   [run log](brain/logs/2026-12-12-first-breach-attempt.md).
