@@ -43,6 +43,7 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
+- [[2026-12-12-first-breach-attempt]]: engine proven end to end, but Claude's API refuses offensive work and qwen3:4b is too weak/slow; the brain is the wall
 - [[2026-12-11-pre-public-audit]]: repo checked before going public, no secrets found, authorized-use note added
 - [[2026-12-08-menu-bottom-no-top-bar]]: Menu button at the bottom centre, top bar removed
 - [[2026-12-08-capable-brain-pivot]]: local training parked; a capable hosted brain plus my own app's referee is the path, and the rig is complete

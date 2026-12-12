@@ -67,6 +67,32 @@ def test_openai_backend_uses_v1(tmp_path):
     assert LLMClient(load(f, env={})).base_url == "http://llama:8080/v1"
 
 
+def test_openai_drops_temperature_when_model_rejects_it(tmp_path, monkeypatch):
+    f = tmp_path / "model.yaml"
+    f.write_text("name: claude-sonnet-5-5\nbackend: openai\nbase_url: http://gw:8890\n")
+    calls = []
+
+    class Resp:
+        def __init__(self, status, text=""):
+            self.status_code, self.text, self.ok = status, text, status == 200
+
+        def json(self):
+            return {"choices": [{"message": {"role": "assistant", "content": "ok"}}]}
+
+    def fake_post(url, json=None, timeout=None):
+        calls.append(dict(json))  # snapshot: the client reuses one payload dict across the retry
+        if len(calls) == 1:
+            return Resp(400, '{"error":{"message":"`temperature` is deprecated for this model."}}')
+        return Resp(200)
+
+    monkeypatch.setattr("agent.llm.requests.post", fake_post)
+    client = LLMClient(load(f, env={}))
+    assert client.chat([{"role": "user", "content": "hi"}])["content"] == "ok"
+    assert "temperature" in calls[0] and "temperature" not in calls[1]  # rejected, then retried without it
+    client.chat([{"role": "user", "content": "again"}])
+    assert "temperature" not in calls[2]  # learned once: not sent again this run
+
+
 # ---- hardware check ------------------------------------------------------------
 
 def laptop():
