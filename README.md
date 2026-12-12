@@ -157,7 +157,7 @@ the engineering, not a side notebook:
   reasons behind it. It is the same discipline as design docs and decision records on a team,
   enforced by the merge gate rather than by good intentions.
 
-## Where it stands (December 2026)
+## Where it stands
 
 - **The engine is proven end to end.** On real hardware, against OWASP Juice Shop: the agent loop
   ran, the tools worked (browsing, hidden-path finding, sqlmap, Python proof scripts), the approval
