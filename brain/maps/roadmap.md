@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [plan, milestones, roadmap ai security tester]
 created: 2026-11-27
-updated: 2026-12-08
+updated: 2026-12-12
 status: growing
 ---
 
@@ -22,7 +22,9 @@ milestone below serves one of that page's eight capabilities; this page is the o
 
 ## TL;DR
 
-**Chosen path (changed 2026-12-08): a capable brain in my own sandbox.** For a result I can trust on my own apps, a capable hosted model (Claude's API recommended, paid per use with my own key) drives real security tools inside the sealed sandbox. The fully free, local path (an open-weight model run and fine-tuned on my own PC) stays as a working proof of concept for anyone with better hardware; its training is parked ([[2026-12-08-capable-brain-pivot]]).
+**Chosen path (changed 2026-12-08): a capable brain in my own sandbox.** For a result I can trust on my own apps, a capable hosted model (paid per use with my own key) drives real security tools inside the sealed sandbox. The fully free, local path (an open-weight model run and fine-tuned on my own PC) stays as a working proof of concept for anyone with better hardware; its training is parked ([[2026-12-08-capable-brain-pivot]]).
+
+**Correction (2026-12-12): the capable brain cannot be Claude's API.** The first live attempts proved Claude's safety layer refuses offensive-security prompts (empty, `content_filter`) against a recognizable vulnerable app, even with honest authorized-test framing - and we will not jailbreak around it. The hosted brain must be a provider/model whose terms permit authorized security testing. The local `qwen3:4b` has no such filter but is too weak and too slow on the HOME PC's CPU to breach Juice Shop (looped on the wrong endpoint; 8-15 min/step until the 900s timeout crashed it). The engine, tools, approval gate, sandbox and scoreboard referee are all proven working - the model is the only wall ([[2026-12-12-first-breach-attempt]]).
 
 **The lab is built and on GitHub:** [AdminoBratt/AI-security-lab](https://github.com/AdminoBratt/AI-security-lab). Milestones M0 to M6 and the M8 plumbing are coded and tested in the cloud. The next real step is on your HOME PC: start the sandbox, download a model, and record the first baseline score.
 
@@ -48,8 +50,9 @@ actually opened and how. That notebook is the training material.
 
 Decided 2026-12-08 ([[2026-12-08-capable-brain-pivot]]). My hardware can't run or train a model strong
 enough to give a verdict I'd trust, so the local train-and-fine-tune path is **parked**. For my own
-use, a capable hosted model (Claude's API is the recommended default; any OpenAI-compatible endpoint
-works) is picked in the Character window and hunts for holes where a stranger's input meets my app:
+use, a capable hosted model (any OpenAI-compatible endpoint; **not Claude's API** - it refuses
+offensive prompts, see the 2026-12-12 correction above) is picked in the Character window and hunts
+for holes where a stranger's input meets my app:
 sign-up, login, payments, file uploads, admin pages. A secret-marker referee proves the breach. The
 rig is complete; what's left is horsepower (an API key, or better hardware / a rented GPU), not
 software. A clean pass means "nothing this agent knew to try got through": confidence, not a

@@ -20,6 +20,7 @@ class LLMClient:
     def __init__(self, config: ModelConfig | None = None):
         self.config = config or load()
         self.model = self.config.name
+        self._send_temperature = True  # some hosted models (e.g. Claude Sonnet 5.5) reject it; we learn that once
         base = self.config.base_url.rstrip("/")
         # Accept ".../v1" for either backend, as older settings used it.
         if self.config.backend == "ollama" and base.endswith("/v1"):
@@ -36,10 +37,16 @@ class LLMClient:
         return self._chat_openai(messages, tools, temperature)
 
     def _chat_openai(self, messages, tools, temperature) -> dict:
-        payload = {"model": self.model, "messages": messages, "temperature": temperature}
+        payload = {"model": self.model, "messages": messages}
+        if self._send_temperature:
+            payload["temperature"] = temperature
         if tools:
             payload["tools"] = tools
         resp = requests.post(f"{self.base_url}/chat/completions", json=payload, timeout=self.config.timeout)
+        if self._send_temperature and resp.status_code == 400 and "temperature" in resp.text:
+            self._send_temperature = False  # this model rejects temperature; drop it for the rest of the run
+            del payload["temperature"]
+            resp = requests.post(f"{self.base_url}/chat/completions", json=payload, timeout=self.config.timeout)
         if not resp.ok:  # say why (e.g. "No API key saved"), not only the status code
             raise RuntimeError(f"Model server said {resp.status_code}: {resp.text[:500]}")
         return resp.json()["choices"][0]["message"]

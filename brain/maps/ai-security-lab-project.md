@@ -4,7 +4,7 @@ type: map
 tags: [note, security, ai]
 aliases: [project hub, the project]
 created: 2026-11-27
-updated: 2026-12-10
+updated: 2026-12-12
 status: growing
 ---
 
@@ -39,6 +39,14 @@ one of my own apps on the HOME PC. What's left is horsepower (the key, or better
 software. A clean pass means "nothing this agent knew to try got through", not airtight. Status
 checked 2026-12-08.
 
+**Update 2026-12-12 (first live breach attempt):** the engine is proven end to end against Juice Shop -
+loop, tools, sqlmap, the SQLi approval gate, sandbox isolation and the scoreboard referee all worked.
+No breach was proven, and the blocker is purely the brain: **Claude's API refuses offensive prompts**
+(so it can't be the recommended hosted brain), and the local `qwen3:4b` is too weak and too slow on the
+HOME PC's CPU. The next step is choosing the brain - a capable non-Claude hosted model (recommended), a
+rented cloud GPU with a bigger open model, or local fine-tuning. One bug fixed on the way: Sonnet 5.5
+rejects the `temperature` param (`agent/llm.py`) ([[2026-12-12-first-breach-attempt]]).
+
 The plan and the live status of every milestone are on [[roadmap]], the single source of truth.
 This page doesn't repeat them.
 
@@ -46,6 +54,12 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-12: **The capable hosted brain cannot be Claude's API.** Its safety layer refuses
+  offensive-security prompts against a recognizable vulnerable app, even with honest authorized-test
+  framing; we won't jailbreak around it. Overturns the Claude default from 2026-12-08. The hosted brain
+  must be a provider whose terms permit security testing. Also: `qwen3:4b` locally is too weak and too
+  slow on the HOME PC CPU to breach Juice Shop. The engine itself is proven working; fixed a
+  `temperature` compat bug in `agent/llm.py` ([[2026-12-12-first-breach-attempt]])
 - 2026-12-11: going public: MIT licence, an authorized-testing-only note, and commit history
   rewritten to the GitHub no-reply email ([[2026-12-11-pre-public-audit]])
 - 2026-12-10: the README is the project overview, the first thing GitHub shows; the setup manual moved to `docs/GETTING_STARTED.md`
@@ -207,8 +221,9 @@ Newest first. Each links to the log where it was made.
 
 ## Open questions
 
-- How much a capable hosted brain finds on my own apps, and what a run costs
-  ([[2026-12-08-capable-brain-pivot]])
+- Which capable brain to use, now that Claude's API is ruled out for offensive work (a non-Claude
+  hosted model whose terms permit security testing, a rented cloud GPU with a bigger open model, or
+  local fine-tuning), and what a run costs ([[2026-12-12-first-breach-attempt]])
 - Parked with the local path: how far a small trained model gets at breaching, and whether colibri
   can run a big model fast enough on my AMD card ([[2026-12-07-small-model-strategy]])
 - What a drop-in package looks like: the environment, its scope entries and its win-checker in one
@@ -225,6 +240,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-12-first-breach-attempt]]
 - [[2026-12-11-pre-public-audit]]
 - [[2026-12-08-capable-brain-pivot]]
 - [[2026-12-08-hosted-models]]
