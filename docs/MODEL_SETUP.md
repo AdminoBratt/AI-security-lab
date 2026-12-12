@@ -77,11 +77,17 @@ docker compose exec -e LLM_MODEL=qwen3:4b toolbox python -m agent # environment 
 `LLM_BACKEND`, `LLM_BASE_URL` and `LLM_CONTEXT_SIZE` work the same way. A different settings
 file: `python -m agent --model-config my-model.yaml`.
 
-## Using a hosted model (Claude's API or any OpenAI-compatible one)
+## Using a hosted model (any OpenAI-compatible one)
 
 A capable model on someone else's servers, no download, picked on the screen. It costs money
 per use (you pay the provider) and the provider sees what the agent sees, so use it only on
 your own apps.
+
+**Pick a provider whose terms permit authorized security testing.** Claude's API connects fine
+(the screen pre-fills its endpoint), but on 2026-12-12 it declined every breach task, even with
+honest authorized-test framing, and the lab won't word prompts to get around that. So it is not
+the brain for breach runs. The other ways to a capable brain are a rented cloud GPU running a
+bigger open model, or fine-tuning a small local one (see the [roadmap](../brain/maps/roadmap.md)).
 
 1. Start the whole sandbox (`docker compose up -d --build`), so the `model-gateway` service runs.
 2. In the Character window (C), under **Add a hosted model**, type the model id (for Claude, e.g.

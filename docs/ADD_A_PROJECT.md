@@ -15,8 +15,9 @@ after step 1.
 1. **Start the lab** on the HOME PC: `docker compose up -d --build`, then the screen
    (`docker compose exec toolbox python -m agent.ui_bridge`, and in a second window
    `cd ui && npm run dev`).
-2. **Character (C): pick the brain.** A local model, or a hosted one such as Claude's API: paste
-   your API key and press **Save hosted model** ([MODEL_SETUP.md](MODEL_SETUP.md#using-a-hosted-model-claudes-api-or-any-openai-compatible-one)).
+2. **Character (C): pick the brain.** A local model, or a hosted one from a provider that permits
+   authorized security testing (not Claude's API, which declines breach work): paste your API key
+   and press **Save hosted model** ([MODEL_SETUP.md](MODEL_SETUP.md#using-a-hosted-model-any-openai-compatible-one)).
 3. **Socket (S): put your app in scope.** Add it as a drop-in with its address, type "I own this",
    then press **Add to scope** on it.
 4. **Socket (S): make a secret marker.** Press **Make one** and plant the marker where a stranger
