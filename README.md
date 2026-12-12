@@ -19,7 +19,7 @@ flowchart LR
   subgraph backend["Model backend (swappable)"]
     ollama["Local open-weight model<br/>Ollama"]
     gateway["Model gateway<br/>holds the API key"]
-    hosted(["Hosted model<br/>e.g. Claude's API"])
+    hosted(["Hosted model<br/>any OpenAI-compatible API"])
     gateway --> hosted
   end
   loop <--> ollama
@@ -127,7 +127,7 @@ system without its owner's permission is illegal in most countries, whatever too
 
 ## Engineering practices
 
-- **CI as the merge gate.** Every push runs the test suite (114 tests: safety layer, referee,
+- **CI as the merge gate.** Every push runs the test suite (115 tests: safety layer, referee,
   gateway, training data, scorer) plus free scanners (gitleaks, semgrep, trivy). Pull requests
   must state how the change was kept minimal and what it made obsolete.
 - **Private data stays local.** Run logs, reports, targets, referee markers and API keys are
@@ -157,24 +157,36 @@ the engineering, not a side notebook:
   reasons behind it. It is the same discipline as design docs and decision records on a team,
   enforced by the merge gate rather than by good intentions.
 
-## Where it stands
+## Where it stands (December 2026)
 
-- **The frame runs end to end.** On real hardware: target loaded, agent attacks inside the
-  sandbox, referee decides, result lands in History. The training chain was also proven once on a
-  CPU: proven runs filtered into a dataset, a small model (Qwen3-0.6B) fine-tuned in 49 seconds,
-  the adapter saved and loaded back.
-- **No proven breach yet.** The free local models that fit my hardware (up to `qwen3:4b`) were
-  too weak to break in, and the referee correctly scored those runs as zero. Any numbers shown in
-  the History window today are examples.
-- **Next step:** plug a capable hosted model into the gateway and point the agent at one of my own
-  apps. The rig needs no new software for that, only an API key.
+- **The engine is proven end to end.** On real hardware, against OWASP Juice Shop: the agent loop
+  ran, the tools worked (browsing, hidden-path finding, sqlmap, Python proof scripts), the approval
+  gate stopped each SQL-injection test until it was approved, the sandbox stayed sealed, and the
+  scoreboard referee scored the run. The training chain was also proven once on a CPU: proven runs
+  filtered into a dataset, a small model (Qwen3-0.6B) fine-tuned in 49 seconds, the adapter saved
+  and loaded back.
+- **No proven breach yet.** That is still the headline goal, and the referee has correctly scored
+  every run so far as zero. Any numbers shown in the History window today are examples.
+- **The limit is the model, not the framework.** A capable hosted model (Claude's API) declines
+  offensive-security work against a known vulnerable app, and the lab will not word prompts to slip
+  past a model's safety filter. The local open-weight model that will do the work (`qwen3:4b`) is
+  too weak and, on a CPU, too slow: it never found Juice Shop's real login endpoint before a model
+  call timed out. `qwen3:8b` does not fit in the 8 GB of memory the sandbox has.
+- **Three paths forward,** with no new software needed for the first two:
+  1. a capable hosted model from a provider whose terms permit authorized security testing,
+     plugged into the existing gateway;
+  2. a rented cloud GPU running a bigger open model (14B parameters or more);
+  3. staying local and fine-tuning a small model for this one job (the training loop above).
+
+  Details in the [roadmap](brain/maps/roadmap.md) and the
+  [run log](brain/logs/2026-12-12-first-breach-attempt.md).
 - **Trust ceiling.** A clean run is confidence, not a certificate: see
   [what a clean pass means](#what-a-clean-pass-means-and-what-it-doesnt).
 
 ## Read more
 
 - [Getting started: quick start, folders and setup guides](docs/GETTING_STARTED.md)
-- [How it works, ](docs/HOW_IT_WORKS.md)
+- [How it works](docs/HOW_IT_WORKS.md)
 - [Architecture, every part and boundary](brain/maps/ai-security-lab-architecture.md)
 - [Roadmap and milestone status](brain/maps/roadmap.md)
 - [The second brain: setup and conventions](docs/SECOND_BRAIN.md)
