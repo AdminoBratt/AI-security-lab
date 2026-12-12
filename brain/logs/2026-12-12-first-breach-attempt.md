@@ -36,6 +36,8 @@ demo clip of the loop (Socket to Run to Transcript to Report to History).
   crashed the run at step 21 (~2.5 hrs).
 - Confirmed the whole engine works end to end: loop, tools, sqlmap, the SQLi approval gate, sandbox
   isolation and the scoreboard referee all functioned. The missing piece is purely the model.
+- Updated the README's "Where it stands" to this state: engine proven, no breach yet, the model is
+  the limit, and the three paths forward.
 
 ## Decisions (and why)
 
