@@ -26,7 +26,7 @@ Security is the first vertical that gives it substance, not the ceiling.
 
 ## Status
 
-**Current focus (2026-12-13): done for Juice Shop, for free.** colibri streams a 35B MoE on the AMD
+**Current focus (2026-12-13): done for Juice Shop, for free.** [[colibri]] streams a 35B MoE on the AMD
 GPU and proved 2 real breaches on Juice Shop's scoreboard (`Login Admin`, `Password Strength`) at
 ~6 tok/s - the first proven breach, local and free, no paid API ([[2026-12-13-colibri-first-local-breach]]).
 Next: use it as the M3 baseline and point it at one of my own apps with a referee.
