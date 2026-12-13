@@ -165,21 +165,21 @@ the engineering, not a side notebook:
   scoreboard referee scored the run. The training chain was also proven once on a CPU: proven runs
   filtered into a dataset, a small model (Qwen3-0.6B) fine-tuned in 49 seconds, the adapter saved
   and loaded back.
-- **No proven breach yet.** That is still the headline goal, and the referee has correctly scored
-  every run so far as zero. Any numbers shown in the History window today are examples.
-- **The limit is the model, not the framework.** A capable hosted model (Claude's API) declines
-  offensive-security work against a known vulnerable app, and the lab will not word prompts to slip
-  past a model's safety filter. The local open-weight model that will do the work (`qwen3:4b`) is
-  too weak and, on a CPU, too slow: it never found Juice Shop's real login endpoint before a model
-  call timed out. `qwen3:8b` does not fit in the 8 GB of memory the sandbox has.
-- **Three paths forward,** with no new software needed for the first two:
-  - a capable hosted model from a provider whose terms permit authorized security testing,
-     plugged into the existing gateway;
-  - a rented cloud GPU running a bigger open model (14B parameters or more);
-  - staying local and fine-tuning a small model for this one job (the training loop above).
-
-  Details in the [roadmap](brain/maps/roadmap.md) and the
-  [run log](brain/logs/2026-12-12-first-breach-attempt.md).
+- **First breach proven — free and fully local.** The agent proved its first real breaches on
+  OWASP Juice Shop's own scoreboard (two challenges: logging in as the administrator, and the
+  weak-password challenge). It ran `sqlmap`, correctly ruled out SQL injection on the login, then
+  pivoted to the weak default admin credentials and confirmed admin access — real multi-step
+  reasoning. This runs **fully locally**: **Qwen3.6-35B** on an AMD Radeon RX 5700 through
+  [colibri](https://github.com/JustVugg/colibri), an engine that streams a big model's experts from
+  disk and uses any GPU via Vulkan. No paid API, and the model has no internet. The free models that
+  fit the hardware before (up to `qwen3:4b`) were too weak and the referee correctly scored them
+  zero; a model roughly 9× larger cleared the bar.
+- **Honest limits.** It is slow — about **6 tokens/second**, so a 13-step run took roughly half an
+  hour — and so far it has only been run against Juice Shop. A big local model runs on the host for
+  the GPU, so one small change lets the sandboxed agent reach it through the gateway.
+- **Next step:** run it against more targets, including my own apps with a secret-marker referee,
+  and measure how far the same setup gets. Details in the [roadmap](brain/maps/roadmap.md) and the
+  [run log](brain/logs/2026-12-13-colibri-first-local-breach.md).
 - **Trust ceiling.** A clean run is confidence, not a certificate: see
   [what a clean pass means](#what-a-clean-pass-means-and-what-it-doesnt).
 
