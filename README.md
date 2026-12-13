@@ -168,14 +168,14 @@ the engineering, not a side notebook:
 - **First breach proven — free and fully local.** The agent proved its first real breaches on
   OWASP Juice Shop's own scoreboard (two challenges: logging in as the administrator, and the
   weak-password challenge). It ran `sqlmap`, correctly ruled out SQL injection on the login, then
-  pivoted to the weak default admin credentials and confirmed admin access — real multi-step
+  pivoted to the weak default admin credentials and confirmed admin access real multi-step
   reasoning. This runs **fully locally**: **Qwen3.6-35B** on an AMD Radeon RX 5700 through
   [colibri](https://github.com/JustVugg/colibri), an engine that streams a big model's experts from
   disk and uses any GPU via Vulkan. No paid API, and the model has no internet. The free models that
   fit the hardware before (up to `qwen3:4b`) were too weak and the referee correctly scored them
   zero; a model roughly 9× larger cleared the bar.
 - **Honest limits.** It is slow — about **6 tokens/second**, so a 13-step run took roughly half an
-  hour — and so far it has only been run against Juice Shop. A big local model runs on the host for
+  hour and so far it has only been run against Juice Shop. A big local model runs on the host for
   the GPU, so one small change lets the sandboxed agent reach it through the gateway.
 - **Next step:** run it against more targets, including my own apps with a secret-marker referee,
   and measure how far the same setup gets. Details in the [roadmap](brain/maps/roadmap.md) and the
