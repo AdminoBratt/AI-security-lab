@@ -26,7 +26,12 @@ Security is the first vertical that gives it substance, not the ceiling.
 
 ## Status
 
-**Current focus:** the first proven breach on one of my own apps, with a capable brain. On 2026-12-08
+**Current focus (2026-12-13): done for Juice Shop, for free.** colibri streams a 35B MoE on the AMD
+GPU and proved 2 real breaches on Juice Shop's scoreboard (`Login Admin`, `Password Strength`) at
+~6 tok/s - the first proven breach, local and free, no paid API ([[2026-12-13-colibri-first-local-breach]]).
+Next: use it as the M3 baseline and point it at one of my own apps with a referee.
+
+**Earlier focus:** the first proven breach on one of my own apps, with a capable brain. On 2026-12-08
 the local train-and-fine-tune path was parked: my hardware can't give a verdict I'd trust, so running
 everything on my own PC stays a proof of concept for anyone with better hardware
 ([[2026-12-08-capable-brain-pivot]]). The rig is complete: the Character picks a hosted model such as
@@ -54,6 +59,10 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
+- 2026-12-13: **colibri is the free HOME PC brain.** It streams a 35B MoE (Qwen3.6) from disk on the
+  AMD RX 5700 via Vulkan and proved real Juice Shop breaches at ~6 tok/s, where qwen3:4b proved 0. The
+  fully-free local path is viable for the baseline - no paid API needed. It plugs in as a hosted
+  endpoint the gateway reaches on the host ([[2026-12-13-colibri-first-local-breach]]).
 - 2026-12-12: **The capable hosted brain cannot be Claude's API.** Its safety layer refuses
   offensive-security prompts against a recognizable vulnerable app, even with honest authorized-test
   framing; we won't jailbreak around it. Overturns the Claude default from 2026-12-08. The hosted brain
@@ -240,6 +249,7 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
+- [[2026-12-13-colibri-first-local-breach]]
 - [[2026-12-12-first-breach-attempt]]
 - [[2026-12-11-pre-public-audit]]
 - [[2026-12-08-capable-brain-pivot]]
