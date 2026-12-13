@@ -39,7 +39,7 @@ flowchart LR
     prover["Prover<br/>runs Python proofs"] --> pproxy{"Scope proxy<br/>agent/proof_proxy.py"}
   end
   pproxy -->|in scope only| targets
-  gateway -->|https, saved endpoints only, adds the key| hostedapi(["Hosted model<br/>e.g. Claude's API"])
+  gateway -->|https to a saved endpoint, or http to a local model server on the host; adds the key| hostedapi(["Hosted model<br/>Claude's API, or local colibri on the host"])
   referee[("Referee<br/>referees/ + agent/referee.py")] -.->|secret markers, never shown to the model| agent
   agent --> audit[("Audit log<br/>runs/")]
   agent --> reports[("Reports<br/>reports/")]
@@ -63,7 +63,7 @@ and the **network** is the room's walls. Everything the tester does is written d
 | Sandbox network | `docker-compose.yml` | Internal `lab` network with no route to the internet: the first lock | Everything inside it |
 | Model server | `ollama` service | Runs the open-weight model (on the HOME PC), answers the agent | Agent; `egress` network only to download models |
 | Model settings | `model.yaml`, `agent/model_config.py` | The one place that picks the model, its server (`ollama` or `openai`-style) and context size; flags and `LLM_*` env vars override it for one run | Agent loop |
-| Model gateway | `model-gateway` service, `agent/model_gateway.py`, `hosted_models.json` (gitignored) | The agent's one door to a hosted model (Claude's API or any OpenAI-compatible endpoint). Forwards only chat requests, only to the endpoints I saved in the Character window, over https, and adds the API key itself, so the key never passes through the agent. No key saved = a clear "add your key" answer | Agent (on `lab`), hosted model (on `egress`) |
+| Model gateway | `model-gateway` service, `agent/model_gateway.py`, `hosted_models.json` (gitignored) | The agent's one door to a hosted model (Claude's API or any OpenAI-compatible endpoint). Forwards only chat requests, only to the endpoints I saved in the Character window - over https, or over http to a local model server on this machine (`localhost`/`host.docker.internal`, e.g. colibri serving a big model on the host GPU) - and adds the API key itself, so the key never passes through the agent. No key saved = a clear "add your key" answer | Agent (on `lab`), hosted model (on `egress`) |
 | Hardware check | `scripts/check_hardware.py` | Reads RAM, CPU and GPU/VRAM and suggests a model that fits; `--write` puts it in `model.yaml` | Me, `model.yaml` |
 | Agent loop | `agent/agent.py`, `agent/llm.py` | Think → call a tool → read result → repeat, until done or `max_agent_steps` | Model, tool runner |
 | Scope guard | `agent/scope.py`, `scope.yaml`, `scope.d/` | The second lock: every tool call is checked against the list of what I own; risky test kinds wait for my `y` | Tool runner |

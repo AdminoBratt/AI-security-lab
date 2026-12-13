@@ -47,6 +47,14 @@ def lab(tmp_path, monkeypatch):
     return saved, provider, ask
 
 
+def test_url_rule_allows_this_machine_over_http_but_not_elsewhere():
+    ok = model_gateway.URL.fullmatch
+    assert ok("http://host.docker.internal:8000/v1")  # a local model server on the host (e.g. colibri)
+    assert ok("http://localhost:8000/v1") and ok("https://api.anthropic.com/v1")
+    assert not ok("http://evil.example.com/v1")       # arbitrary external host stays http-blocked
+    assert not ok("http://169.254.169.254/latest")    # cloud metadata stays blocked
+
+
 def test_key_is_added_by_the_gateway(lab):
     saved, provider, ask = lab
     saved.write_text(json.dumps([{"name": "claude-sonnet-5-5", "url": provider + "/v1", "key": "sk-test"}]))

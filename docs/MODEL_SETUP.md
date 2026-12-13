@@ -101,6 +101,20 @@ committed. Only the model gateway reads the key: the agent asks the gateway, and
 passes the request on to the saved endpoint with your key. Claude works through Anthropic's
 OpenAI-compatible endpoint, so no extra code is needed for it.
 
+### A big local model on the host GPU (colibri)
+
+To run a model too big for the `ollama` sandbox (e.g. a 35B MoE on an 8 GB GPU), serve it on the
+**host** with [colibri](https://github.com/JustVugg/colibri) and point the gateway at it like any
+hosted model. colibri uses Vulkan, so it works on AMD without ROCm. The gateway reaches a server on
+the host at `host.docker.internal`, so save the hosted model with
+`url: http://host.docker.internal:8000/v1` and any non-empty `key`. Two gotchas:
+
+- Start colibri with `COLI_ALLOWED_HOSTS=host.docker.internal` (or `--allowed-host`), or it rejects
+  the gateway's request with a 403 "Host header not allowed".
+- The model name you save must match colibri's served id (`GET /v1/models`, e.g. `qwen3.6-colibri`).
+
+The key still only crosses to `https` endpoints or to this machine (`localhost` / `host.docker.internal`).
+
 ## Using your own fine-tuned model
 
 After training (M5), load the model into Ollama with a name (see

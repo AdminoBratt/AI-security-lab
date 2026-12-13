@@ -25,7 +25,7 @@ import requests
 
 HOSTED = Path("hosted_models.json")  # relative to the repo, which every container mounts at its workdir
 PORT = 8890
-URL = re.compile(r"(https://[\w.-]+(:\d+)?|http://(127\.0\.0\.1|localhost)(:\d+)?)(/[\w.~/-]*)?")  # a key only crosses https
+URL = re.compile(r"(https://[\w.-]+(:\d+)?|http://(127\.0\.0\.1|localhost|host\.docker\.internal)(:\d+)?)(/[\w.~/-]*)?")  # https anywhere, or http only to this machine (localhost, or host.docker.internal for a local model server on the host)
 
 
 def hosted() -> dict[str, dict]:

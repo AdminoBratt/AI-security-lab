@@ -60,6 +60,8 @@ services:
     build: ./toolbox
     command: ["python", "-m", "agent.model_gateway", "8890"]
     networks: [lab, egress]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the gateway reach a local model server (e.g. colibri) on the host
     volumes:
       - ./:/workspace/lab:ro            # reads hosted_models.json fresh on every request
     security_opt:
