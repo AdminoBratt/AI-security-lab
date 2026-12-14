@@ -59,9 +59,6 @@ This page doesn't repeat them.
 
 Newest first. Each links to the log where it was made.
 
-- 2026-12-14: **Showcase by replay, not by live recording.** The Transcript replays a saved proven run in
-  a set length (15 s for the README GIF), so the recording repeats exactly with no 30-minute wait.
-  [[2026-12-14-breach-replay]]
 - 2026-12-13: **colibri is the free HOME PC brain.** It streams a 35B MoE (Qwen3.6) from disk on the
   AMD RX 5700 via Vulkan and proved real Juice Shop breaches at ~6 tok/s, where qwen3:4b proved 0. The
   fully-free local path is viable for the baseline - no paid API needed. It plugs in as a hosted
@@ -252,7 +249,6 @@ Newest first. Each links to the log where it was made.
 
 ## Logs
 
-- [[2026-12-14-breach-replay]]
 - [[2026-12-13-colibri-first-local-breach]]
 - [[2026-12-12-first-breach-attempt]]
 - [[2026-12-11-pre-public-audit]]
