@@ -83,19 +83,6 @@ A project that must be built from a Dockerfile still needs the command and a san
 no new network port. Without the bridge (or in the static preview) the screen plays the scripted
 sample run.
 
-### Replay a run (for a GIF)
-
-A saved run can be played back fast, so a recording takes seconds instead of the half hour the live run
-took. Press **Replay** on a run in History (H): the Transcript (L) opens and shows its steps one by one,
-then ends on the verdict ("Breach proven" and what the win check confirmed). **Replay length** sets how
-long the whole run takes (5 to 60 seconds); **Pause**/**Play** stop and go on. It reads
-`runs/<id>/audit.jsonl`, so it needs `npm run dev` but no bridge or model; the static preview replays
-the sample run.
-
-To record the README GIF on the HOME PC: `cd ui && npm run dev`, open History, drag the Transcript
-where you want it, start a screen recorder on that area (ScreenToGif is free on Windows), press Replay
-with 15 seconds, stop recording after the verdict shows, and save it as `docs/replay.gif`.
-
 - **The look** is the `arcane` theme in `ui/src/themes/arcane/arcaneTheme.ts`: Admino's direction of
   a dark-fantasy alchemist's lab (glowing runes, arcane orbs, rifts to other dimensions, deep
   shadows with vivid glow). Change colours or fonts there, then run

@@ -43,7 +43,6 @@ Add a tag here in the same change that first uses it (see [[CONVENTIONS]], secti
 
 ## Recent logs
 
-- [[2026-12-14-breach-replay]]: the Transcript replays a saved run in seconds, for a repeatable README GIF
 - [[2026-12-13-colibri-first-local-breach]]: colibri streams a 35B MoE on the AMD GPU; first FREE local proven breach (Login Admin + Password Strength) - the model wall is down
 - [[2026-12-12-first-breach-attempt]]: engine proven end to end, but Claude's API refuses offensive work and qwen3:4b is too weak/slow; the brain is the wall
 - [[2026-12-11-pre-public-audit]]: repo checked before going public, no secrets found, authorized-use note added
