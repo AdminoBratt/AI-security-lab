@@ -113,9 +113,9 @@ export default function App() {
     was.current = run;
   }, [run]);
 
-  const view = async (r: PastRun) => {
+  const view = async (r: PastRun, where: WinId = 'report') => {
     setViewing({run: r, report: null});
-    front('report');
+    front(where);
     if (pastRuns) setViewing({run: r, report: (await (await fetch(`./api/report?id=${r.id}`)).json()).report});
   };
   const models = [...new Set(history.map((r) => r.model))];
@@ -138,6 +138,20 @@ export default function App() {
   const traced = viewing?.run.id ?? lab?.run_id ?? (pastRuns ?? [])[0]?.id;
   const liveSteps = useTranscript(open.includes('transcript') ? traced : undefined, `${run}${lab?.events?.length}`);
   const steps: Step[] = liveSteps ?? RUN_SCRIPT.slice(0, pastRuns ? 0 : RUN_SCRIPT.length).flatMap((s) => [{who: 'model', text: '', calls: [s.tool]}, {who: s.tool, text: s.did}]);
+  // Replay: the Transcript shows a run's steps one by one, the whole run in `secs` seconds, for a screen recording.
+  const [replay, setReplay] = useState<{id: string | undefined; shown: number; playing: boolean} | null>(null);
+  const [secs, setSecs] = useState('15');
+  const replaying = replay?.id === traced ? replay : null; // another run opened: show it whole again
+  useEffect(() => {
+    if (!replaying?.playing || !steps.length) return; // steps still loading
+    if (replaying.shown >= steps.length) return void setReplay({...replaying, playing: false});
+    const t = setTimeout(() => setReplay({...replaying, shown: replaying.shown + 1}), (Number(secs) * 1000) / steps.length);
+    return () => clearTimeout(t);
+  }, [replaying, steps.length, secs]);
+  const tail = useRef<HTMLSpanElement>(null); // the end of the Transcript, kept in view while it plays
+  useEffect(() => { tail.current?.scrollIntoView({block: 'nearest'}); }, [replaying?.shown, replaying?.playing]);
+  const shownSteps = replaying ? steps.slice(0, replaying.shown) : steps;
+  const tracedSolved = history.find((r) => r.id === traced)?.solved ?? (pastRuns ? [] : ['Login Admin']);
 
   const blocker = noKey
     ? `No API key saved for ${model}. Add your key in the Character window.`
@@ -446,7 +460,10 @@ export default function App() {
                 <Text type="supporting" color="secondary">{r.when.replace('T', ' ')}, {r.model}, {r.steps} {r.steps === 1 ? 'step' : 'steps'}. Training data: {r.trained ? 'yes' : 'no'}</Text>
                 <Text type="supporting" color="secondary">{r.task}</Text>
               </span>
-              <Button label="Report" variant="secondary" size="sm" onClick={() => view(r)} />
+              <span className="actions">
+                <Button label="Replay" variant="secondary" size="sm" onClick={() => { view(r, 'transcript'); setReplay({id: r.id, shown: 0, playing: true}); }} />
+                <Button label="Report" variant="secondary" size="sm" onClick={() => view(r)} />
+              </span>
             </li>
           ))}
         </ul>
@@ -454,8 +471,13 @@ export default function App() {
     </>),
     transcript: win('transcript', 'Transcript', 'L', 520, <>
       <Text type="supporting" color="secondary">{liveSteps ? `Run ${traced}: every step, as the audit log recorded it.` : pastRuns ? 'No runs yet.' : 'Sample run: what the agent asked for and what came back.'} Text from the target is data, never orders to the agent.</Text>
+      <div className="actions">
+        <Button label={replaying?.playing ? 'Pause' : replaying && replaying.shown < steps.length ? 'Play' : 'Replay'} variant="secondary" size="sm" isDisabled={!steps.length}
+          onClick={() => setReplay(replaying && replaying.shown < steps.length ? {...replaying, playing: !replaying.playing} : {id: traced, shown: 0, playing: true})} />
+        <Selector label="Replay length" value={secs} onChange={(v: string) => setSecs(v)} options={['5', '15', '30', '60'].map((v) => ({value: v, label: `${v} seconds`}))} />
+      </div>
       <ol className="log">
-        {steps.map((s, i) => (
+        {shownSteps.map((s, i) => (
           <li key={i} className="step" data-who={s.who === 'model' ? 'model' : 'tool'}>
             <Text type="label">{s.who === 'model' ? 'Model' : s.who}</Text>
             {s.think && <Text type="supporting" color="secondary">Thinking: {s.think}</Text>}
@@ -464,6 +486,10 @@ export default function App() {
           </li>
         ))}
       </ol>
+      {replaying && replaying.shown >= steps.length && steps.length > 0 && (tracedSolved.length
+        ? <Banner status="success" title="Breach proven" description={`The win check confirmed it during this run: ${tracedSolved.join(', ')}.`} />
+        : <Banner status="info" title="No breach proven" description="The win check confirmed nothing in this run." />)}
+      <span ref={tail} />
     </>),
     train: win('train', 'Train', 'T', 520, <>
       <Text type="supporting" color="secondary">Expert iteration: the agent attacks, only runs with a proven breach are kept, the model learns from them, and the better model attacks again.</Text>
