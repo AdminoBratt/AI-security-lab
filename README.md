@@ -4,7 +4,7 @@ An autonomous security-testing agent, plus the harness, sandbox and evaluation l
 The agent attacks software I own inside a sealed sandbox, and a run only counts when an
 independent referee confirms the agent actually broke in.
 
-Want to run it? [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) has the quick start and every setup guide.
+[docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) has the quick start and every setup guide.
 
 ## Architecture
 
